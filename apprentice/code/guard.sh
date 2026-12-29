@@ -1,8 +1,8 @@
 #!/bin/bash
 : "${LLM_SERVER_PATTERN:=llm-server}"
-# Part 7 safety guard: stop all p7-* job units if the large model server appears
+# Part 7/7b safety guard: stop all p7-* job units if the large model server appears
 # (a production LLM server container, LLM_SERVER_PATTERN) or MemAvailable drops below 30 GB.
-LOG=${1:-$HOME/p7-work/out/guard.log}
+LOG=${1:-$HOME/p7b-work/out/guard.log}
 echo "$(date +%T) p7 guard start" >> "$LOG"
 while true; do
   reason=""

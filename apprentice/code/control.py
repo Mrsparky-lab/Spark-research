@@ -1,4 +1,4 @@
-"""Part 7 control: the day-0 apprentice (no sleep) on every day's stream tasks: pass rate, gate deferral,
+"""Part 7/7b control: the day-0 apprentice (no sleep) on every day's stream tasks: pass rate, gate deferral,
 served quality and speculative stats. Separates 'the apprentice learned' from 'that day's tasks were easier'."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,7 @@ IM_END = tok.convert_tokens_to_ids("<|im_end|>")
 T = json.load(open(W + "/out/tasks.json"))
 TE = json.load(open(W + "/out/teacher.json"))
 REF = json.load(open(W + "/out/teacher_ref.json"))
-A = json.load(open(W + "/out/arm_main-lr5e-6.json"))
+A = json.load(open(W + "/out/arm_" + os.environ.get("P7_THR_ARM", "main-lr5e-6") + ".json"))  # 7b: ans-lr5e-6 (same day-0 model)
 THR = A["thr_code"]
 e = AutoModelForCausalLM.from_pretrained(SMALL, dtype=torch.bfloat16).to(DEV).eval()
 

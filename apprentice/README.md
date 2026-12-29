@@ -125,6 +125,85 @@ Five arms shared one GPU, so wall times are inflated. A sleep was 10-200 s of wa
 - **The apprentice does not become independent at this scale and time.** Its pass rate on new tasks did not clearly improve (40% vs 38% control). A 0.5B model learning from about 300 teacher answers is not going to close a 38% → 77% gap. Over six nights, the apprentice idea pays off as a **better drafter**, not as a replacement.
 - Single seed, one model pair, 600 stream tasks, 5 arms in parallel on one GPU. The rationale ablation and separate gate-sweep runs were not done. Treat every number as a first indication.
 
+## Part 7b, follow-up pilot (draft): explain-then-answer, LoRA, and a calibrated gate
+
+**Status: pilot / draft, single seed, measured 29 Dec 2026** on the same Spark, this time **one GPU job at a time** (Part 7 shared the GPU between five arms). Same task stream, held-out sets, model pair and loop as Part 7. The teacher's answers were regenerated from scratch (greedy, BF16; stream MBPP 77.8% vs 77.3% in Part 7, held-out 81%, HumanEval 84%, so tiny numeric differences), together with the explain-then-answer outputs that Part 7 had to drop. The 600 rationales took 27 extra minutes with the GPU to itself (teacher total 50 min). Their pass rate is **73%**, below the answer-only 78%. The no-learning control was re-run against the regenerated answers: tokens per big pass on new tasks, days 2-6, **7.35**; apprentice pass **38%**; served with the fixed 50% gate **64%**. Every arm ran 6 nights with replay and the fixed day-0 gate deciding what gets logged.
+
+`ans-lr1.5e-6` repeats Part 7's best arm. It reproduced it: +8% tokens per big pass vs +6%, WikiText 15.90 vs 15.89, held-out MBPP 44% vs 42% after day 6.
+
+### 7b.1 Explain-then-answer (rationale) distillation vs answer-only (measured)
+
+`rat-*` adds the teacher's explain-then-answer output as a second training item for every logged code task. Serving stays answer-only, so rationales cost nothing at inference.
+
+| arm | tokens / big pass, new tasks d2-6 (control 7.35) | apprentice pass, new tasks d2-6 (control 38%) | held-out MBPP mean d2-6 / after d6 (d0 35%) | HumanEval mean d2-6 / after d6 (d0 35%) | held-out code tokens / big pass d0 → d6 | WikiText ppl d0 → d6 | held-out chat agreement d0 → d6 | answer tokens trained |
+|---|---|---|---|---|---|---|---|---|
+| `ans-lr1.5e-6` | 7.94 (+8%) | 40% | 43% / 44% | 34% / 31% | 7.00 → 7.69 | 15.81 → 15.90 | 66.9% → 67.2% | 83k |
+| `rat-lr1.5e-6` | 8.20 (+12%) | 39% | 37% / 39% | 35% / 33% | 7.00 → 7.66 | 15.81 → 15.93 | 66.9% → 67.0% | 212k |
+| `ans-lr5e-6` | 8.09 (+10%) | 34% | 36% / 37% | 30% / 29% | 7.00 → 8.02 | 15.81 → 16.44 | 66.9% → 65.4% | 48k |
+| `rat-lr5e-6` | 8.20 (+12%) | 34% | 35% / 37% | 30% / 30% | 7.00 → 7.64 | 15.81 → 16.29 | 66.9% → 65.5% | 145k |
+
+- **No reliable benefit from rationales here.** On each day's new tasks they drafted slightly better (+12% vs +8-10%). On held-out code, tokens per big pass were the same or worse (7.66 vs 7.69; 7.64 vs 8.02), and at lr 1.5e-6 held-out MBPP was *lower* (37% vs 43% mean over days 2-6, about one standard error per point). HumanEval did not move. Forgetting was about the same: WikiText 15.93 vs 15.90 at 1.5e-6, and 16.29 vs 16.44 at 5e-6, which is slightly better.
+- Rationales cost 2.5-3x the training tokens and 27 minutes of extra master time. Hsieh et al. (2023) report gains with larger students and task-specific fine-tuning. A 0.5B general apprentice learning from about 300 logged tasks did not show them. Treat this as "not detected", not "disproved".
+
+### 7b.2 LoRA vs full fine-tune (measured)
+
+Answer-only, replay on. LoRA adapters on q/k/v/o/gate/up/down (alpha = 2 x rank, lr 1e-4) are merged into the BF16 serving copy every morning. Only one LoRA learning rate was tried.
+
+| arm | trainable params | tokens / big pass, new tasks d2-6 (control 7.35) | apprentice pass, new tasks d2-6 | held-out MBPP mean d2-6 / after d6 | HumanEval mean d2-6 / after d6 | held-out code tokens / big pass d0 → d6 | WikiText ppl d0 → d6 | held-out chat agreement d0 → d6 | day-1 retention after d6 |
+|---|---|---|---|---|---|---|---|---|---|
+| full FT, lr 1.5e-6 | 494M | 7.94 (+8%) | 40% | 43% / 44% | 34% / 31% | 7.00 → 7.69 | 15.81 → **15.90** | 66.9% → 67.2% | 48% |
+| full FT, lr 5e-6 | 494M | 8.09 (+10%) | 34% | 36% / 37% | 30% / 29% | 7.00 → 8.02 | 15.81 → 16.44 | 66.9% → 65.4% | 52% |
+| LoRA r=16, lr 1e-4 | 8.8M | 8.24 (+12%) | 38% | 38% / 39% | 32% / 30% | 7.00 → 7.50 | 15.81 → **16.80** | 66.9% → 65.8% | 55% |
+| LoRA r=64, lr 1e-4 | 35.2M | 8.02 (+9%) | **30%** | 31% / 33% | 27% / 32% | 7.00 → 7.74 | 15.81 → **16.97** | 66.9% → 65.0% | 47% |
+
+- **LoRA was not a forgetting shield here.** Both ranks drifted *more* than gentle full fine-tuning: WikiText +6-7% vs +0.6%, and chat agreement fell 1-2 points. r=64 also made the apprentice worse at its job (pass 30% vs control 38%). r=16 drafted as well as any arm on new tasks (+12%) but gained less on held-out code (7.50).
+- The usual "LoRA forgets less" result holds at matched, moderate learning rates. The standard LoRA LR (1e-4) on about 50 items a night is too strong. A lower LoRA LR is the obvious next run. Sleep compute was negligible for every arm (37-135 s per six nights on one Spark).
+
+### 7b.3 A calibrated gate: does "asks the master less" track real skill? (measured, post-hoc)
+
+Every arm stored per-task records: confidence at a temperature grid, the share of the master's tokens the apprentice would have drafted, and pass/fail. Five gates were replayed on them. Each morning gate uses only the model that serves that day and the 100 held-out tasks.
+
+- **fixed**: Part 7's day-0 threshold.
+- **requantile**: Part 7's fix. Each morning, defer 50% of held-out.
+- **temp**: each morning, fit one temperature by minimising the apprentice's NLL on the master's held-out answers, rescale confidence, keep the day-0 threshold.
+- **accept** (speculative-acceptance competence): each morning, measure on the master's held-out answers the share of tasks where the apprentice drafts at least A* of the tokens (A* = 91%, the day-0 median). Keep that share of tasks, most confident first.
+- **qtarget**: each morning, run the held-out unit tests and pick the loosest threshold at which held-out served quality is within 3 points of the master alone.
+
+Pooled over all 7 arms, days 2+ (32 arm-days):
+
+| gate | mean defer | served pass | teacher-only | served - teacher | pass on kept tasks | tracking: r(keep share, real skill) |
+|---|---|---|---|---|---|---|
+| fixed (Part 7) | 15% | 44% | 78% | -34 pts | 39% | **-0.37** (keeps more when worse) |
+| requantile | 49% | 61% | 78% | -17 pts | 49% | +0.27 |
+| temp | 21% | 47% | 78% | -31 pts | 40% | +0.42 |
+| accept | 52% | 62% | 78% | -16 pts | 50% | **+0.61** |
+| qtarget (3-pt target) | **86%** | **75%** | 78% | **-3 pts** | 63% | +0.57 |
+
+Per arm, days 2-6 mean, qtarget gate (served is 75% in every arm, by construction):
+
+| arm | apprentice skill (pass) | qtarget defer | accept: keep share / served |
+|---|---|---|---|
+| day-0 model (day 1 of every arm) | 37% | 88% | 50% / 59% |
+| `rat-lr1.5e-6` | 39% | **81%** | 50% / 64% |
+| `ans-lr1.5e-6` | 40% | 83% | 51% / 65% |
+| `ans-lr5e-6` | 34% | 86% | 44% / 61% |
+| `lora16-lr1e-4` | 38% | 87% | 48% / 65% |
+| `lora64-lr1e-4` | 30% | 88% | 45% / 59% |
+| `rat-lr5e-6` | 34% | 89% | 47% / 59% |
+| `stress-lr2e-5` (Part 7's destructive LR, 3 nights) | **22%** | **92%** | **31%** / 66% |
+
+- **Temperature scaling detects the overconfidence but does not fix the gate.** The fitted temperature rose from 1.1 to 1.25-1.5 in the arms that drifted, so the NLL fit sees it. Rescaling barely changes the *ranking*, though (AUROC 0.711 raw vs 0.712 scaled), and with a fixed threshold, deferral only went from 15% to 21%. One scalar temperature is the wrong tool. The overconfidence is not uniform.
+- **Acceptance-based competence tracks real skill best.** Its keep share follows the apprentice's actual pass rate (r = +0.61). It is the only gate that clearly noticed the stress arm breaking: keep share 50% → 35% → 27%, while the fixed gate kept *more* work (77-83%). This is the signal to use for "should it ask less". It also costs nothing extra in speculative mode, where the master verifies anyway.
+- **"Ask less" honestly measured is small.** At a matched quality target (served within 3 points of the master), the best learning arms deferred 81-83% against 88% for the day-0 model. Six nights of learning bought about **5-7 points less deferral**. Deferring only half the tasks costs 15-17 points of quality, the same as the no-learning control (64% served at 50% deferral). The labelled held-out check is cheap (100 unit-test runs a morning) and held the target on average in every arm (75% served vs 76-78% master), including the broken one; single days missed it by up to 6 points.
+
+### 7b verdict (honest)
+
+- **Gentle full fine-tuning (lr 1.5e-6, answers only, replay) is still the best recipe.** It reproduced Part 7: +8% tokens per big pass, held-out MBPP 35% → 44%, essentially no forgetting. Neither change tried here beat it.
+- **Explain-then-answer:** no reliable gain for a 0.5B apprentice. It drafted slightly better on new tasks but slightly worse on held-out tasks, at 2.5-3x the training tokens and 27 min of extra master time.
+- **LoRA (r=16/64 at lr 1e-4):** more forgetting, not less (WikiText +6-7%), and r=64 hurt the apprentice. LoRA is not automatically safe. The LR matters more than the parameter count.
+- **Gate:** a single temperature does not repair overconfidence. Acceptance-against-the-master is the trustworthy competence signal. A gate calibrated each morning against a labelled held-out check keeps served quality within 3 points of the master, but only by sending 81-89% of tasks to it. The best learner saves about 6 points of deferral over the untrained apprentice. The Part 7 conclusion stands: over six nights, the apprentice pays off as a better drafter, not as a replacement.
+- Single seed, one model pair, one LoRA LR, 100 tasks a day (±5 points on pass rates). The gate comparison is post-hoc on stored per-task records, and in every arm the fixed gate decided what got logged.
+
 ## Code and results
 
 | file | what |
@@ -133,8 +212,10 @@ Five arms shared one GPU, so wall times are inflated. A sleep was 10-200 s of wa
 | `code/teacher.py` | builds the task stream / held-out sets; generates the 14B's answers (and, optionally, explain-then-answer rationales) once; teacher-only pass rates |
 | `code/apprentice.py` | one arm: day loop (answer → gate → log → sleep → held-out eval) |
 | `code/control.py` | the no-learning control (day-0 apprentice on every day's tasks) |
-| `code/analyze.py` | all tables in this README → `results/tables.md`, `results/summary.json` |
+| `code/analyze.py` | all Part 7 tables in this README → `results/tables.md`, `results/summary.json` |
+| `code/analyze_7b.py`, `code/run_7b.sh` | Part 7b: tables (incl. the post-hoc gate replay) → `results/p7b/tables_7b.md`, `summary_7b.json`; run recipe (one GPU job at a time). `apprentice.py` gained `P7_LORA=<rank>` and per-task calibration records; `common.py` records confidence at a temperature grid. |
 | `code/guard.sh`, `code/run_all.sh` | safety guard (stops the jobs if memory runs low or another large model server starts) and the run recipe |
+| `results/p7b/` | Part 7b per-arm records, the re-run control, teacher reference, full tables |
 | `results/` | `arm_*.json` (per day and per task: confidence, pass), `control_day0.json`, `teacher_ref.json` (teacher pass per task), `summary.json`, `tables.md` |
 
 Not included: model weights, datasets, and the teacher's generated answers. All are re-creatable with the code (greedy decoding is deterministic up to BF16 numerics).

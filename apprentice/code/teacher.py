@@ -1,4 +1,4 @@
-"""Part 7 step 1: build the task stream + held-out sets, and pre-generate the teacher's (14B, greedy) outputs
+"""Part 7/7b step 1: build the task stream + held-out sets, and pre-generate the teacher's (14B, greedy) outputs
 for every task once. The teacher is deterministic (greedy), so the day loop can look up 'what the master would
 have said' for any deferred task instead of re-running it."""
 import sys, os, json, time, random
@@ -12,7 +12,8 @@ random.seed(7)
 tok = AutoTokenizer.from_pretrained(SMALL)
 
 mb = []
-for f in sorted(glob.glob(W + "/data/mbpp/full/*.parquet")) + [W4 + "/data/mbpp/full/test-00000-of-00001.parquet"]:
+# same order as Part 7: prompt/train/validation splits (sorted), then test
+for f in sorted(x for x in glob.glob(W + "/data/mbpp/full/*.parquet") if "/test-" not in x) + [W4 + "/data/mbpp/full/test-00000-of-00001.parquet"]:
     mb += pq.read_table(f).to_pylist()
 for r in mb:
     r["test_list"] = list(r["test_list"]); r.pop("challenge_test_list", None)

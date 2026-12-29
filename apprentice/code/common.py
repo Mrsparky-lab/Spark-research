@@ -1,16 +1,15 @@
-"""Part 7 shared helpers: data, prompts, batched greedy generation with confidence stats,
+"""Part 7/7b shared helpers: data, prompts, batched greedy generation with confidence stats,
 teacher-forced scoring, speculative-decoding simulation, sandboxed unit tests."""
 import sys, os, json, re, glob, subprocess, tempfile, resource, math
-sys.path.insert(0, os.path.expanduser("~/p4-work/pylib"))  # transformers 4.57.6, hub, tokenizers
-sys.path.insert(1, os.path.expanduser("~/p4-work/pylib-arrow"))
-sys.path.insert(2, os.path.expanduser("~/p7-work/pylib7"))  # accelerate + psutil (direct-to-GPU loading)
+sys.path.insert(0, os.path.expanduser("~/p7b-work/pylib"))  # transformers 4.57.6, hub 0.36, tokenizers 0.22, accelerate
 import numpy as np, torch, pyarrow.parquet as pq
 from concurrent.futures import ThreadPoolExecutor
 
-W4 = os.path.expanduser("~/p4-work")
-W = os.path.expanduser("~/p7-work")
+W = os.path.expanduser(os.environ.get("P7_WORK", "~/p7b-work"))
+W4 = W
 SMALL, BIG = W4 + "/models/Qwen2.5-0.5B-Instruct", W4 + "/models/Qwen2.5-14B-Instruct"
 DEV = "cuda"
+TEMPS = [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0]  # 7b: temperature-scaled confidence / NLL grid
 
 ANS_INSTR = "Write the Python function. Reply with only the code in one ```python block, no explanation."
 RAT_INSTR = ("First explain briefly, step by step, how you would solve it (a few sentences). "
@@ -105,6 +104,7 @@ def generate(model, tok, prompts, max_new, stop_fn=None, bs=64, stats=False, pro
         out = model(input_ids=x, attention_mask=am, position_ids=pos, past_key_values=cache, use_cache=True,
                     logits_to_keep=1)
         gen = [[] for _ in P]; mp = [[] for _ in P]; en = [[] for _ in P]; fin = [False] * len(P)
+        mT = [[] for _ in P]
         act = list(range(len(P)))  # batch row -> original row j
         last = pos[:, -1]
         for step in range(max_new):
@@ -113,11 +113,12 @@ def generate(model, tok, prompts, max_new, stop_fn=None, bs=64, stats=False, pro
             if stats:
                 lp = torch.log_softmax(lg, -1)
                 mpx = lp.max(-1).values.exp().tolist(); ent = (-(lp.exp() * lp).sum(-1)).tolist()
+                mpT = torch.stack([torch.log_softmax(lg / t, -1).max(-1).values.exp() for t in TEMPS], 1).tolist()
             nl = nxt.tolist()
             for r, j in enumerate(act):
                 gen[j].append(nl[r])
                 if stats:
-                    mp[j].append(mpx[r]); en[j].append(ent[r])
+                    mp[j].append(mpx[r]); en[j].append(ent[r]); mT[j].append(mpT[r])
                 if nl[r] in eos:
                     fin[j] = True
             if stop_fn is not None and step % 8 == 7:
@@ -141,7 +142,10 @@ def generate(model, tok, prompts, max_new, stop_fn=None, bs=64, stats=False, pro
             if g and g[-1] in eos:
                 g = g[:-1]
             res[i] = {"ids": g, "text": tok.decode(g), "maxp": mp[j][:len(g)], "ent": en[j][:len(g)],
-                      "hit_eos": len(g) < len(gen[j])}
+                      "hit_eos": len(g) < len(gen[j]),
+                      # 7b: per-temperature confidence = mean over the answer of (1 - max-prob at temperature T)
+                      "conf_T": ([float(np.mean([1 - x[k] for x in mT[j][:len(g)]])) for k in range(len(TEMPS))]
+                                 if (stats and len(g)) else [1.0] * len(TEMPS))}
         del cache, out
         torch.cuda.empty_cache()
         b0 += nb
@@ -168,12 +172,14 @@ def tf_score(model, prompts, targets, bs=8, pad=151643):
         for j, i in enumerate(idx):
             p, t = len(prompts[i]), len(targets[i])
             if t == 0:
-                res[i] = {"match": [], "ent": [], "maxp": [], "nll": []}; continue
+                res[i] = {"match": [], "ent": [], "maxp": [], "nll": [], "nll_T": [0.0] * len(TEMPS)}; continue
             l = lg[j, p - 1:p - 1 + t].float()
             lp = torch.log_softmax(l, -1)
             tt = torch.tensor(targets[i], device=DEV)
             res[i] = {"match": (l.argmax(-1) == tt).tolist(), "ent": (-(lp.exp() * lp).sum(-1)).tolist(),
-                      "maxp": lp.max(-1).values.exp().tolist(), "nll": (-lp.gather(-1, tt[:, None])[:, 0]).tolist()}
+                      "maxp": lp.max(-1).values.exp().tolist(), "nll": (-lp.gather(-1, tt[:, None])[:, 0]).tolist(),
+                      # 7b: summed target NLL at each temperature (for fitting a temperature on master answers)
+                      "nll_T": [float(-torch.log_softmax(l / t, -1).gather(-1, tt[:, None]).sum()) for t in TEMPS]}
         del lg
     return res
 

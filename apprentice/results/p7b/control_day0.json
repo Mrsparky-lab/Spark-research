@@ -1,0 +1,62 @@
+[
+ {
+  "day": 1,
+  "app_pass": 0.38,
+  "defer": 0.49,
+  "served": 0.6,
+  "teacher": 0.76,
+  "stream_tpp": 6.684699915469146,
+  "stream_agree": 0.9014921598381386,
+  "chat_tpp": 2.101323596531264
+ },
+ {
+  "day": 2,
+  "app_pass": 0.43,
+  "defer": 0.46,
+  "served": 0.69,
+  "teacher": 0.79,
+  "stream_tpp": 6.753036437246964,
+  "stream_agree": 0.9047961630695444,
+  "chat_tpp": 2.1415220293724966
+ },
+ {
+  "day": 3,
+  "app_pass": 0.38,
+  "defer": 0.53,
+  "served": 0.61,
+  "teacher": 0.74,
+  "stream_tpp": 7.0423875432525955,
+  "stream_agree": 0.9089792408794989,
+  "chat_tpp": 2.246696035242291
+ },
+ {
+  "day": 4,
+  "app_pass": 0.4,
+  "defer": 0.48,
+  "served": 0.64,
+  "teacher": 0.78,
+  "stream_tpp": 7.563653136531365,
+  "stream_agree": 0.915843395536041,
+  "chat_tpp": 2.0861222668451584
+ },
+ {
+  "day": 5,
+  "app_pass": 0.3,
+  "defer": 0.55,
+  "served": 0.64,
+  "teacher": 0.84,
+  "stream_tpp": 7.518459069020866,
+  "stream_agree": 0.9156703672075149,
+  "chat_tpp": 2.4102428722280886
+ },
+ {
+  "day": 6,
+  "app_pass": 0.4,
+  "defer": 0.52,
+  "served": 0.62,
+  "teacher": 0.76,
+  "stream_tpp": 7.849577897160399,
+  "stream_agree": 0.9187524442706296,
+  "chat_tpp": 2.317204301075269
+ }
+]

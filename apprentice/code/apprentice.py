@@ -1,4 +1,7 @@
-"""Part 7 step 2: the apprentice loop for one arm.
+"""Part 7/7b step 2: the apprentice loop for one arm.
+7b additions: P7_LORA=<rank> trains LoRA adapters (all attention + MLP projections, alpha = 2*rank) instead of a full
+fine-tune and merges them for serving; per-task records for gate calibration (confidence at a temperature grid,
+acceptance along the master's answer, held-out NLL of master answers at each temperature).
 usage: apprentice.py <arm> <gate_frac> <rationale 0|1> <replay 0|1> <logall 0|1>
 Per day d=1..D: apprentice answers the day's tasks; a confidence gate (mean 1-maxprob over its own answer, threshold
 fixed on day 0 so that gate_frac of held-out tasks defer) sends unsure tasks to the teacher; teacher answers are logged;
@@ -29,9 +32,43 @@ if MINI:  # dry run: tiny sets, 1 day, fake teacher reference
 else:
     REF = json.load(open(W + "/out/teacher_ref.json"))
 
+LORA = int(os.environ.get("P7_LORA", 0))
 model = AutoModelForCausalLM.from_pretrained(SMALL, dtype=torch.float32).to(DEV)
+model.config.use_cache = False
+
+
+class LoRALinear(torch.nn.Module):
+    """y = W x + (alpha/r) B A x; W frozen. A ~ N(0, 1/r)-ish (kaiming), B = 0 so training starts at the base model."""
+    def __init__(self, base, r):
+        super().__init__()
+        self.base, self.r, self.scale = base, r, 2.0
+        self.A = torch.nn.Parameter(torch.empty(r, base.in_features, device=base.weight.device))
+        torch.nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
+        self.B = torch.nn.Parameter(torch.zeros(base.out_features, r, device=base.weight.device))
+
+    def forward(self, x):
+        return self.base(x) + (x @ self.A.t().to(x.dtype) @ self.B.t().to(x.dtype)) * self.scale
+
+    def merged(self):
+        lin = copy.deepcopy(self.base)
+        with torch.no_grad():
+            lin.weight += (self.B @ self.A) * self.scale
+        return lin
+
+
+TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
+if LORA:
+    for p in model.parameters():
+        p.requires_grad_(False)
+    for name, mod in list(model.named_modules()):
+        for c in TARGETS:
+            if hasattr(mod, c) and isinstance(getattr(mod, c), torch.nn.Linear):
+                setattr(mod, c, LoRALinear(getattr(mod, c), LORA))
+    model.enable_input_require_grads()
 model.gradient_checkpointing_enable()
 model.config.use_cache = False
+NTRAIN = sum(p.numel() for p in model.parameters() if p.requires_grad)
+print("trainable params", NTRAIN, flush=True)
 
 P_hc = [chat_ids(tok, mbpp_user(r, ANS_INSTR)) for r in T["held_code"]]
 P_he = [chat_ids(tok, he_user(r)) for r in T["he"]]
@@ -72,9 +109,20 @@ def spec_stats(sc):
 
 
 def evalm(m):
-    """Generation-mode copy in bf16 (as it would be served)."""
-    e = copy.deepcopy(m).to(torch.bfloat16).eval(); e.config.use_cache = True
+    """Generation-mode copy in bf16 (as it would be served); LoRA adapters are merged first."""
+    e = copy.deepcopy(m)
+    if LORA:
+        for name, mod in list(e.named_modules()):
+            for c in TARGETS:
+                if isinstance(getattr(mod, c, None), LoRALinear):
+                    setattr(mod, c, getattr(mod, c).merged())
+    e = e.to(torch.bfloat16).eval(); e.config.use_cache = True
     return e
+
+
+def accept_rate(sc):
+    """per task: fraction of the master's answer tokens the apprentice would have drafted itself (greedy match)."""
+    return [float(np.mean(x["match"])) if x["match"] else 0.0 for x in sc]
 
 
 def tgt(key):
@@ -87,12 +135,17 @@ def heldout_eval(e, day):
     g = generate(e, tok, P_hc, 384, code_stop, bs=100, stats=True)
     ok = run_tests([mbpp_prog(x, y["text"]) for x, y in zip(T["held_code"], g)])
     r["held_code_pass"] = float(np.mean(ok)); r["held_code_conf"] = [conf(y) for y in g]
+    r["held_code_ok"] = ok; r["held_code_confT"] = [y["conf_T"] for y in g]
     r["held_code_auroc"] = auroc(r["held_code_conf"], [not o for o in ok])
     g = generate(e, tok, P_he, 512, code_stop, bs=96)
     r["he_pass"] = float(np.mean(run_tests([he_prog(x, y["text"]) for x, y in zip(T["he"], g)])))
     g = generate(e, tok, P_ht, 256, None, bs=60, stats=True)
     r["held_chat_conf"] = [conf(y) for y in g]
-    r["spec_held_code"] = spec_stats(tf_score(e, P_hc, [tgt(f"hc{i}:ans") for i in range(len(P_hc))]))
+    sc = tf_score(e, P_hc, [tgt(f"hc{i}:ans") for i in range(len(P_hc))])
+    r["spec_held_code"] = spec_stats(sc)
+    r["held_code_accept"] = accept_rate(sc)
+    ntk = sum(len(x["nll"]) for x in sc)
+    r["held_code_nllT"] = [sum(x["nll_T"][k] for x in sc) / max(ntk, 1) for k in range(len(TEMPS))]  # per token
     r["spec_he"] = spec_stats(tf_score(e, P_he, [tgt(f"he{i}:ans") for i in range(len(P_he))]))
     r["spec_held_chat"] = spec_stats(tf_score(e, P_ht, [tgt(f"ht{i}:chat") for i in range(len(P_ht))]))
     ws = tf_score(e, [w[:1] for w in WIKI], [w[1:] for w in WIKI], bs=8)
@@ -107,7 +160,7 @@ def heldout_eval(e, day):
 
 def train(items):
     model.train(); model.config.use_cache = False
-    opt = torch.optim.AdamW(model.parameters(), lr=LR, betas=(0.9, 0.95), weight_decay=0.0)
+    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=LR, betas=(0.9, 0.95), weight_decay=0.0)
     ntok = 0; t0 = time.time(); losses = []
     for ep in range(EPOCHS):
         random.shuffle(items)
@@ -135,7 +188,7 @@ def train(items):
 
 
 res = {"arm": ARM, "gate_frac": GATE, "rationale": RAT, "replay": REPLAY, "logall": LOGALL, "lr": LR,
-       "epochs": EPOCHS, "days": []}
+       "epochs": EPOCHS, "lora_rank": LORA, "trainable_params": NTRAIN, "temps": TEMPS, "days": []}
 t_start = time.time()
 prog(f"day 0/{D} eval")
 e = evalm(model)
@@ -153,6 +206,7 @@ for d in range(1, D + 1):
     ok = run_tests([mbpp_prog(T["stream_code"][i], y["text"]) for i, y in zip(ci, g)])
     cc = [conf(y) for y in g]
     defer = [c > THR_CODE for c in cc]
+    scs = tf_score(e, [P_sc[i] for i in ci], [tgt(f"sc{i}:ans") for i in ci])
     tpass = [REF["stream_code_pass"][i] for i in ci]
     served = [tp if df else ap for ap, tp, df in zip(ok, tpass, defer)]
     gt = generate(e, tok, [P_st[i] for i in ti], 256, None, bs=40, stats=True)
@@ -163,7 +217,8 @@ for d in range(1, D + 1):
            "app_pass_on_kept": float(np.mean([a for a, df in zip(ok, defer) if not df])) if not all(defer) else None,
            "app_pass_on_deferred": float(np.mean([a for a, df in zip(ok, defer) if df])) if any(defer) else None,
            "conf_auroc": auroc(cc, [not o for o in ok]), "code_conf": cc, "app_ok": ok,
-           "spec_stream_code": spec_stats(tf_score(e, [P_sc[i] for i in ci], [tgt(f"sc{i}:ans") for i in ci])),
+           "code_confT": [y["conf_T"] for y in g], "code_accept": accept_rate(scs), "teacher_ok": tpass,
+           "spec_stream_code": spec_stats(scs),
            "spec_stream_chat": spec_stats(tf_score(e, [P_st[i] for i in ti], [tgt(f"st{i}:chat") for i in ti]))}
     # log teacher outputs for deferred (or all) tasks
     log = []
