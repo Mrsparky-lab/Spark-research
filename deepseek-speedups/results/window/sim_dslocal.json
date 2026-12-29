@@ -1,0 +1,966 @@
+{
+ "assumptions": {
+  "T_round_ms": 44.0,
+  "mtp_tokens_per_round": 3.6,
+  "T_mtp_draft_ms": 3.5,
+  "T_other_ms": 14.0,
+  "T_expert_ms_at_n5": 26.5,
+  "mtp_draft_len": 4,
+  "mtp_per_token_accept_p": 0.8349,
+  "cpu_ms_per_token": 0.384
+ },
+ "acceptance": {
+  "all": {
+   "full": {
+    "top1": 0.4410526409882811,
+    "k1": {
+     "tok_per_round": 1.405,
+     "accepted_per_round": 0.405,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.583,
+     "accepted_per_round": 0.583,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.669,
+     "accepted_per_round": 0.669,
+     "drafted_per_round": 2.995
+    },
+    "k4": {
+     "tok_per_round": 1.711,
+     "accepted_per_round": 0.711,
+     "drafted_per_round": 3.989
+    },
+    "k5": {
+     "tok_per_round": 1.736,
+     "accepted_per_round": 0.736,
+     "drafted_per_round": 4.981
+    },
+    "k6": {
+     "tok_per_round": 1.752,
+     "accepted_per_round": 0.752,
+     "drafted_per_round": 5.971
+    },
+    "k7": {
+     "tok_per_round": 1.762,
+     "accepted_per_round": 0.762,
+     "drafted_per_round": 6.959
+    },
+    "k8": {
+     "tok_per_round": 1.768,
+     "accepted_per_round": 0.768,
+     "drafted_per_round": 7.946
+    }
+   },
+   "sl": {
+    "top1": 0.4370659062670397,
+    "k1": {
+     "tok_per_round": 1.4,
+     "accepted_per_round": 0.4,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.575,
+     "accepted_per_round": 0.575,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.659,
+     "accepted_per_round": 0.659,
+     "drafted_per_round": 2.995
+    },
+    "k4": {
+     "tok_per_round": 1.701,
+     "accepted_per_round": 0.701,
+     "drafted_per_round": 3.989
+    },
+    "k5": {
+     "tok_per_round": 1.725,
+     "accepted_per_round": 0.725,
+     "drafted_per_round": 4.981
+    },
+    "k6": {
+     "tok_per_round": 1.74,
+     "accepted_per_round": 0.74,
+     "drafted_per_round": 5.971
+    },
+    "k7": {
+     "tok_per_round": 1.75,
+     "accepted_per_round": 0.75,
+     "drafted_per_round": 6.959
+    },
+    "k8": {
+     "tok_per_round": 1.756,
+     "accepted_per_round": 0.756,
+     "drafted_per_round": 7.946
+    }
+   },
+   "sl+flag": {
+    "top1": 0.43831734765935765,
+    "k1": {
+     "tok_per_round": 1.402,
+     "accepted_per_round": 0.402,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.578,
+     "accepted_per_round": 0.578,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.662,
+     "accepted_per_round": 0.662,
+     "drafted_per_round": 2.995
+    },
+    "k4": {
+     "tok_per_round": 1.704,
+     "accepted_per_round": 0.704,
+     "drafted_per_round": 3.989
+    },
+    "k5": {
+     "tok_per_round": 1.729,
+     "accepted_per_round": 0.729,
+     "drafted_per_round": 4.981
+    },
+    "k6": {
+     "tok_per_round": 1.744,
+     "accepted_per_round": 0.744,
+     "drafted_per_round": 5.971
+    },
+    "k7": {
+     "tok_per_round": 1.753,
+     "accepted_per_round": 0.753,
+     "drafted_per_round": 6.959
+    },
+    "k8": {
+     "tok_per_round": 1.76,
+     "accepted_per_round": 0.76,
+     "drafted_per_round": 7.946
+    }
+   },
+   "sl+conf0.3": {
+    "top1": 0.4370659062670397,
+    "k1": {
+     "tok_per_round": 1.353,
+     "accepted_per_round": 0.353,
+     "drafted_per_round": 0.611
+    },
+    "k2": {
+     "tok_per_round": 1.498,
+     "accepted_per_round": 0.498,
+     "drafted_per_round": 0.993
+    },
+    "k3": {
+     "tok_per_round": 1.566,
+     "accepted_per_round": 0.566,
+     "drafted_per_round": 1.25
+    },
+    "k4": {
+     "tok_per_round": 1.597,
+     "accepted_per_round": 0.597,
+     "drafted_per_round": 1.429
+    },
+    "k5": {
+     "tok_per_round": 1.616,
+     "accepted_per_round": 0.616,
+     "drafted_per_round": 1.567
+    },
+    "k6": {
+     "tok_per_round": 1.628,
+     "accepted_per_round": 0.628,
+     "drafted_per_round": 1.675
+    },
+    "k7": {
+     "tok_per_round": 1.635,
+     "accepted_per_round": 0.635,
+     "drafted_per_round": 1.765
+    },
+    "k8": {
+     "tok_per_round": 1.639,
+     "accepted_per_round": 0.639,
+     "drafted_per_round": 1.841
+    }
+   },
+   "sl+conf0.5": {
+    "top1": 0.4370659062670397,
+    "k1": {
+     "tok_per_round": 1.294,
+     "accepted_per_round": 0.294,
+     "drafted_per_round": 0.415
+    },
+    "k2": {
+     "tok_per_round": 1.404,
+     "accepted_per_round": 0.404,
+     "drafted_per_round": 0.61
+    },
+    "k3": {
+     "tok_per_round": 1.455,
+     "accepted_per_round": 0.455,
+     "drafted_per_round": 0.721
+    },
+    "k4": {
+     "tok_per_round": 1.476,
+     "accepted_per_round": 0.476,
+     "drafted_per_round": 0.783
+    },
+    "k5": {
+     "tok_per_round": 1.488,
+     "accepted_per_round": 0.488,
+     "drafted_per_round": 0.824
+    },
+    "k6": {
+     "tok_per_round": 1.496,
+     "accepted_per_round": 0.496,
+     "drafted_per_round": 0.852
+    },
+    "k7": {
+     "tok_per_round": 1.5,
+     "accepted_per_round": 0.5,
+     "drafted_per_round": 0.874
+    },
+    "k8": {
+     "tok_per_round": 1.503,
+     "accepted_per_round": 0.503,
+     "drafted_per_round": 0.89
+    }
+   },
+   "sl+conf0.7": {
+    "top1": 0.4370659062670397,
+    "k1": {
+     "tok_per_round": 1.237,
+     "accepted_per_round": 0.237,
+     "drafted_per_round": 0.29
+    },
+    "k2": {
+     "tok_per_round": 1.319,
+     "accepted_per_round": 0.319,
+     "drafted_per_round": 0.401
+    },
+    "k3": {
+     "tok_per_round": 1.352,
+     "accepted_per_round": 0.352,
+     "drafted_per_round": 0.452
+    },
+    "k4": {
+     "tok_per_round": 1.365,
+     "accepted_per_round": 0.365,
+     "drafted_per_round": 0.474
+    },
+    "k5": {
+     "tok_per_round": 1.372,
+     "accepted_per_round": 0.372,
+     "drafted_per_round": 0.488
+    },
+    "k6": {
+     "tok_per_round": 1.376,
+     "accepted_per_round": 0.376,
+     "drafted_per_round": 0.495
+    },
+    "k7": {
+     "tok_per_round": 1.378,
+     "accepted_per_round": 0.378,
+     "drafted_per_round": 0.5
+    },
+    "k8": {
+     "tok_per_round": 1.379,
+     "accepted_per_round": 0.379,
+     "drafted_per_round": 0.503
+    }
+   },
+   "fallback_rate_flag": 0.018226349992401962,
+   "true_oos_rate": 0.012302142234652723,
+   "positions": 111871
+  },
+  "code": {
+   "full": {
+    "top1": 0.5534119328331547,
+    "k1": {
+     "tok_per_round": 1.52,
+     "accepted_per_round": 0.52,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.803,
+     "accepted_per_round": 0.803,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.967,
+     "accepted_per_round": 0.967,
+     "drafted_per_round": 2.993
+    },
+    "k4": {
+     "tok_per_round": 2.055,
+     "accepted_per_round": 1.055,
+     "drafted_per_round": 3.986
+    },
+    "k5": {
+     "tok_per_round": 2.109,
+     "accepted_per_round": 1.109,
+     "drafted_per_round": 4.975
+    },
+    "k6": {
+     "tok_per_round": 2.145,
+     "accepted_per_round": 1.145,
+     "drafted_per_round": 5.962
+    },
+    "k7": {
+     "tok_per_round": 2.17,
+     "accepted_per_round": 1.17,
+     "drafted_per_round": 6.947
+    },
+    "k8": {
+     "tok_per_round": 2.186,
+     "accepted_per_round": 1.186,
+     "drafted_per_round": 7.93
+    }
+   },
+   "sl": {
+    "top1": 0.5497093117671896,
+    "k1": {
+     "tok_per_round": 1.516,
+     "accepted_per_round": 0.516,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.795,
+     "accepted_per_round": 0.795,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.956,
+     "accepted_per_round": 0.956,
+     "drafted_per_round": 2.993
+    },
+    "k4": {
+     "tok_per_round": 2.042,
+     "accepted_per_round": 1.042,
+     "drafted_per_round": 3.986
+    },
+    "k5": {
+     "tok_per_round": 2.094,
+     "accepted_per_round": 1.094,
+     "drafted_per_round": 4.975
+    },
+    "k6": {
+     "tok_per_round": 2.13,
+     "accepted_per_round": 1.13,
+     "drafted_per_round": 5.963
+    },
+    "k7": {
+     "tok_per_round": 2.153,
+     "accepted_per_round": 1.153,
+     "drafted_per_round": 6.947
+    },
+    "k8": {
+     "tok_per_round": 2.169,
+     "accepted_per_round": 1.169,
+     "drafted_per_round": 7.93
+    }
+   },
+   "sl+flag": {
+    "top1": 0.5504563318068141,
+    "k1": {
+     "tok_per_round": 1.517,
+     "accepted_per_round": 0.517,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.797,
+     "accepted_per_round": 0.797,
+     "drafted_per_round": 1.998
+    },
+    "k3": {
+     "tok_per_round": 1.958,
+     "accepted_per_round": 0.958,
+     "drafted_per_round": 2.993
+    },
+    "k4": {
+     "tok_per_round": 2.045,
+     "accepted_per_round": 1.045,
+     "drafted_per_round": 3.986
+    },
+    "k5": {
+     "tok_per_round": 2.097,
+     "accepted_per_round": 1.097,
+     "drafted_per_round": 4.975
+    },
+    "k6": {
+     "tok_per_round": 2.133,
+     "accepted_per_round": 1.133,
+     "drafted_per_round": 5.963
+    },
+    "k7": {
+     "tok_per_round": 2.157,
+     "accepted_per_round": 1.157,
+     "drafted_per_round": 6.947
+    },
+    "k8": {
+     "tok_per_round": 2.173,
+     "accepted_per_round": 1.173,
+     "drafted_per_round": 7.93
+    }
+   },
+   "sl+conf0.3": {
+    "top1": 0.5497093117671896,
+    "k1": {
+     "tok_per_round": 1.477,
+     "accepted_per_round": 0.477,
+     "drafted_per_round": 0.739
+    },
+    "k2": {
+     "tok_per_round": 1.722,
+     "accepted_per_round": 0.722,
+     "drafted_per_round": 1.285
+    },
+    "k3": {
+     "tok_per_round": 1.859,
+     "accepted_per_round": 0.859,
+     "drafted_per_round": 1.711
+    },
+    "k4": {
+     "tok_per_round": 1.927,
+     "accepted_per_round": 0.927,
+     "drafted_per_round": 2.032
+    },
+    "k5": {
+     "tok_per_round": 1.969,
+     "accepted_per_round": 0.969,
+     "drafted_per_round": 2.297
+    },
+    "k6": {
+     "tok_per_round": 1.997,
+     "accepted_per_round": 0.997,
+     "drafted_per_round": 2.515
+    },
+    "k7": {
+     "tok_per_round": 2.015,
+     "accepted_per_round": 1.015,
+     "drafted_per_round": 2.701
+    },
+    "k8": {
+     "tok_per_round": 2.027,
+     "accepted_per_round": 1.027,
+     "drafted_per_round": 2.863
+    }
+   },
+   "sl+conf0.5": {
+    "top1": 0.5497093117671896,
+    "k1": {
+     "tok_per_round": 1.417,
+     "accepted_per_round": 0.417,
+     "drafted_per_round": 0.556
+    },
+    "k2": {
+     "tok_per_round": 1.609,
+     "accepted_per_round": 0.609,
+     "drafted_per_round": 0.876
+    },
+    "k3": {
+     "tok_per_round": 1.712,
+     "accepted_per_round": 0.712,
+     "drafted_per_round": 1.085
+    },
+    "k4": {
+     "tok_per_round": 1.756,
+     "accepted_per_round": 0.756,
+     "drafted_per_round": 1.207
+    },
+    "k5": {
+     "tok_per_round": 1.784,
+     "accepted_per_round": 0.784,
+     "drafted_per_round": 1.291
+    },
+    "k6": {
+     "tok_per_round": 1.802,
+     "accepted_per_round": 0.802,
+     "drafted_per_round": 1.352
+    },
+    "k7": {
+     "tok_per_round": 1.813,
+     "accepted_per_round": 0.813,
+     "drafted_per_round": 1.401
+    },
+    "k8": {
+     "tok_per_round": 1.82,
+     "accepted_per_round": 0.82,
+     "drafted_per_round": 1.436
+    }
+   },
+   "sl+conf0.7": {
+    "top1": 0.5497093117671896,
+    "k1": {
+     "tok_per_round": 1.346,
+     "accepted_per_round": 0.346,
+     "drafted_per_round": 0.412
+    },
+    "k2": {
+     "tok_per_round": 1.489,
+     "accepted_per_round": 0.489,
+     "drafted_per_round": 0.601
+    },
+    "k3": {
+     "tok_per_round": 1.556,
+     "accepted_per_round": 0.556,
+     "drafted_per_round": 0.699
+    },
+    "k4": {
+     "tok_per_round": 1.581,
+     "accepted_per_round": 0.581,
+     "drafted_per_round": 0.744
+    },
+    "k5": {
+     "tok_per_round": 1.596,
+     "accepted_per_round": 0.596,
+     "drafted_per_round": 0.771
+    },
+    "k6": {
+     "tok_per_round": 1.605,
+     "accepted_per_round": 0.605,
+     "drafted_per_round": 0.787
+    },
+    "k7": {
+     "tok_per_round": 1.609,
+     "accepted_per_round": 0.609,
+     "drafted_per_round": 0.797
+    },
+    "k8": {
+     "tok_per_round": 1.612,
+     "accepted_per_round": 0.612,
+     "drafted_per_round": 0.804
+    }
+   },
+   "fallback_rate_flag": 0.00427100587872292,
+   "true_oos_rate": 0.008245789072128647,
+   "positions": 61578
+  },
+  "chat": {
+   "full": {
+    "top1": 0.30348159783667705,
+    "k1": {
+     "tok_per_round": 1.286,
+     "accepted_per_round": 0.286,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.376,
+     "accepted_per_round": 0.376,
+     "drafted_per_round": 1.999
+    },
+    "k3": {
+     "tok_per_round": 1.408,
+     "accepted_per_round": 0.408,
+     "drafted_per_round": 2.996
+    },
+    "k4": {
+     "tok_per_round": 1.42,
+     "accepted_per_round": 0.42,
+     "drafted_per_round": 3.992
+    },
+    "k5": {
+     "tok_per_round": 1.428,
+     "accepted_per_round": 0.428,
+     "drafted_per_round": 4.985
+    },
+    "k6": {
+     "tok_per_round": 1.431,
+     "accepted_per_round": 0.431,
+     "drafted_per_round": 5.978
+    },
+    "k7": {
+     "tok_per_round": 1.432,
+     "accepted_per_round": 0.432,
+     "drafted_per_round": 6.969
+    },
+    "k8": {
+     "tok_per_round": 1.433,
+     "accepted_per_round": 0.433,
+     "drafted_per_round": 7.959
+    }
+   },
+   "sl": {
+    "top1": 0.2991469985882727,
+    "k1": {
+     "tok_per_round": 1.281,
+     "accepted_per_round": 0.281,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.369,
+     "accepted_per_round": 0.369,
+     "drafted_per_round": 1.999
+    },
+    "k3": {
+     "tok_per_round": 1.399,
+     "accepted_per_round": 0.399,
+     "drafted_per_round": 2.996
+    },
+    "k4": {
+     "tok_per_round": 1.412,
+     "accepted_per_round": 0.412,
+     "drafted_per_round": 3.992
+    },
+    "k5": {
+     "tok_per_round": 1.419,
+     "accepted_per_round": 0.419,
+     "drafted_per_round": 4.985
+    },
+    "k6": {
+     "tok_per_round": 1.422,
+     "accepted_per_round": 0.422,
+     "drafted_per_round": 5.978
+    },
+    "k7": {
+     "tok_per_round": 1.423,
+     "accepted_per_round": 0.423,
+     "drafted_per_round": 6.969
+    },
+    "k8": {
+     "tok_per_round": 1.424,
+     "accepted_per_round": 0.424,
+     "drafted_per_round": 7.959
+    }
+   },
+   "sl+flag": {
+    "top1": 0.3010160459706122,
+    "k1": {
+     "tok_per_round": 1.283,
+     "accepted_per_round": 0.283,
+     "drafted_per_round": 1.0
+    },
+    "k2": {
+     "tok_per_round": 1.373,
+     "accepted_per_round": 0.373,
+     "drafted_per_round": 1.999
+    },
+    "k3": {
+     "tok_per_round": 1.403,
+     "accepted_per_round": 0.403,
+     "drafted_per_round": 2.996
+    },
+    "k4": {
+     "tok_per_round": 1.416,
+     "accepted_per_round": 0.416,
+     "drafted_per_round": 3.992
+    },
+    "k5": {
+     "tok_per_round": 1.423,
+     "accepted_per_round": 0.423,
+     "drafted_per_round": 4.985
+    },
+    "k6": {
+     "tok_per_round": 1.426,
+     "accepted_per_round": 0.426,
+     "drafted_per_round": 5.978
+    },
+    "k7": {
+     "tok_per_round": 1.427,
+     "accepted_per_round": 0.427,
+     "drafted_per_round": 6.969
+    },
+    "k8": {
+     "tok_per_round": 1.428,
+     "accepted_per_round": 0.428,
+     "drafted_per_round": 7.959
+    }
+   },
+   "sl+conf0.3": {
+    "top1": 0.2991469985882727,
+    "k1": {
+     "tok_per_round": 1.227,
+     "accepted_per_round": 0.227,
+     "drafted_per_round": 0.481
+    },
+    "k2": {
+     "tok_per_round": 1.292,
+     "accepted_per_round": 0.292,
+     "drafted_per_round": 0.725
+    },
+    "k3": {
+     "tok_per_round": 1.312,
+     "accepted_per_round": 0.312,
+     "drafted_per_round": 0.852
+    },
+    "k4": {
+     "tok_per_round": 1.32,
+     "accepted_per_round": 0.32,
+     "drafted_per_round": 0.922
+    },
+    "k5": {
+     "tok_per_round": 1.326,
+     "accepted_per_round": 0.326,
+     "drafted_per_round": 0.966
+    },
+    "k6": {
+     "tok_per_round": 1.327,
+     "accepted_per_round": 0.327,
+     "drafted_per_round": 0.992
+    },
+    "k7": {
+     "tok_per_round": 1.328,
+     "accepted_per_round": 0.328,
+     "drafted_per_round": 1.009
+    },
+    "k8": {
+     "tok_per_round": 1.328,
+     "accepted_per_round": 0.328,
+     "drafted_per_round": 1.02
+    }
+   },
+   "sl+conf0.5": {
+    "top1": 0.2991469985882727,
+    "k1": {
+     "tok_per_round": 1.171,
+     "accepted_per_round": 0.171,
+     "drafted_per_round": 0.272
+    },
+    "k2": {
+     "tok_per_round": 1.215,
+     "accepted_per_round": 0.215,
+     "drafted_per_round": 0.365
+    },
+    "k3": {
+     "tok_per_round": 1.229,
+     "accepted_per_round": 0.229,
+     "drafted_per_round": 0.401
+    },
+    "k4": {
+     "tok_per_round": 1.234,
+     "accepted_per_round": 0.234,
+     "drafted_per_round": 0.418
+    },
+    "k5": {
+     "tok_per_round": 1.237,
+     "accepted_per_round": 0.237,
+     "drafted_per_round": 0.427
+    },
+    "k6": {
+     "tok_per_round": 1.238,
+     "accepted_per_round": 0.238,
+     "drafted_per_round": 0.432
+    },
+    "k7": {
+     "tok_per_round": 1.238,
+     "accepted_per_round": 0.238,
+     "drafted_per_round": 0.434
+    },
+    "k8": {
+     "tok_per_round": 1.238,
+     "accepted_per_round": 0.238,
+     "drafted_per_round": 0.436
+    }
+   },
+   "sl+conf0.7": {
+    "top1": 0.2991469985882727,
+    "k1": {
+     "tok_per_round": 1.126,
+     "accepted_per_round": 0.126,
+     "drafted_per_round": 0.165
+    },
+    "k2": {
+     "tok_per_round": 1.158,
+     "accepted_per_round": 0.158,
+     "drafted_per_round": 0.211
+    },
+    "k3": {
+     "tok_per_round": 1.166,
+     "accepted_per_round": 0.166,
+     "drafted_per_round": 0.224
+    },
+    "k4": {
+     "tok_per_round": 1.169,
+     "accepted_per_round": 0.169,
+     "drafted_per_round": 0.231
+    },
+    "k5": {
+     "tok_per_round": 1.171,
+     "accepted_per_round": 0.171,
+     "drafted_per_round": 0.233
+    },
+    "k6": {
+     "tok_per_round": 1.171,
+     "accepted_per_round": 0.171,
+     "drafted_per_round": 0.234
+    },
+    "k7": {
+     "tok_per_round": 1.171,
+     "accepted_per_round": 0.171,
+     "drafted_per_round": 0.235
+    },
+    "k8": {
+     "tok_per_round": 1.172,
+     "accepted_per_round": 0.172,
+     "drafted_per_round": 0.235
+    }
+   },
+   "fallback_rate_flag": 0.03531306543654186,
+   "true_oos_rate": 0.02135884164318941,
+   "positions": 50293
+  }
+ },
+ "speed": {
+  "a_mtp": {
+   "tok_per_round": 3.6,
+   "round_ms": 44.0,
+   "tok_s": 81.8
+  },
+  "b_cpu_all_uniform": {
+   "variant": "sl+conf0.5",
+   "k": 3,
+   "tok_per_round": 1.455,
+   "drafted": 0.721,
+   "round_ms": 23.63,
+   "tok_s": 61.6
+  },
+  "c_hybrid_all_uniform_indep": {
+   "tau": 0.9,
+   "e_max": 2,
+   "ext_accepted_if_reached": 0.261,
+   "ext_drafted": 0.281,
+   "tok_per_round": 3.727,
+   "round_ms": 47.07,
+   "tok_s": 79.2
+  },
+  "c_hybrid_all_uniform_easy": {
+   "tau": 0.9,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.916,
+   "ext_drafted": 0.962,
+   "tok_per_round": 4.045,
+   "round_ms": 50.77,
+   "tok_s": 79.7
+  },
+  "b_cpu_all_flat": {
+   "variant": "sl",
+   "k": 5,
+   "tok_per_round": 1.725,
+   "drafted": 4.981,
+   "round_ms": 42.41,
+   "tok_s": 40.7
+  },
+  "c_hybrid_all_flat_indep": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.775,
+   "ext_drafted": 1.276,
+   "tok_per_round": 3.977,
+   "round_ms": 46.03,
+   "tok_s": 86.4
+  },
+  "c_hybrid_all_flat_easy": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 2.061,
+   "ext_drafted": 3.035,
+   "tok_per_round": 4.602,
+   "round_ms": 46.7,
+   "tok_s": 98.5
+  },
+  "b_cpu_code_uniform": {
+   "variant": "sl+conf0.5",
+   "k": 3,
+   "tok_per_round": 1.712,
+   "drafted": 1.085,
+   "round_ms": 25.72,
+   "tok_s": 66.6
+  },
+  "c_hybrid_code_uniform_indep": {
+   "tau": 0.9,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.466,
+   "ext_drafted": 0.503,
+   "tok_per_round": 3.826,
+   "round_ms": 48.28,
+   "tok_s": 79.3
+  },
+  "c_hybrid_code_uniform_easy": {
+   "tau": 0.9,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.973,
+   "ext_drafted": 1.023,
+   "tok_per_round": 4.073,
+   "round_ms": 51.1,
+   "tok_s": 79.7
+  },
+  "b_cpu_code_flat": {
+   "variant": "sl",
+   "k": 7,
+   "tok_per_round": 2.153,
+   "drafted": 6.947,
+   "round_ms": 43.17,
+   "tok_s": 49.9
+  },
+  "c_hybrid_code_flat_indep": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 1.162,
+   "ext_drafted": 1.904,
+   "tok_per_round": 4.165,
+   "round_ms": 46.27,
+   "tok_s": 90.0
+  },
+  "c_hybrid_code_flat_easy": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 2.217,
+   "ext_drafted": 3.274,
+   "tok_per_round": 4.677,
+   "round_ms": 46.79,
+   "tok_s": 100.0
+  },
+  "b_cpu_chat_uniform": {
+   "variant": "sl+conf0.5",
+   "k": 3,
+   "tok_per_round": 1.229,
+   "drafted": 0.401,
+   "round_ms": 21.79,
+   "tok_s": 56.4
+  },
+  "c_hybrid_chat_uniform_indep": {
+   "tau": 0.9,
+   "e_max": 1,
+   "ext_accepted_if_reached": 0.097,
+   "ext_drafted": 0.106,
+   "tok_per_round": 3.647,
+   "round_ms": 46.12,
+   "tok_s": 79.1
+  },
+  "c_hybrid_chat_uniform_easy": {
+   "tau": 0.9,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.475,
+   "ext_drafted": 0.494,
+   "tok_per_round": 3.831,
+   "round_ms": 48.23,
+   "tok_s": 79.4
+  },
+  "b_cpu_chat_flat": {
+   "variant": "sl",
+   "k": 3,
+   "tok_per_round": 1.399,
+   "drafted": 2.996,
+   "round_ms": 41.65,
+   "tok_s": 33.6
+  },
+  "c_hybrid_chat_flat_indep": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.302,
+   "ext_drafted": 0.509,
+   "tok_per_round": 3.747,
+   "round_ms": 45.73,
+   "tok_s": 81.9
+  },
+  "c_hybrid_chat_flat_easy": {
+   "tau": 0.5,
+   "e_max": 8,
+   "ext_accepted_if_reached": 0.855,
+   "ext_drafted": 1.181,
+   "tok_per_round": 4.015,
+   "round_ms": 45.99,
+   "tok_s": 87.3
+  }
+ }
+}

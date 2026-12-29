@@ -1,0 +1,14 @@
+# Identifiers genericised for publication (engine-specific env/kernel prefixes replaced by ENGINE_/k_/model); apply against the engine source with the original names.
+diff --git a/zig/src/families/deepseek_v41/phases.zig b/zig/src/families/deepseek_v41/phases.zig
+index 8f405df7..31e32421 100644
+--- a/zig/src/families/deepseek_v41/phases.zig
++++ b/zig/src/families/deepseek_v41/phases.zig
+@@ -75,7 +75,7 @@ pub const Phases = struct {
+         const mode: Mode = @fromBackingInt(@intCast(@import("sys").environment.read(u8, "ENGINE_PHASES", 0) catch return error.BadPhasesMode));
+         if (mode == .off) return null;
+         const p = try gpa.create(Phases);
+-        p.* = .{ .mode = mode, .t0 = nowNs(), .path = if (@import("sys").environment.Process.get(.{}, "ENGINE_PHASES_OUT")) |v| v else null };
++        p.* = .{ .mode = mode, .t0 = nowNs(), .path = if (@import("sys").environment.Process.get(.{}, "ENGINE_PHASES_OUT")) |v| v else "/cache/p58/phases.json" };
+         return p;
+     }
+ 

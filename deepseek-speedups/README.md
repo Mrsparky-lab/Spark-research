@@ -147,3 +147,114 @@ If (1) shows ≤ ~1 ms per extra verified token, build the hybrid. Otherwise sto
 | `code/export8.py`, `code/cpu_drafter_ds.c` | Export with the shortlist head for the Part 6d CPU kernel (uses `cache-tricks/export_ref.py`); kernel with a start-position option. |
 | `code/guard.sh` | Safety guard: stops `p8-*` jobs on low memory, low disk or a production LLM server (`LLM_SERVER_PATTERN`). |
 | `results/` | `sim_ft.json` (all acceptance tables + speed model), `cpu_bench.jsonl`, training logs, token statistics (`meta.json`), `api_spend.json`. |
+
+---
+
+# Part 8a + 8b, DeepSeek window, draft: measured on the local engine (29 Dec 2026)
+
+Everything below was **measured** on the live two-Spark deployment of a GB10 inference engine serving DeepSeek-V4.1-Flash (2.9-bit EXL3 mixed quant, TP=2), in one ~2-hour window. Single seed, single session. Greedy (temperature 0), thinking off, public prompts only.
+
+The deployed engine was never modified. Runs W1-W5 used the deployed image with logging settings only. Runs W6-W9 used a separate research build with two small patches (`code/9102-p5b-route-log.patch` and `code/9103-p8-phases-out.patch`). That build reproduced the deployed engine's greedy output exactly: 8/8 reference prompts identical. An idle repeat of the deployed engine was also 8/8 identical. Under 4-way concurrent load only 5/8 repeated, because batching changes numerics.
+
+Thermal note: the worker Spark's own thermal guard capped its GPU at 2,400 MHz from 11:51 to 12:05 (zone 93-94 °C during the 4-way corpus run W3). **W4 and W5 timings were taken under that cap** on rank 1. W8 and W9 ran at full clocks.
+
+## 8a: what does one more verified row cost? (the CPU-drafter go/no-go)
+
+Median round time (ms) by rows verified, single stream. A round covers verify + draft pass + host; from the engine's per-round accept log:
+
+| run | context | 2 rows | 3 | 4 | 5 | 6 | ms per extra row |
+|---|---|---|---|---|---|---|---|
+| W4 | 2K | 32.0 | 35.2 | 38.9 | – | 46.0 | **3.4** (2→4) |
+| W4 | 32K | 31.8 | 36.1 | 40.0 | – | – | **4.1** (2→4) |
+| W4 | 127K | 33.2 | 36.5 | 40.5 | – | – | **3.7** (2→4) |
+| W5 (code, 2.7K tokens) | short | 32.2 | 35.3 | 38.1 | 42.2 | 45.6 | **3.35** (2→6) |
+| W8 (code, full clocks) | short | 30.8 | 34.4 | 37.8 | 41.2 | 44.5 | **3.4** (2→6) |
+| engine's own boot calibration (verify only) | 220 tok | 27.4 | 30.5 | 34.0 | 37.0 | 39.2 | 2.95 (2→6); 2.6 (5→13) |
+
+- **Each extra checked row costs 3.4-4.1 ms per round** at 2K-127K context. That is more than the verify-only calibration (2.6-3.0 ms), which leaves out per-row host and sampling work. It is nowhere near the ≤ ~1 ms needed.
+- Rows above 6 could not be measured at long context. OpenAI `prediction` did not create long windows, because the engine's answer **with** a prediction differed deterministically from its answer without one (different text, same on repeat). So the copy-drafter never matched. The calibration table (5→13 rows: +2.6 ms/row) is the only data above 6 rows.
+- The built-in drafter's acceptance by position (W5, code): P(keep > d) = 0.93, 0.87, 0.82, 0.79, 0.72 for d = 1..5. That gives 4.6 tokens per 6-row round. W8 (mixed code): 0.89, 0.79, 0.75, 0.78, 0.73, giving 3.8 tokens/round.
+- **Break-even for a hybrid extension:** the round makes ~0.116 tokens/ms (5.27 tokens / 45.6 ms). A 7th row costing ~3.5-3.9 ms (+0.38 ms CPU draft) must therefore add ≥ ~0.45 accepted tokens. It is only reached when all 5 built-in drafts are accepted (p ≈ 0.72), so the CPU drafter's token would need ≥ 0.62 conditional acceptance just to break even. Every further row needs more. The drafter's top-1 on the local engine's own code answers is 0.55. **Expected gain ≤ 0%.**
+- **Re-score on the local engine's own greedy answers** (191 held-out prompts from W3; same prompts' vanilla answers for comparison; drafter from 8a-prep, unchanged):
+
+| target answers | top-1 (code / chat) | accepted per round, k=4 (all / code / chat) |
+|---|---|---|
+| local engine (2.9-bit, this window) | 0.550 / 0.299 | 0.70 / 1.04 / 0.41 |
+| vanilla hosted model, same prompts | 0.554 / 0.312 | 0.72 / 1.05 / 0.44 |
+
+The drafter transfers to the local quantised model with only ~3% relative loss. That is not the problem; the per-row verify cost is.
+
+**8a verdict: NO-GO** for building a CPU-drafter extension into the engine. Measured cost is 3.4-4.1 ms per extra checked row against a ≤ 1 ms go line.
+
+## 8b: where does a ~45 ms round go? (megakernel / persistent-verify go/no-go)
+
+Sources:
+- W8: the engine's phase timers in `sync` mode (every phase includes its GPU time). The research build only adds a default output path for them.
+- W9: the same build with CUDA graphs off and per-call GPU event timing.
+- W5: whole-GPU hardware metrics sampled by `nsys --gpu-metrics-devices` (works on GB10) while the deployed engine decoded code.
+
+W8 and W9 decoded the same 32 prompts and produced byte-identical accept logs (5,470 single-stream rounds, 4.49 rows and 3.79 tokens per round on average).
+
+**Per round, W8 (graphs on, average over 6,000 rounds):**
+
+| phase | ms/round |
+|---|---|
+| verify window (forward pass, graphed) | 39.85 |
+| draft candidates (built-in drafter's GPU pass) | 3.26 |
+| speculation bookkeeping (`spec`) | 0.38 |
+| graph prep + stage + launch + keep | 0.20 |
+| draft host steps (pass, chain, wait) | 0.17 |
+| host glue (`host`) | 0.11 |
+| Engram wait + commit | 0.05 |
+| **host / scheduling outside the forward** | **≈ 0.9** |
+
+The live engine's accept log agrees: commit → next round's start is 3.8 ms median. That is the 3.3 ms draft pass plus ~0.5 ms host.
+
+**Inside the verify window, W9 (graphs off, per-call GPU time, ms per window, ~900 kernel calls/window):**
+
+| call | ms | share |
+|---|---|---|
+| routed experts gate+up (x3ld) | 12.21 | 32% |
+| routed experts down (x3ld) | 7.08 | 19% |
+| dense projections (EXL3) | 5.66 | 15% |
+| TP exchanges (80 per window, includes waiting for the peer) | 3.05 | 8% |
+| attention | 1.98 | 5% |
+| router GEMV + top-k (40 layers) | 1.75 | 5% |
+| bf16 GEMMs | 1.60 | 4% |
+| mHC mixing | 1.31 | 3% |
+| LM head (1 call) | 1.05 | 3% |
+| all other calls | 1.93 | 5% |
+| **GPU busy, sum** | **37.62** | |
+| eager window wall (W9) | 38.89 | gaps 1.27 ms even without graphs |
+| graphed window wall (W8) | 39.85 | (sync-mode phase timing) |
+
+- Turning graphs off costs only +2.7 ms per 6-row round (47.2 vs 44.5 ms). Launch overhead is already mostly removed by the existing CUDA graphs.
+- W5 hardware metrics (deployed engine, code decode, 20 s at 10 kHz): the GPU's graphics/compute engine was active 98.5% of the time. Samples with < 10% engine activity were 1.1%, i.e. **~0.5 ms per 45 ms round of true GPU idle**. SMs were < 10% active in 4.0% of samples (~1.8 ms/round): small kernels, tails, TP spin-waits. Mean SM activity was 77%.
+
+**Removable time with a persistent verify loop (accept + sample on the GPU, device-side scheduling, TP2 kept):**
+
+| source | central | optimistic |
+|---|---|---|
+| host / scheduling outside the forward (W8) | 0.9 | 0.9 |
+| in-forward bubbles (graphed wall − GPU busy; W5 idle samples) | 0.5 | 2.2 |
+| TP exchange time beyond the ~1.1-1.4 ms wire floor (only if a persistent kernel overlaps the waits) | 0.5 | 1.9 |
+| **total, ms per ~45 ms round** | **≈ 1.9** | **≈ 5.0** |
+
+**8b verdict: NO-GO** at the 4 ms/round line. The central estimate is ~2 ms (~4%). Only the optimistic bound, which stacks every uncertain item in favour, crosses 4 ms. **Part 9 (megakernel) is not started.**
+
+The profile points at cheaper targets instead:
+- the router (1.75 ms for 40 small GEMVs, roughly 3x its bandwidth floor);
+- the routed-expert kernels (51% of GPU time, bandwidth-bound).
+
+These are kernel-level jobs, not a persistent-loop rewrite.
+
+## Window files
+
+| file | what |
+|---|---|
+| `code/9102-p5b-route-log.patch` | research build: router picks/weights logged per decode window (rank 0), on only when a flag file exists at boot; forces eager windows; routing unchanged |
+| `code/9103-p8-phases-out.patch` | research build: default output path for the existing phase timers |
+| `code/p58load.py` | load client: greedy, thinking off, optional `prediction`, deadline |
+| `code/an8.py` | accept-log analysis: round time by rows, acceptance by position |
+| `code/prep_local.py` | tokenises the local engine's answers for the 8a re-score |
+| `results/window/` | `an8-*.json` (W4/W5/W8/W9 round tables), `phases-W8.json`, `profile-W9.json`, `sim_dslocal.json` / `sim_dsvan.json` (8a re-score) |

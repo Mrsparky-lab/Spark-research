@@ -1,0 +1,267 @@
+# Identifiers genericised for publication (engine-specific env/kernel prefixes replaced by ENGINE_/k_/model); apply against the engine source with the original names.
+diff --git a/zig/src/families/deepseek_v41/aot_needs.zig b/zig/src/families/deepseek_v41/aot_needs.zig
+index 3c9489bf..350af506 100644
+--- a/zig/src/families/deepseek_v41/aot_needs.zig
++++ b/zig/src/families/deepseek_v41/aot_needs.zig
+@@ -180,6 +180,7 @@ pub const Served = struct {
+         const knobs = @import("serve_knobs.zig");
+         var o: block.Options = .{ .world = @intCast(try envInt("TF_TP_WORLD", 2)), .rank = @intCast(try envInt("TF_TP_RANK", 0)), .r1 = (try knobs.r1(&knobs.env)) };
+         o.trace = (try @import("layer_hash.zig").prefixPath(knobs.env("ENGINE_LAYER_HASH"))) != null;
++        o.route_log = @import("route_log.zig").enabled();
+         if (try @import("sys").environment.read(?f64, "ENGINE_EXPERT_TOPP", null)) |v| o.expert_topp = v;
+         o.limit = try @import("sys").environment.read(i64, "ENGINE_CONTEXT", o.limit);
+         o.rope_rows = o.limit + 2048;
+diff --git a/zig/src/families/deepseek_v41/batch.zig b/zig/src/families/deepseek_v41/batch.zig
+index 33ab5987..50592cde 100644
+--- a/zig/src/families/deepseek_v41/batch.zig
++++ b/zig/src/families/deepseek_v41/batch.zig
+@@ -261,7 +261,7 @@ pub const Batch = struct {
+         b.n = n;
+         b.R = R;
+         b.current = cs;
+-        if (f.layer_hash != null) {
++        if (f.layer_hash != null or f.opts.route_log) {
+             b.hash_mix = mix;
+             b.hash_ids = ids;
+         }
+diff --git a/zig/src/families/deepseek_v41/batch_graph.zig b/zig/src/families/deepseek_v41/batch_graph.zig
+index a061bd32..19b1ff4b 100644
+--- a/zig/src/families/deepseek_v41/batch_graph.zig
++++ b/zig/src/families/deepseek_v41/batch_graph.zig
+@@ -77,6 +77,7 @@ pub fn glueFn(ctx: *anyopaque, r: *run.Runner, c: *const calls.Call) anyerror!vo
+         return error.NotEngram;
+     }
+     if (std.mem.eql(u8, step, "kx_dense")) return b.exchange(r, c);
++    if (std.mem.eql(u8, step, "route_log")) return @import("route_log.zig").batch(f, r, c, b.hash_mix, b.hash_ids);
+     if (std.mem.eql(u8, step, "trace")) {
+         if (f.layer_hash == null) return error.TracedRows;
+         return @import("layer_hash_forward.zig").batch(f, r, c, b.hash_mix, b.hash_ids);
+diff --git a/zig/src/families/deepseek_v41/block.zig b/zig/src/families/deepseek_v41/block.zig
+index 724ec17b..a029f212 100644
+--- a/zig/src/families/deepseek_v41/block.zig
++++ b/zig/src/families/deepseek_v41/block.zig
+@@ -96,6 +96,8 @@ pub const Options = struct {
+     ds_expert_topp_mode: u8 = 1,
+     /// after each block, its streams with the last post applied out of place, to glue step "trace" (never served)
+     trace: bool = false,
++    /// research: route_log.zig glue after each backbone router (on only when /cache/p58/ROUTE_LOG exists at boot)
++    route_log: bool = false,
+     /// DSpark's taps: boundaries entering target layers write the streams' mean into "w.taps" bf16 [n, 3 x hidden]
+     taps: bool = false,
+     /// disaggregated front stage (layers 0..31): finish CED decoder replay with postOnly into w.x0
+diff --git a/zig/src/families/deepseek_v41/block_moe.zig b/zig/src/families/deepseek_v41/block_moe.zig
+index aca6cb8f..2c31a74a 100644
+--- a/zig/src/families/deepseek_v41/block_moe.zig
++++ b/zig/src/families/deepseek_v41/block_moe.zig
+@@ -259,6 +259,7 @@ pub fn moe(e: *E, L: u32) !void {
+         }
+         try e.glue("kit_weights", &.{ wts, try e.buf("L.wts16", .{}, .f32, &.{ n, slots }) });
+     }
++    if (backbone and e.o.route_log) try e.glue("route_log", &.{ pick, wts, x, .{ .i = L } });
+     const group_rot = !grouped and e.o.router_group_rot and n <= 64 and slots <= 9 and Et <= 512 and D == 5120;
+     if (!grouped and !group_rot) try e.ext("k_exl3_experts_v1.group", &.{ pick, uids, ucount, members, .{ .i = n }, .{ .i = slots }, .{ .i = Et } });
+     const pre = try e.fmt("s.L{d}.ex", .{L});
+diff --git a/zig/src/families/deepseek_v41/forward_glue.zig b/zig/src/families/deepseek_v41/forward_glue.zig
+index 7270934a..6e948c7b 100644
+--- a/zig/src/families/deepseek_v41/forward_glue.zig
++++ b/zig/src/families/deepseek_v41/forward_glue.zig
+@@ -67,6 +67,7 @@ pub fn glueFn(ctx: *anyopaque, r: *run.Runner, c: *const calls.Call) anyerror!vo
+     if (std.mem.eql(u8, step, "trace")) {
+         return @import("layer_hash_forward.zig").trace(f, r, c, f.hash_phase);
+     }
++    if (std.mem.eql(u8, step, "route_log")) return @import("route_log.zig").forward(f, r, c);
+     if (std.mem.startsWith(u8, step, "kx_")) return (f.kv orelse return error.GlueNotBuilt).glue(r, c, step);
+     const s = r.stream.handle;
+     const k = r.kernels.others(r.stream);
+diff --git a/zig/src/families/deepseek_v41/forward_graph.zig b/zig/src/families/deepseek_v41/forward_graph.zig
+index 3dff7406..7dffc000 100644
+--- a/zig/src/families/deepseek_v41/forward_graph.zig
++++ b/zig/src/families/deepseek_v41/forward_graph.zig
+@@ -50,7 +50,7 @@ pub fn graphState(f: *Forward) !?*Graphed {
+ pub fn graphedWindow(f: *Forward, ids: []const u32) !bool {
+     const g = (try f.graphState()) orelse return false;
+     // a traced window is never graphed, and its program is not the key's: never emitted or cached here
+-    if (f.opts.trace) return false;
++    if (f.opts.trace or f.opts.route_log) return false;
+     const n: u32 = @intCast(ids.len);
+     const limit: u64 = @intCast(f.opts.limit);
+     if (n > g.rows_max or f.slot.pos + n > limit) return false;
+diff --git a/zig/src/families/deepseek_v41/graphs.zig b/zig/src/families/deepseek_v41/graphs.zig
+index d79930d0..579c1e64 100644
+--- a/zig/src/families/deepseek_v41/graphs.zig
++++ b/zig/src/families/deepseek_v41/graphs.zig
+@@ -167,6 +167,7 @@ pub fn emitStart(n: u32, b: u32, s: Settings, limit: u64) i64 {
+ /// Why a window's program cannot be captured (null: it can): a glue step that reads the device on the host.
+ pub fn audit(cs: []const calls.Call) ?[]const u8 {
+     for (cs) |c| if (c.glue and std.mem.eql(u8, c.name, "glue.trace")) return "glue.trace downloads the streams";
++    for (cs) |c| if (c.glue and std.mem.eql(u8, c.name, "glue.route_log")) return "glue.route_log downloads the router picks";
+     return null;
+ }
+ 
+diff --git a/zig/src/families/deepseek_v41/route_log.zig b/zig/src/families/deepseek_v41/route_log.zig
+new file mode 100644
+index 00000000..73762de6
+--- /dev/null
++++ b/zig/src/families/deepseek_v41/route_log.zig
+@@ -0,0 +1,149 @@
++//! Research-only router log (off unless the file /cache/p58/ROUTE_LOG exists at boot, read on every rank so their
++//! programs match). Rank 0 appends each backbone layer's router picks and weights per decode window to
++//! /cache/p58/route-r0.bin, and every 32nd window the router's input rows to /cache/p58/hidden-r0.bin.
++//! Logged windows run eagerly (graphs.audit). Routing itself is untouched: this only reads `L.pick` / `L.wts` / `w.out`.
++//! Record: Head (40 bytes, little-endian) then ids u32[rows], pick i32[rows*slots], wts f32[rows*slots];
++//! the hidden file: Head then bf16[rows*hidden]. Writing stops for good at 3 GiB in total or on any write error.
++const std = @import("std");
++const cuda = @import("cuda");
++const calls = @import("block_calls.zig");
++const run = @import("run.zig");
++const rowtab = @import("rowtab.zig");
++const Forward = @import("forward.zig").Forward;
++
++const flag_path = "/cache/p58/ROUTE_LOG";
++const route_path = "/cache/p58/route-r0.bin";
++const hidden_path = "/cache/p58/hidden-r0.bin";
++const cap_bytes: u64 = 3 * 1024 * 1024 * 1024;
++const hidden_every: u64 = 32;
++
++pub const Head = extern struct {
++    magic: u32 = 0x31474c52, // "RLG1"
++    layer: u32,
++    rows: u32,
++    slots: u32,
++    slot: u32,
++    hidden: u32,
++    window: u64,
++    start: u64,
++};
++
++const Span = struct { slot: u32, start: u64, row0: usize, rows: usize, ids: []const u32 };
++
++var opened = false;
++var route_fd: c_int = -1;
++var hidden_fd: c_int = -1;
++var written: u64 = 0;
++var window: u64 = 0;
++var last_layer: u32 = std.math.maxInt(u32);
++
++/// Whether the flag file exists (planner and forward read the same).
++pub fn enabled() bool {
++    return std.c.access(flag_path, 0) == 0;
++}
++
++fn openOne(path: [*:0]const u8) c_int {
++    return std.c.open(path, .{ .ACCMODE = .WRONLY, .CREAT = true, .APPEND = true }, @as(std.c.mode_t, 0o644));
++}
++
++fn stop() void {
++    if (route_fd >= 0) _ = std.c.close(route_fd);
++    if (hidden_fd >= 0) _ = std.c.close(hidden_fd);
++    route_fd = -1;
++    hidden_fd = -1;
++}
++
++fn put(fd: c_int, bytes: []const u8) void {
++    var b = bytes;
++    while (b.len > 0) {
++        if (fd < 0 or route_fd < 0) return;
++        const k = std.c.write(fd, b.ptr, b.len);
++        if (k <= 0) return stop();
++        const m: usize = @intCast(k);
++        written += m;
++        b = b[m..];
++    }
++}
++
++/// The decode window's glue (forward_glue.zig).
++pub fn forward(f: *Forward, r: *run.Runner, c: *const calls.Call) !void {
++    if (f.comm.rank() != 0) return;
++    var buf: [64]Span = undefined;
++    var n: usize = 0;
++    if (f.multi) |m| {
++        for (m.segs, m.row0) |sg, at| {
++            if (n == buf.len) break;
++            buf[n] = .{ .slot = sg.slot, .start = sg.start, .row0 = at, .rows = sg.ids.len, .ids = sg.ids };
++            n += 1;
++        }
++    } else {
++        const p = f.slot.pending orelse return;
++        if (f.ids.len != p.n) return;
++        buf[0] = .{ .slot = f.hash_slot, .start = p.start, .row0 = 0, .rows = p.n, .ids = f.ids };
++        n = 1;
++    }
++    return record(r, c, buf[0..n]);
++}
++
++/// A row window's glue (batch_graph.zig): its segments and ids as batch.zig staged them.
++pub fn batch(f: *Forward, r: *run.Runner, c: *const calls.Call, mix: []const rowtab.Seg, ids: []const u32) !void {
++    if (f.comm.rank() != 0) return;
++    var buf: [64]Span = undefined;
++    var n: usize = 0;
++    var at: usize = 0;
++    for (mix) |sg| {
++        if (n == buf.len or sg.rows > ids.len -| at) break;
++        buf[n] = .{ .slot = sg.slot, .start = sg.start, .row0 = at, .rows = sg.rows, .ids = ids[at..][0..sg.rows] };
++        n += 1;
++        at += sg.rows;
++    }
++    return record(r, c, buf[0..n]);
++}
++
++fn record(r: *run.Runner, c: *const calls.Call, spans: []const Span) !void {
++    if (!opened) {
++        opened = true;
++        route_fd = openOne(route_path);
++        if (route_fd >= 0) hidden_fd = openOne(hidden_path);
++    }
++    if (route_fd < 0 or written >= cap_bytes or spans.len == 0) return;
++    if (c.args.len < 4) return;
++    const pick_t = c.args[0].arg.t;
++    const wts_t = c.args[1].arg.t;
++    const x_t = c.args[2].arg.t;
++    const L: u32 = @intCast(c.args[3].arg.i);
++    if (pick_t.shape.len != 2 or wts_t.shape.len != 2 or x_t.shape.len != 2) return;
++    if (L <= last_layer) window += 1;
++    last_layer = L;
++    const rows: usize = @intCast(pick_t.shape[0]);
++    const slots: usize = @intCast(pick_t.shape[1]);
++    const D: usize = @intCast(x_t.shape[1]);
++    if (@as(usize, @intCast(wts_t.shape[0])) != rows or @as(usize, @intCast(wts_t.shape[1])) != slots) return;
++    const gpa = std.heap.c_allocator;
++    const pick = try gpa.alloc(u8, rows * slots * 4);
++    defer gpa.free(pick);
++    const wts = try gpa.alloc(u8, rows * slots * 4);
++    defer gpa.free(wts);
++    try r.stream.synchronize();
++    try cuda.DeviceBuffer.download(.{ .d = r.d, .ptr = try r.tensorAddr(pick_t), .len = pick.len }, 0, pick);
++    try cuda.DeviceBuffer.download(.{ .d = r.d, .ptr = try r.tensorAddr(wts_t), .len = wts.len }, 0, wts);
++    const want_hidden = hidden_fd >= 0 and window % hidden_every == 0 and @as(usize, @intCast(x_t.shape[0])) >= rows;
++    var xh: []u8 = &.{};
++    if (want_hidden) {
++        xh = try gpa.alloc(u8, rows * D * 2);
++        try cuda.DeviceBuffer.download(.{ .d = r.d, .ptr = try r.tensorAddr(x_t), .len = xh.len }, 0, xh);
++    }
++    defer if (want_hidden) gpa.free(xh);
++    for (spans) |sp| {
++        if (sp.rows == 0 or sp.row0 + sp.rows > rows or sp.ids.len != sp.rows) continue;
++        const h: Head = .{ .layer = L, .rows = @intCast(sp.rows), .slots = @intCast(slots), .slot = sp.slot, .hidden = if (want_hidden) @intCast(D) else 0, .window = window, .start = sp.start };
++        put(route_fd, std.mem.asBytes(&h));
++        put(route_fd, std.mem.sliceAsBytes(sp.ids));
++        put(route_fd, pick[sp.row0 * slots * 4 ..][0 .. sp.rows * slots * 4]);
++        put(route_fd, wts[sp.row0 * slots * 4 ..][0 .. sp.rows * slots * 4]);
++        if (want_hidden) {
++            put(hidden_fd, std.mem.asBytes(&h));
++            put(hidden_fd, xh[sp.row0 * D * 2 ..][0 .. sp.rows * D * 2]);
++        }
++    }
++}
+diff --git a/zig/src/families/deepseek_v41/serve_knobs_apply.zig b/zig/src/families/deepseek_v41/serve_knobs_apply.zig
+index f10ad304..f4203664 100644
+--- a/zig/src/families/deepseek_v41/serve_knobs_apply.zig
++++ b/zig/src/families/deepseek_v41/serve_knobs_apply.zig
+@@ -34,6 +34,7 @@ pub fn apply(f: *Forward, a: std.mem.Allocator, io: std.Io, rank: u32) !void {
+         f.image_bias = vision.bias;
+     }
+     try @import("layer_hash_forward.zig").attach(f, io, env("ENGINE_LAYER_HASH"), rank);
++    f.opts.route_log = @import("route_log.zig").enabled();
+     f.opts.kv_norm_store = try kvNormStore(&env);
+     f.opts.router_group_rot = try routerGroupRot(&env);
+     f.opts.x3ld_epi = try x3ldEpi(&env);

@@ -1,0 +1,35 @@
+{
+ "rounds": 184,
+ "single_rounds": 181,
+ "keep_mean": 2.707182320441989,
+ "rows_mean": 3.414364640883978,
+ "ms_by_rows": {
+  "1": {
+   "n": 1,
+   "median_ms": 27.77,
+   "mean_keep": 1
+  },
+  "2": {
+   "n": 20,
+   "median_ms": 31.77,
+   "mean_keep": 1.5
+  },
+  "3": {
+   "n": 63,
+   "median_ms": 36.06,
+   "mean_keep": 2.11
+  },
+  "4": {
+   "n": 97,
+   "median_ms": 39.99,
+   "mean_keep": 3.36
+  }
+ },
+ "accept_by_depth": {
+  "1": 0.8,
+  "2": 0.631,
+  "3": 0.66
+ },
+ "ms_per_round_median": 38.4,
+ "tok_per_round": 2.707182320441989
+}
