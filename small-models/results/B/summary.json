@@ -1,0 +1,36 @@
+{
+ "name": "B",
+ "variant": "ternary",
+ "layers": 8,
+ "dim": 448,
+ "heads": 7,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.002,
+ "emb_lr": 0.002,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_weights": 19267584,
+ "other_params": 3792320,
+ "final_val_loss": 1.7076198657353718,
+ "final_ppl": 5.515817455437209,
+ "tok_s": 80152.95062899316,
+ "train_time_s": 1621.7825417518616,
+ "wall_s": 1733.324580192566,
+ "nonfinite_losses": 0,
+ "linear_bits_per_weight": 1.6000532292995324,
+ "linear_packed_bytes": 3853645,
+ "linear_lzma_bytes": 3853228,
+ "other_bf16_bytes": 7584640,
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to play in the park. One day, she saw a big, green slide and wanted to go on it. But Lily was scared because it was a bit too high up.\n\nLily climbed up the ladder and sat on the top of the slide. She felt something strange. She thought it might be a bug! Suddenly, Lily heard a noise and saw a snake. She screamed and tried to run away, but the snake was too fast.\n\nLily tried to get away, but the snake followed her. She ran towards the snake and tried to catch it all by herself.",
+  "Tom and his dog went to the park. Suddenly, they saw a big tree. The tree had a note that said \"Do not climb\". Tom and his dog did not know what the note said. Tom said, \"I think it's a way to get there.\" The dog said, \"No, I can't climb trees. I'm too small.\"\n\nTom and his dog found a nice spot to rest. They sat down and looked at the sky. Tom said, \"I can help you climb the tree.\" The dog climbed the tree and they both climbed the tree. They were happy to be on the ground.",
+  "The old man looked at the sky and said, \"That's what I want to eat. But I'm only enjoying your food. I love you.\" \n\nThe little girl was so happy to have a new friend and she knew that was the perfect way to be. She and the old man both laughed and had a great time together in the forest."
+ ],
+ "ternary_frac_neg_zero_pos": [
+  0.3317,
+  0.3372,
+  0.3311
+ ],
+ "entropy_bits_per_weight": 1.5849136077292858
+}

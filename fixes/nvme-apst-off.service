@@ -1,0 +1,13 @@
+[Unit]
+Description=Disable NVMe APST on nvme0 (PM QoS latency tolerance 0). Revert: fixes/revert-apst.sh
+After=systemd-udev-settle.service local-fs.target
+ConditionPathExists=/sys/class/nvme/nvme0/power/pm_qos_latency_tolerance_us
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'echo 0 > /sys/class/nvme/nvme0/power/pm_qos_latency_tolerance_us'
+ExecStop=/bin/sh -c 'echo 100000 > /sys/class/nvme/nvme0/power/pm_qos_latency_tolerance_us'
+
+[Install]
+WantedBy=multi-user.target

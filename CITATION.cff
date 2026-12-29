@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these measurements or benchmarks, please cite them as below."
+title: "DGX Spark / GB10: measured hardware characterisation"
+type: dataset
+authors:
+  - alias: "MrSparky"
+date-released: "2026-12-28"
+version: "0.1-draft"
+license: MIT
+keywords:
+  - NVIDIA DGX Spark
+  - GB10
+  - sm_121a
+  - microbenchmarks
+  - tensor cores
+  - RoCE
+  - NVMe APST

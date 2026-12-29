@@ -1,0 +1,2 @@
+get-feature:0x0c (Autonomous Power State Transition), Current value:00000000
+	Autonomous Power State Transition Enable (APSTE): Disabled

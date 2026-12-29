@@ -1,0 +1,2 @@
+{"cpu_bench":1,"threads":5,"cpus":"5..","us_per_tok":155.9,"tok_s":6415,"steps":128,"weights_MB":4.817,"head_int8_MB":3.670,"argmax_match_greedy":22,"first_divergence":21,"logit_max_abs_diff_until_div":0.1602}
+{"cpu_bench":1,"threads":10,"cpus":"5..","us_per_tok":119.0,"tok_s":8401,"steps":128,"weights_MB":4.817,"head_int8_MB":3.670,"argmax_match_greedy":22,"first_divergence":21,"logit_max_abs_diff_until_div":0.1602}

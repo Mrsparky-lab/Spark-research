@@ -1,0 +1,12 @@
+{"test":"mma","kind":"bf16_m16n8k16_f32acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.35,"ms":0.24,"ns_per_mma_per_warp":11.79}
+{"test":"mma","kind":"fp16_m16n8k16_f32acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.35,"ms":0.24,"ns_per_mma_per_warp":11.79}
+{"test":"mma","kind":"fp16_m16n8k16_f16acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.33,"ms":0.25,"ns_per_mma_per_warp":12.52}
+{"test":"mma","kind":"tf32_m16n8k8_f32acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.17,"ms":0.23,"ns_per_mma_per_warp":11.71}
+{"test":"mma","kind":"fp8_e4m3_plain_m16n8k32","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.70,"ms":0.24,"ns_per_mma_per_warp":11.77}
+{"test":"mma","kind":"fp8_e4m3_plain_m16n8k32_f16acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.71,"ms":0.23,"ns_per_mma_per_warp":11.48}
+{"test":"mma","kind":"fp8_e4m3_kind_f8f6f4_noscale","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.69,"ms":0.24,"ns_per_mma_per_warp":11.80}
+{"test":"mma","kind":"fp8_e4m3_mxf8f6f4_blockscale_unit","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.69,"ms":0.24,"ns_per_mma_per_warp":11.80}
+{"test":"mma","kind":"fp4_e2m1_mxf8f6f4_blockscale_bytepadded","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.69,"ms":0.24,"ns_per_mma_per_warp":11.79}
+{"test":"mma","kind":"nvfp4_mxf4nvf4_4X_ue4m3_m16n8k64","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":1.39,"ms":0.24,"ns_per_mma_per_warp":11.78}
+{"test":"mma","kind":"mxfp4_mxf4_2X_ue8m0_m16n8k64","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":1.39,"ms":0.24,"ns_per_mma_per_warp":11.79}
+{"test":"mma","kind":"int8_m16n8k32_s32acc","blocks":1,"warps_per_block":1,"chains":1,"TFLOPS":0.77,"ms":0.21,"ns_per_mma_per_warp":10.67}

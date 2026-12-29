@@ -1,0 +1,36 @@
+{
+ "name": "C",
+ "variant": "ternary",
+ "layers": 16,
+ "dim": 320,
+ "heads": 5,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.004,
+ "emb_lr": 0.004,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_weights": 19660800,
+ "other_params": 2713920,
+ "final_val_loss": 1.7087457279364269,
+ "final_ppl": 5.522031002961011,
+ "tok_s": 70504.7566305578,
+ "train_time_s": 1843.7146968841553,
+ "wall_s": 1967.79620718956,
+ "nonfinite_losses": 0,
+ "linear_bits_per_weight": 1.6001041666666667,
+ "linear_packed_bytes": 3932416,
+ "linear_lzma_bytes": 3926844,
+ "other_bf16_bytes": 5427840,
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to play in the water. One day, she saw a big flood coming towards her house. She knew she had to save her toys from the flood.\n\nHer mom came outside and saw the flood. She said, \"Lily, be careful not to let the water go too well.\" Lily listened to her mom and she knew it was important to listen to her mom.\n\nBut one day, Lily spilled her juice on the floor and all her toys went gone. She was very upset and upset. Her mom said, \"Lily, you don't listen to me. You need",
+  "Tom and his dog went to the park. Suddenly, they saw a big tree. They ran to it and started to climb. But the tree was too tall and they couldn't fit on it.\n\nTom and his dog were sad. They wanted to solve the problem with the tree. So, they decided to take a break. They sat down and watched the tree move.\n\nSuddenly, they heard a noise. It was a loud, scary sound. Tom and his dog looked up and saw an old lady standing in the tree. She had a big bag of honey and was making the tree move.\n\nTom and his dog had",
+  "The old man looked at the sky and said, \u00e2\u20ac\u0153It is fine. You are a special star.\u00e2\u20ac\n\nThe next day, Jack and the old man returned to the old man's house and he was so grateful to have made so much friends. They were so happy to be able to spend time together with the old man and that was a wonderful way to be together."
+ ],
+ "ternary_frac_neg_zero_pos": [
+  0.3285,
+  0.3417,
+  0.3298
+ ],
+ "entropy_bits_per_weight": 1.584733029459131
+}

@@ -1,0 +1,31 @@
+{
+ "name": "D",
+ "variant": "supermask",
+ "layers": 8,
+ "dim": 448,
+ "heads": 7,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.01,
+ "emb_lr": 0.002,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_weights": 19267584,
+ "other_params": 3792320,
+ "final_val_loss": 2.806100140015284,
+ "final_ppl": 16.54526800869775,
+ "tok_s": 43593.86536083379,
+ "train_time_s": 2981.8566195964813,
+ "wall_s": 3301.3938603401184,
+ "nonfinite_losses": 0,
+ "linear_bits_per_weight": 1.0000033216411566,
+ "linear_packed_bytes": 2408456,
+ "linear_lzma_bytes": 2408620,
+ "other_bf16_bytes": 7584640,
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who said, \"I'm a little cat. Let's play.\"\n\nEvery day, the cat would play with the cat every day. As the cat went to the cat's house, he saw the cat in the forest. He thought it was so happy and said, \"I found you lost my bird! Now can make him and happy. And I know what's toy is a good friend.\"\n\nSo the cat and the cat went to the cat and went to visit the little bird. The cat thanked the cat and said goodbye to the cat and helped her friend.",
+  "Tom and his dog went to the park. Suddenly, a loud voice. The rabbit was very angry. He said, \"What are you doing?\"\n\nThe rabbit shook his head and said, \"I found a nut. It's soft and pretty feather. Do you want to go on the branch?\"\n\nThe rabbit smiled and thanked the tree. As the rabbit was very happy and thanked him. From that day on, the rabbits were all, friends decided to help, they all played together.",
+  "The old man looked at the sky and said, \"I found a big, that the sky's beautiful and it was a beautiful meadow.\"\n\nThe bird smiled and said, \"No, the bird, I never wanted to be able to make it better. Let's go back home and tell you it.\"\n\nThe bird nodded and said, \"Don't worry, I can help you feel better. You can't fly for a while.\"\n\nSo the bird flew away happily in the tree and started to laugh. The bird was so happy and said, \"Thank you, mommy, too,\" she said. \"You're"
+ ],
+ "mask_keep_frac": 0.5
+}

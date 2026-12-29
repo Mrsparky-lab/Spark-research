@@ -1,0 +1,15 @@
+{"info":1,"nb":48,"bar":0,"fmt":"T2","sms":48,"occ_per_sm":2,"l2":25165824,"persist_max":18874368,"persist_set":18874368,"max_window":134217728,"arena_MB":12.646,"lin_MB":4.817,"hitRatio":1.000,"V":8192,"D":448,"L":8,"H":7}
+{"check":0,"fmt":"T2","argmax_match":128,"steps":128,"first_divergence":-1,"logit_max_abs_diff":0.11157,"logit_max_abs":20.884,"compared_steps":128}
+{"check":1,"fmt":"T2","argmax_match":128,"steps":128,"first_divergence":-1,"logit_max_abs_diff":0.11157,"logit_max_abs":20.884,"compared_steps":128}
+{"check":2,"fmt":"T2","argmax_match":128,"steps":128,"first_divergence":-1,"logit_max_abs_diff":0.11157,"logit_max_abs":20.884,"compared_steps":128}
+{"synccost":1,"bar":"cg_grid","blocks":8,"us_per_sync":0.627}
+{"synccost":1,"bar":"cg_grid","blocks":16,"us_per_sync":0.627}
+{"synccost":1,"bar":"cg_grid","blocks":24,"us_per_sync":0.627}
+{"synccost":1,"bar":"cg_grid","blocks":48,"us_per_sync":0.630}
+{"synccost":1,"bar":"cg_grid","blocks":96,"us_per_sync":0.634}
+{"synccost":1,"bar":"custom","blocks":8,"us_per_sync":1.078}
+{"synccost":1,"bar":"custom","blocks":16,"us_per_sync":1.080}
+{"synccost":1,"bar":"custom","blocks":24,"us_per_sync":1.079}
+{"synccost":1,"bar":"custom","blocks":48,"us_per_sync":1.083}
+{"synccost":1,"bar":"custom","blocks":96,"us_per_sync":1.141}
+{"tiny_launch_us":4.102}

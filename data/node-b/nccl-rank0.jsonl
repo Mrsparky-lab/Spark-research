@@ -1,0 +1,21 @@
+NCCL version 2.32.7+cuda13.5
+{"test":"nccl_allreduce","bytes_per_rank":256,"us_eager":14.1,"us_graph":13.0,"busbw_GBps_eager":0.02}
+{"test":"nccl_allreduce","bytes_per_rank":1024,"us_eager":15.0,"us_graph":14.3,"busbw_GBps_eager":0.07}
+{"test":"nccl_allreduce","bytes_per_rank":4096,"us_eager":16.0,"us_graph":15.8,"busbw_GBps_eager":0.26}
+{"test":"nccl_allreduce","bytes_per_rank":16384,"us_eager":20.0,"us_graph":20.5,"busbw_GBps_eager":0.82}
+{"test":"nccl_allreduce","bytes_per_rank":65536,"us_eager":49.3,"us_graph":30.9,"busbw_GBps_eager":1.33}
+{"test":"nccl_allreduce","bytes_per_rank":262144,"us_eager":75.9,"us_graph":58.6,"busbw_GBps_eager":3.45}
+{"test":"nccl_allreduce","bytes_per_rank":1048576,"us_eager":665.6,"us_graph":515.5,"busbw_GBps_eager":1.58}
+{"test":"nccl_allreduce","bytes_per_rank":4194304,"us_eager":340.6,"us_graph":335.4,"busbw_GBps_eager":12.31}
+{"test":"nccl_allreduce","bytes_per_rank":16777216,"us_eager":812.9,"us_graph":800.3,"busbw_GBps_eager":20.64}
+{"test":"nccl_allreduce","bytes_per_rank":67108864,"us_eager":3377.6,"us_graph":3425.9,"busbw_GBps_eager":19.87}
+{"test":"nccl_allgather","bytes_per_rank":256,"us_eager":10.2,"us_graph":11.5,"busbw_GBps_eager":0.03}
+{"test":"nccl_allgather","bytes_per_rank":1024,"us_eager":10.5,"us_graph":9.9,"busbw_GBps_eager":0.10}
+{"test":"nccl_allgather","bytes_per_rank":4096,"us_eager":12.3,"us_graph":15.8,"busbw_GBps_eager":0.33}
+{"test":"nccl_allgather","bytes_per_rank":16384,"us_eager":20.1,"us_graph":15.3,"busbw_GBps_eager":0.81}
+{"test":"nccl_allgather","bytes_per_rank":65536,"us_eager":52.2,"us_graph":51.6,"busbw_GBps_eager":1.25}
+{"test":"nccl_allgather","bytes_per_rank":262144,"us_eager":43.5,"us_graph":44.9,"busbw_GBps_eager":6.02}
+{"test":"nccl_allgather","bytes_per_rank":1048576,"us_eager":189.4,"us_graph":194.6,"busbw_GBps_eager":5.54}
+{"test":"nccl_allgather","bytes_per_rank":4194304,"us_eager":285.2,"us_graph":286.5,"busbw_GBps_eager":14.71}
+{"test":"nccl_allgather","bytes_per_rank":16777216,"us_eager":883.6,"us_graph":897.2,"busbw_GBps_eager":18.99}
+{"test":"nccl_allgather","bytes_per_rank":67108864,"us_eager":4153.2,"us_graph":4232.3,"busbw_GBps_eager":16.16}

@@ -1,0 +1,31 @@
+{
+ "name": "Dwide",
+ "variant": "supermask",
+ "layers": 8,
+ "dim": 576,
+ "heads": 9,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.01,
+ "emb_lr": 0.002,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_weights": 31850496,
+ "other_params": 4875840,
+ "final_val_loss": 2.710825026035309,
+ "final_ppl": 15.041680174847102,
+ "tok_s": 37940.55234307048,
+ "train_time_s": 3426.166673183441,
+ "wall_s": 3844.4338500499725,
+ "nonfinite_losses": 0,
+ "linear_bits_per_weight": 1.00000200938786,
+ "linear_packed_bytes": 3981320,
+ "linear_lzma_bytes": 3981500,
+ "other_bf16_bytes": 9751680,
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to play in the park. One day, Lily's mommy told him to to eat her favorite food, but only the other other animals had a great time playing on the swings. Lily loved new friends, but the little boy didn't want to play with it.\n\nLily was sad and started to cry. Lily was scared and didn't know how to play outside and get a new friend. They went to the store together. While she was playing, she noticed it was a little little girl in the water. She felt sad because the water she didn't know what to do. She",
+  "Tom and his dog went to the park. Suddenly, they heard a loud noise. It was not very bad.\n\n\"Help! Help!\" Lily cries. \"Help, Lily. What are you doing?\"\n\nLily and Ben asked, \"My name is Spot. I am sitting here. Come on, let's go. Let's go.\"\n\nThey ran to the kitchen. They opened it and found a big bowl. \"What did you do?\"\n\n\"I don't think of you are just playing!\"\n\n\"It's the cup!\" Lily shouts. She pushes it gently gently and tries to pull it hard.",
+  "The old man looked at the sky and said, \"Oh, can I fly away!\"\n\nThe little bird was happy to be back. But the bird still refused to be more careful with the little bird and he knew to be safe. He said he would get the bird and the little bird to keep her safe in the safe place and the bird was safe and happy to sleep."
+ ],
+ "mask_keep_frac": 0.4999999372066294
+}

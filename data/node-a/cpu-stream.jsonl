@@ -1,0 +1,15 @@
+{"test":"cpu_stream","threads":20,"bind":"spread","cpus":"all","copy_GBps":123.9,"scale_GBps":120.2,"add_GBps":121.6,"triad_GBps":120.8}
+{"test":"cpu_stream","threads":10,"bind":"close","cpus":"{5},{6},{7},{8},{9},{15},{16},{17},{18},{19}","copy_GBps":118.2,"scale_GBps":116.2,"add_GBps":117.5,"triad_GBps":114.6}
+{"test":"cpu_stream","threads":10,"bind":"close","cpus":"{0},{1},{2},{3},{4},{10},{11},{12},{13},{14}","copy_GBps":124.0,"scale_GBps":122.4,"add_GBps":122.3,"triad_GBps":119.9}
+{"test":"cpu_stream","threads":1,"bind":"close","cpus":"{9}","copy_GBps":48.8,"scale_GBps":47.2,"add_GBps":45.0,"triad_GBps":44.8}
+{"test":"cpu_chase","KiB":32,"ns":1.0,"sink":0}
+{"test":"cpu_chase","KiB":1024,"ns":3.9,"sink":0}
+{"test":"cpu_chase","KiB":8192,"ns":5.8,"sink":0}
+{"test":"cpu_chase","KiB":65536,"ns":58.6,"sink":0}
+{"test":"cpu_chase","KiB":1048576,"ns":137.2,"sink":0}
+{"test":"cpu_stream","threads":1,"bind":"close","cpus":"{2}","copy_GBps":47.2,"scale_GBps":46.5,"add_GBps":44.1,"triad_GBps":44.1}
+{"test":"cpu_chase","KiB":32,"ns":1.4,"sink":0}
+{"test":"cpu_chase","KiB":1024,"ns":5.3,"sink":0}
+{"test":"cpu_chase","KiB":8192,"ns":6.9,"sink":0}
+{"test":"cpu_chase","KiB":65536,"ns":116.1,"sink":0}
+{"test":"cpu_chase","KiB":1048576,"ns":161.2,"sink":0}

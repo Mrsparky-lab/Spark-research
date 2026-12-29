@@ -1,0 +1,6 @@
+# APST table (NVMe Get Features 0x0c data buffer, 32 x 64-bit entries), decoded from the raw 256-byte buffer.
+# entry = source power state; ITPS = target idle power state; ITPT = idle time before transition (ms). Zero entries omitted.
+entry[0] (from PS0): ITPS=3 ITPT=100 ms raw=0x0000000000006418
+entry[1] (from PS1): ITPS=3 ITPT=100 ms raw=0x0000000000006418
+entry[2] (from PS2): ITPS=3 ITPT=100 ms raw=0x0000000000006418
+entry[3] (from PS3): ITPS=4 ITPT=2000 ms raw=0x000000000007d020

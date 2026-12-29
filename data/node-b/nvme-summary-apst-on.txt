@@ -1,0 +1,14 @@
+[NODE apst-on] APST feature: get-feature:0x0c (Autonomous Power State Transition), Current value:0x00000001
+gap    30 ms: n=20 mean=1512us max=18883us p50=610us
+gap   200 ms: n=20 mean=1508us max=1861us p50=1729us
+gap   500 ms: n=20 mean=1241us max=1821us p50=1319us
+gap  1000 ms: n=20 mean=1250us max=1904us p50=1139us
+gap  3000 ms: n=8 mean=3444us max=19316us p50=1188us
+gap  5000 ms: n=8 mean=6147us max=19796us p50=1794us
+after 30 s idle #1: 1607 us
+after 30 s idle #2: 662 us
+after 30 s idle #3: 1603 us
+qd1 4k: 11599 IOPS 45 MiB/s mean=85.7us p99=214us p99.9=725us
+qd32 4k: 137109 IOPS 536 MiB/s mean=231.4us p99=440us p99.9=578us
+qd1 16k: 7561 IOPS 118 MiB/s mean=131.4us p99=537us p99.9=864us
+qd32 16k: 85620 IOPS 1338 MiB/s mean=371.6us p99=791us p99.9=1139us

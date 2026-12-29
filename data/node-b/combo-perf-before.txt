@@ -1,0 +1,1 @@
+        SW Power Capping                               : 26907791089 us

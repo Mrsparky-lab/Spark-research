@@ -1,0 +1,123 @@
+# MrSparky research: making big LLMs run better on small machines (DGX Spark / GB10)
+
+**Status: drafts.** Every part below is a pilot: one run (one seed), on two DGX Spark units, written up the same night it was measured. Numbers are honest but preliminary. Corrections and replications are very welcome.
+
+| Part | Question | Headline (draft) | Folder |
+|---|---|---|---|
+| 1 | What does the GB10 hardware actually do? | FP8 `mma.sync` runs at full rate (~249 TFLOPS, no "half-rate FP8"); GPU DRAM reads 234-243 GB/s; RoCE 1.44 us; NVMe APST causes ~20 ms read stalls (fix included) | this page, `docs/`, `bench/`, `data/`, `fixes/` |
+| 2 | Do the routed experts of a frontier MoE share structure that could be compressed? | No - in DeepSeek-V4.1-Flash the 384 experts per layer behave like independent matrices; expert sharing / shared bases are 2x worse than plain 3-bit rounding | `expert-sharing/` |
+| 3 | Ternary vs normal vs deep-thin vs "random weights + learned switches" (tiny models) | Ternary costs ~5% loss at ~10x smaller linear layers; deep-thin tied at this size; supermasks far behind | `small-models/` |
+| 4 | Can a small model handle most tokens and "recall" a big one only when needed? | Small agrees with big on 69% of tokens (80% code); single-token recall needs too many calls; draft-and-check matches big quality at 0.15-0.2 big passes/token; dense weights on SSD too slow | `recall-on-demand/` |
+| 6 | What can live in the caches? | A cache-resident ternary drafter on the CPU runs ~6.4k tok/s with zero measured impact on GPU memory bandwidth; a full decode megakernel beats CUDA graphs and separate launches; L2 pinning weak; vocab shortlist only for drafters | `cache-tricks/` |
+
+Parts 5 (index in RAM, knowledge on SSD) and 7 (an "apprentice" model that learns from a big one) are in progress.
+
+Licence: MIT (code and our results). Third-party models/datasets keep their own licences - see `ACKNOWLEDGEMENTS.md`.
+
+---
+
+# Part 1 - DGX Spark / GB10: measured hardware characterisation
+
+These are microbenchmark measurements from two NVIDIA DGX Spark (GB10) units connected back to back with ConnectX-7. All raw data, the benchmark sources and the scripts are included.
+
+This is the first part of a larger project on running large mixture-of-experts models on GB10. This part only establishes what the hardware actually does; the later parts build on it.
+
+**Status: draft.** Everything below was measured on one evening (27 Dec 2026) on two units with one driver version (580.196.07). It was not repeated across days, units or drivers. Please treat it as one data point, and send corrections.
+
+## Headline results
+
+"Measured" means measured by us, on these two units, using the code in `bench/`. Spec figures are NVIDIA's. Community figures are other people's published numbers. We have **not** verified them; the links go to the source.
+
+| Area | Measured (this repo) | Spec / nominal | Community (unverified) | Notes |
+|---|---|---|---|---|
+| Packed FP4 `mma.sync` (`mxf4nvf4` 4X / `mxf4` 2X, m16n8k64) | **497 TFLOPS** dense | 1,000 sparse (NVIDIA), i.e. 500 dense | ~511 dense, ~1,014-1,022 sparse ([t/373618](https://forums.developer.nvidia.com/t/373618)); 427 ([t/351993](https://forums.developer.nvidia.com/t/351993), mmapeak) | register-resident, node-b only |
+| FP8 e4m3 `mma.sync`: plain, `kind::f8f6f4`, unit-scale `mxf8f6f4`, f16-acc | **249 TFLOPS, all four forms identical** | not published | ~256 for `mxf8f6f4` ([t/373618](https://forums.developer.nvidia.com/t/373618)); 213.7 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | no "half-rate plain FP8" on sm_121a |
+| INT8 `mma.sync` m16n8k32 | **249 TFLOPS** | not published | 215 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | |
+| BF16 / FP16 `mma.sync` m16n8k16 (f32 or f16 acc) | **124 TFLOPS** | not published | **213** ([t/351993](https://forums.developer.nvidia.com/t/351993)) | ⚠ disagrees; see [tensor-cores](docs/tensor-cores.md) |
+| TF32 `mma.sync` m16n8k8 | **62 TFLOPS** | not published | 53.3 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | |
+| GPU DRAM bandwidth, read-only stream | **234-243 GB/s** (86-89%) | 273 GB/s | ~235 ([t/386823](https://forums.developer.nvidia.com/t/386823)) | 64 MiB-16 GiB footprints |
+| GPU DRAM bandwidth, triad | **213-219 GB/s** | 273 GB/s | 200-213 (nvfp4bench `--bandwidth`, [t/373618](https://forums.developer.nvidia.com/t/373618)) | access pattern explains most of the "205 vs 235" gap |
+| `cudaMemcpy` H2D/D2H vs kernel reading pinned host memory | **59 GB/s vs 208-225 GB/s** | n/a | n/a | same physical DRAM; SM-copy is 3.5-3.8x faster |
+| GPU DRAM latency (pointer chase, `cudaMalloc`) | **386-475 ns**; L2 hit 110-141 ns | L2 = 24 MiB (confirmed) | n/a | pageable `malloc` via ATS: 1.1-1.3 µs |
+| RoCE one-way latency, 2 B (`ib_write_lat`) | **1.44 µs** | n/a | n/a | +0.3 µs if pinned to an A725 core |
+| RoCE bandwidth per port (`ib_write_bw`) | **111.9 Gb/s** per rail | 200 Gb/s link rate | n/a | PCIe Gen5 x4 per function; rails not tested together |
+| NCCL all-reduce, 2 nodes, bf16 | **16.0 µs @ 4 KiB, 20.0 µs @ 16 KiB** | n/a | 75-90 µs @ 10 KiB on a **4-node ring** ([t/385049](https://forums.developer.nvidia.com/t/385049)) | different topology, not comparable |
+| Kernel launch, chain of 1,000 | **~2.0 µs eager, 0.70-0.73 µs graph** | n/a | n/a | PDL adds ≤0.25 µs on top |
+| NVMe 4 KiB read after ≥3 s idle, APST **on** | **max 19.3-19.8 ms** | PS4 exit latency 45 ms | n/a | factory state |
+| ... same with APST **off** | **max ≤1.1 ms** (p50 0.2-0.7 ms) | n/a | n/a | fix in [`fixes/`](fixes/) |
+| 10-min FP8 tensor soak, both nodes at once | **no clock-event reasons; ~2.5 GHz; GPU 71 °C; −1 to −2% TFLOPS** | n/a | long large GEMMs throttle ([t/373618](https://forums.developer.nvidia.com/t/373618)) | synthetic register-only load, ~60 W |
+| CPU STREAM, 20 cores | **120-124 GB/s** | n/a | n/a | about 45% of nominal DRAM bandwidth |
+
+Run `python3 -I tools/summarise.py` to recompute every "measured" number above from `data/`.
+
+## Findings in brief
+
+1. **No FP8 penalty for the plain instruction on GB10.** The plain `e4m3` `mma.sync`, `kind::f8f6f4`, unit-scale `kind::mxf8f6f4.block_scale` and FP8 with f16 accumulate all run at 248-251 TFLOPS, with the same ~11.8 ns latency. The tested forms compile to different SASS (`QMMA` vs `QMMA.SF`). The real 2x steps are BF16 → FP8 and FP8 → packed FP4. FP4 issued through `mxf8f6f4` (one value per byte) only gets the FP8 rate. → [docs/tensor-cores.md](docs/tensor-cores.md)
+2. **Read bandwidth is ~235-243 GB/s; triad and write are lower.** The often-quoted ~205 GB/s is a triad figure. Our triad, 213-219, is in the same range. For weight-streaming decode, the read figure is the relevant ceiling. → [docs/memory.md](docs/memory.md)
+3. **Uploads through `cudaMemcpy` are copy-engine-bound at ~59 GB/s.** A kernel reading pinned host memory reaches 208-225 GB/s. GPU random access to pageable `malloc` memory is ~3x slower than to `cudaMalloc` memory. → [docs/memory.md](docs/memory.md)
+4. **RoCE between two directly cabled Sparks:** about 1.44 µs one way for small messages and ~112 Gb/s per port. Pinning to an X925 core brings no benefit; pinning to an A725 core costs ~0.3 µs. A 2-node NCCL all-reduce takes 14-20 µs for messages up to 16 KiB. Its 1 MiB all-reduce is anomalously slow (666 µs, slower than 4 MiB). → [docs/interconnect.md](docs/interconnect.md)
+5. **NVMe APST causes ~20 ms read stalls after idle gaps.** Disabling APST through the kernel's PM QoS knob removes them, with no reboot. A persistent systemd unit and a revert script are in `fixes/`. → [docs/nvme-apst.md](docs/nvme-apst.md)
+6. **No throttling in a 10-minute register-only tensor soak at default clocks.** The "SW Power Capping" counter in `nvidia-smi` mainly grows while the GPU is idle, so a large value does not mean power capping under load. → [docs/thermal.md](docs/thermal.md)
+
+## System
+
+Two DGX Spark units (node-a, node-b). Driver **580.196.07**, CUDA **13.0**, kernel **7.0.0-1027-nvidia**, NCCL **2.32.7**, fio **3.36**. Clocks were at default (unlocked). Each GPU had 48 SMs, 24 MiB L2 and 101,376 B of opt-in shared memory per block. Full details and known gaps are in [docs/system.md](docs/system.md).
+
+Driver versions can change results on GB10. One public report shows a ~3.5x end-to-end regression between 580.142 and 580.159.03 ([r0b0tlab](https://github.com/r0b0tlab/deepseek-v4-flash-nvfp4-gb10-benchmark)). Compare like with like.
+
+## Methodology (short version)
+
+- **Isolation:** no other GPU workload, inference server or container was running on either node. One benchmark ran at a time, except the thermal soak, which ran on both nodes at once.
+- **Timing:** CUDA events around batches of kernels. Unless stated otherwise, the **best** of several batches is reported (best of 3-7, depending on the test). Best-of timing gives ceilings, not typical values.
+- **Tensor cores:** register-resident `mma.sync` with 8 independent accumulator chains per warp, 4-16 warps per SM, and constant operands. The SASS was checked with `cuobjdump`.
+- **Bandwidth:** grid-stride `float4` kernels on `cudaMalloc` buffers. Bytes counted: read 1x, write 1x, copy 2x, triad 3x.
+- **Latency:** single-thread random-cycle pointer chase.
+- **RoCE:** perftest, GID index 3, MTU 4096, 5,000 iterations per size. `t_typical` is reported.
+- **NVMe:** fio, read-only on the raw device, `O_DIRECT`, QD1 with think time for the idle-gap test.
+- **Thermal:** 1 s `nvidia-smi` and sysfs thermal-zone sampling.
+
+Each page in `docs/` describes its own method in detail.
+
+## Limitations
+
+- **n = 2 units, one session, one driver/kernel version.** We have no data on unit-to-unit spread beyond these two.
+- The **tensor-core ladder ran on node-b only**. Node-a only ran the FP8 soak, which matched.
+- The tensor-core and soak kernels use **constant operands, no memory traffic**. These are ceilings and low-power cases, not GEMM performance.
+- Our **BF16/FP16 figure conflicts** with one published mmapeak run. This is unresolved.
+- The **two RoCE rails were not tested together**, and the NCCL environment was not recorded.
+- The NVMe idle-gap tests use **small samples** (8-20 IOs per gap). During one APST-off run, a background `find /` was running on node-b for part of the first minute.
+- The **idle-power cost of turning APST off was not measured**.
+- The GPU clock was not locked, and was only sparsely sampled during the tensor ladder.
+
+## Reproduce
+
+Requirements: CUDA 13.0+ (`nvcc` that supports `sm_121a`), NCCL, gcc with OpenMP, fio, nvme-cli and perftest. Python 3 is used for the summaries (standard library only).
+
+```sh
+cd bench
+./build.sh                                   # builds bin/*; dumps SASS opcode counts
+OUT=results/$(hostname -s) ./run_local.sh    # membw, latency, launch, mma ladder, CPU STREAM (~5 min, needs an idle GPU)
+OUT=results/$(hostname -s) ./soak.sh 600     # 10-min tensor soak with telemetry
+./nvme_lat.sh apst-on results/nvme           # read-only fio; repeat as apst-off after fixes/apply-apst-off.sh
+SERVER=user@node-a CLIENT=user@node-b SERVER_OOB=<node-a mgmt address> ./roce.sh
+# NCCL: copy bin/ncclar to both nodes, then:
+#   node A: ./bin/ncclar 0 /shared/ncclid      node B: ./bin/ncclar 1 /shared/ncclid
+cd .. && python3 -I tools/summarise.py       # or point it at your own results directory
+```
+
+`bench/README.md` lists each benchmark's options. If you post your numbers, please include driver version, kernel and clocks.
+
+## Layout
+
+```
+README.md            this file
+docs/                one page per area (system, tensor-cores, memory, launch, interconnect, nvme-apst, thermal)
+bench/               benchmark sources and run scripts
+data/node-a, node-b  raw results (JSONL/CSV/text, fio JSON, perftest output)
+fixes/               NVMe APST systemd unit, apply and revert scripts, how-to
+tools/summarise.py   recomputes the headline numbers from data/
+```
+
+## Licence, citation, acknowledgements
+
+MIT, see [LICENSE](LICENSE). Citation metadata is in [CITATION.cff](CITATION.cff). Prior work we relied on or compared with is listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
