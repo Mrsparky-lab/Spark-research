@@ -20,6 +20,15 @@ embedding are fake-quantised during training (symmetric absmax, one scale per
 group of --emb_group values along the width, straight-through estimator), so
 the evaluated model is the one that would be stored at that bit width.
 
+Part 3e adds two 2-bit (4-level) QAT variants, otherwise identical to ternary
+(same 8-bit activations, STE, FP32 latent weights, one scale per tensor):
+  quat_sym : levels {-1.5,-0.5,+0.5,+1.5} * s  (ParetoQ's SEQ-style balanced
+             grid without zero), s = 1.25 * mean|w|
+  quat_asym: levels {-1, 0, +1, +2} * s  (zero kept, one extra positive level),
+             s = 1.31 * mean|w|
+The multipliers are the MSE-optimal ones for a Gaussian weight distribution
+(fixed, not learned). Stored as 4 codes per byte (exactly 2.0 bits) + scale.
+
 Usage: python -I train.py --name A --variant dense --layers 8 --dim 448 ...
 """
 import argparse
@@ -36,7 +45,7 @@ import torch.nn.functional as F
 
 p = argparse.ArgumentParser()
 p.add_argument("--name", required=True)
-p.add_argument("--variant", choices=["dense", "ternary", "supermask"], required=True)
+p.add_argument("--variant", choices=["dense", "ternary", "supermask", "quat_sym", "quat_asym"], required=True)
 p.add_argument("--layers", type=int, default=8)
 p.add_argument("--dim", type=int, default=448)
 p.add_argument("--head_dim", type=int, default=64)
@@ -86,6 +95,16 @@ class STEMask(torch.autograd.Function):
         return g, None
 
 
+def quat_codes(w):
+    """Part 3e: returns (levels, scale); levels are the 4 grid values as floats."""
+    am = w.abs().mean().clamp(min=1e-5)
+    if args.variant == "quat_sym":
+        s = 1.25 * am
+        return (torch.floor(w / s).clamp(-2, 1) + 0.5), s
+    s = 1.31 * am
+    return (w / s).round().clamp(-1, 2), s
+
+
 class Lin(nn.Module):
     def __init__(self, i, o, variant, k=0.5):
         super().__init__()
@@ -108,10 +127,15 @@ class Lin(nn.Module):
             s = w.abs().mean().clamp(min=1e-5)
             wq = (w / s).round().clamp(-1, 1) * s
             return w + (wq - w).detach()
+        if self.variant in ("quat_sym", "quat_asym"):
+            w = self.weight
+            wq = quat_codes(w)
+            wq = wq[0] * wq[1]
+            return w + (wq - w).detach()
         return self.weight
 
     def forward(self, x):
-        if self.variant == "ternary":
+        if self.variant in ("ternary", "quat_sym", "quat_asym"):
             s = 127.0 / x.abs().amax(dim=-1, keepdim=True).clamp(min=1e-5)
             xq = (x * s).round().clamp(-128, 127) / s
             x = x + (xq - x).detach()
@@ -311,6 +335,23 @@ with torch.no_grad():
         frac = np.bincount(t, minlength=3) / t.size
         ent = float(-(frac[frac > 0] * np.log2(frac[frac > 0])).sum())
         extra = {"ternary_frac_neg_zero_pos": frac.round(4).tolist(), "entropy_bits_per_weight": ent}
+    elif args.variant in ("quat_sym", "quat_asym"):
+        codes, scales = [], []
+        for m in lin_mods:
+            lv, sc = quat_codes(m.weight)
+            off = 1.5 if args.variant == "quat_sym" else 1.0
+            codes.append((lv + off).round().to(torch.uint8).flatten().cpu().numpy())  # 0..3
+            scales.append(float(sc))
+        c = np.concatenate(codes)
+        pad = (-c.size) % 4
+        c4 = np.concatenate([c, np.zeros(pad, np.uint8)]).reshape(-1, 4)
+        b = (c4[:, 0] | (c4[:, 1] << 2) | (c4[:, 2] << 4) | (c4[:, 3] << 6)).astype(np.uint8)  # 4 codes / byte
+        packed = b.nbytes + 4 * len(scales)
+        comp = len(lzma.compress(b.tobytes(), preset=6)) + 4 * len(scales)
+        lin_bits = packed * 8
+        frac = np.bincount(c, minlength=4) / c.size
+        ent = float(-(frac[frac > 0] * np.log2(frac[frac > 0])).sum())
+        extra = {"quat_frac_levels": frac.round(4).tolist(), "entropy_bits_per_weight": ent}
     else:
         masks = [STEMask.apply(m.scores, m.k).to(torch.uint8).flatten().cpu().numpy() for m in lin_mods]
         mk = np.concatenate(masks)

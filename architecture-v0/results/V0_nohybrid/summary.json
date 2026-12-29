@@ -1,0 +1,38 @@
+{
+ "name": "V0_nohybrid",
+ "cfg": {
+  "quant": "ternary",
+  "pattern": "AAAAAAAA",
+  "pos": "none",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": [
+   5
+  ]
+ },
+ "lr": 0.002,
+ "seed": 1234,
+ "tokens": 129990656,
+ "final_val_loss": 1.7402295420567195,
+ "final_ppl": 5.6986513527058005,
+ "tok_s": 121600.44635125669,
+ "train_time_s": 1068.9981813430786,
+ "wall_s": 1162.7100865840912,
+ "nonfinite_losses": 0,
+ "peak_train_mem_gib": 5.495828628540039,
+ "linear_weights": 18120704,
+ "table_params": 29360128,
+ "other_params": 3939776,
+ "linear_bytes": 3624283,
+ "table_bytes": 58720256,
+ "other_bytes": 7879552,
+ "whole_model_bytes": 70224091
+}

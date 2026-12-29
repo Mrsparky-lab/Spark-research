@@ -1,0 +1,60 @@
+{
+ "cfg": {
+  "quant": "ternary",
+  "pattern": "MMMAMMMA",
+  "pos": "none",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": []
+ },
+ "recall": [
+  {
+   "gap": 64,
+   "total_len": 128,
+   "trials": 48,
+   "copy_acc": 0.4778225806451613,
+   "control_acc": 0.4206989247311828,
+   "copy_gain": 0.05712365591397849
+  },
+  {
+   "gap": 192,
+   "total_len": 256,
+   "trials": 48,
+   "copy_acc": 0.40658602150537637,
+   "control_acc": 0.3870967741935484,
+   "copy_gain": 0.019489247311827957
+  },
+  {
+   "gap": 1024,
+   "total_len": 1088,
+   "trials": 48,
+   "copy_acc": 0.3924731182795699,
+   "control_acc": 0.38844086021505375,
+   "copy_gain": 0.004032258064516129
+  },
+  {
+   "gap": 4096,
+   "total_len": 4160,
+   "trials": 48,
+   "copy_acc": 0.37701612903225806,
+   "control_acc": 0.37768817204301075,
+   "copy_gain": -0.0006720430107526882
+  },
+  {
+   "gap": 16384,
+   "total_len": 16448,
+   "trials": 48,
+   "copy_acc": 0.37298387096774194,
+   "control_acc": 0.37231182795698925,
+   "copy_gain": 0.0006720430107526882
+  }
+ ]
+}

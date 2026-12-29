@@ -199,3 +199,74 @@ No run had a non-finite loss. Logs and summaries are in `results/3d/` (samples r
 ```
 python -I run_3d.py --code . --out <runs dir> --data <tok_dir> --main_minutes 80
 ```
+
+---
+
+# Part 3e, pilot, draft: 2-bit (4-level) weights vs ternary
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, alone on the GPU, 3 seeds per variant. Everything is measured unless marked *quoted*.
+
+Question: Part 3's ternary model B (1.58 bits of information per weight, stored at 1.6 bits) lost 0.087 nats against the dense model A. With 2 bits per weight there are 4 levels instead of 3. How much of the gap does the extra level buy, and does it matter which 4 levels?
+
+Background (*quoted*): ParetoQ (Liu et al., Meta, 2025, arXiv:2502.02631) compares 1, 1.58, 2, 3 and 4-bit quantisation-aware training in one framework. It reports that ternary, 2-bit and 3-bit sit close together on the size-accuracy trade-off and generally beat 4-bit and binary, that below about 3 bits the trained weights move far from the original ones, and that the choice of grid matters a lot at these bit widths. For 2 bits it proposes a balanced grid without zero, {-1.5, -0.5, +0.5, +1.5} x scale ("Stretched Elastic Quant"), instead of the {-2, -1, 0, +1} grid that keeps zero. It also points out that 2-bit weights are easier for hardware than ternary.
+
+## Setup
+
+- Exactly Part 3's B: 8 layers x d=448, 7 heads, same data, tokeniser, context 256, batch 128, **130 M tokens**, AdamW, LR 2e-3 (B's LR, not re-tuned), 2% warm-up, cosine to 10%, BF16 autocast, 8-bit per-token activations, straight-through estimator, FP32 latent weights, embeddings/head/norms BF16. Only the weight grid of the linear layers changes (`train.py --variant quat_sym|quat_asym`).
+- **Qs, symmetric:** levels {-1.5, -0.5, +0.5, +1.5} x s (no zero, ParetoQ's balanced grid), s = 1.25 x mean|w| per tensor.
+- **Qa, asymmetric:** levels {-1, 0, +1, +2} x s (keeps zero, one extra positive level), s = 1.31 x mean|w| per tensor.
+- The scale multipliers are the values that minimise rounding error for Gaussian weights. They are fixed, not learned. ParetoQ learns the scale, so this is a simpler version of its method, not a reproduction.
+- Ternary B uses Part 3's absmean rule unchanged (multiplier 1.0). Two extra B seeds (1235, 1236) were run on this Spark next to Part 3's B (seed 1234, other Spark), to get a seed spread for ternary too.
+- Seeds 1234 / 1235 / 1236. Same validation slice as Part 3 (786 k tokens).
+
+## Results (130 M tokens)
+
+| | dense A | ternary B | **2-bit symmetric Qs** | 2-bit asymmetric Qa |
+|---|---|---|---|---|
+| weight levels | BF16 | {-1, 0, +1} | {±0.5, ±1.5} | {-1, 0, +1, +2} |
+| final val loss, mean of seeds | 1.622 (3 runs: 1.621 / 1.625 / 1.622)* | 1.707 (1.708 / 1.707 / 1.705)** | **1.678** (1.675 / 1.682 / 1.677) | 1.775 (1.769 / 1.768 / 1.788) |
+| std over seeds | 0.002 | 0.0015 | 0.004 | 0.012 |
+| gap to dense A | 0 | +0.085 | **+0.056** | +0.153 |
+| linear bits per weight, stored | 16 | 1.60 (5 per byte) | 2.00 (4 per byte) | 2.00 (4 per byte) |
+| level use | | 33 / 34 / 33% | 16 / 34 / 34 / 16% | 31 / 42 / 22 / 5% |
+| entropy (bits/weight) | | 1.585 | 1.896 | 1.75 |
+| linear layers packed | 38.5 MB | 3.85 MB | 4.82 MB | 4.82 MB |
+| linear layers after lzma | 27.2 MB | 3.85 MB | 4.63 MB | 4.27 MB |
+| whole model (BF16 embeddings 7.58 MB) | 46.1 MB | 11.4 MB | 12.4 MB | 12.4 MB |
+| train tok/s (alone on the GPU, simulated quantisation) | 183 k | 181 k | 181 k | 181 k |
+
+\* A: Part 3 (seed 1234), Part 5a's A2 (seed 1235) and the Part 10 rerun (seed 1234, other Spark). \** B: Part 3 (seed 1234, other Spark) plus seeds 1235 and 1236 here.
+
+Validation loss at matched token counts (mean of seeds; A is Part 3's single run):
+
+| tokens | A | B | Qs | Qa |
+|---|---|---|---|---|
+| 16 M | 2.371 | 2.454 | 2.424 | 3.006 |
+| 32 M | 2.041 | 2.143 | 2.113 | 2.360 |
+| 64 M | 1.801 | 1.905 | 1.877 | 2.003 |
+| 96 M | 1.678 | 1.776 | 1.746 | 1.849 |
+| 130 M | 1.621 | 1.707 | **1.678** | 1.775 |
+
+(B at 16-96 M is the mean of seeds 1235/1236.) All 8 runs finished with no non-finite losses. All write coherent TinyStories text. Logs and summaries are in `results/3e/` (samples removed).
+
+## Reading the results
+
+- **The balanced 2-bit grid beats ternary by 0.029 nats** (1.678 vs 1.707), about 8x the seed spread, and the order held for every seed at every checkpoint. It closes about a third of the ternary-to-dense gap (0.085 → 0.056).
+- **The grid matters more than the bit count.** The asymmetric grid that keeps zero is **worse than ternary** (1.775, +0.068), even though it has one more level. Its extra +2 level is used by only 5% of weights, and the grid clips large negative weights at -1 while letting positive ones reach +2. It also learned much more slowly early on (3.01 vs 2.42 at 16 M tokens) and has the widest seed spread. This matches ParetoQ's point that at 2 bits the balanced grid without zero is the one to use. Part of Qa's loss may come from our fixed scale (not learned), *not measured*.
+- **Cost in size:** 2-bit packs exactly 4 weights per byte, ternary 5 per byte (3^5 = 243 ≤ 256), so the linear layers are 25% larger (4.82 vs 3.85 MB). With BF16 embeddings the whole model grows only 8% (12.4 vs 11.4 MB). Qs's levels are close to uniform (entropy 1.90 bits), so lzma saves only 4%.
+- **Kernel simplicity (not measured, reasoning):** a 2-bit code is a plain bit field, so unpacking is a shift and a mask, every byte has the same layout, and the four values fit a tiny lookup table or a two-step multiply-add. Ternary at 5 per byte needs a division-by-3 decode (or a 243-entry table) per byte. Ternary at 2 bits per weight (the usual GPU kernel layout) wastes the fourth code, and then the 2-bit grid gets an extra level for free. Our training simulates quantisation in BF16, so none of this shows up in tok/s here.
+- **Size-matched view:** at the same 2 bits per weight that a GPU ternary kernel usually uses anyway, Qs is strictly better. At equal stored bytes (ternary packed 5 per byte), ternary is 20% smaller for 0.029 nats more loss. We did not train a ternary model 25% wider to test equal bytes directly.
+
+## Verdict (3e)
+
+- **Use the balanced {±0.5, ±1.5} 2-bit grid over ternary when the kernel stores 2 bits anyway:** −0.029 nats (−1.7%) at no extra memory in that layout, 3 seeds each, spread ≤0.004.
+- **Do not use a 2-bit grid that keeps zero ({-1, 0, +1, +2}):** worse than ternary here.
+- **Caveats:** ~20 M linear weights, 130 M tokens, one LR (ternary's), fixed scale multipliers instead of ParetoQ's learned scale, embeddings BF16. Dense A's three runs are from two Sparks.
+
+## Reproduce (3e)
+
+```
+python -I train.py --name Qs --variant quat_sym  --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I train.py --name Qa --variant quat_asym --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+```
+`run_3e.sh` runs all eight jobs one after another.

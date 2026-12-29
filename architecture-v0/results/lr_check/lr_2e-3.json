@@ -1,0 +1,38 @@
+{
+ "name": "lr_2e-3",
+ "cfg": {
+  "quant": "ternary",
+  "pattern": "MMMAMMMA",
+  "pos": "none",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": [
+   5
+  ]
+ },
+ "lr": 0.002,
+ "seed": 1234,
+ "tokens": 5996544,
+ "final_val_loss": 2.9070996046066284,
+ "final_ppl": 18.303633729811402,
+ "tok_s": 85204.3932227974,
+ "train_time_s": 70.37834286689758,
+ "wall_s": 82.97000694274902,
+ "nonfinite_losses": 0,
+ "peak_train_mem_gib": 7.728152751922607,
+ "linear_weights": 17279360,
+ "table_params": 29360128,
+ "other_params": 3959870,
+ "linear_bytes": 3456013,
+ "table_bytes": 58720256,
+ "other_bytes": 7919740,
+ "whole_model_bytes": 70096009
+}

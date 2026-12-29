@@ -1,0 +1,38 @@
+{
+ "name": "V0_noternary",
+ "cfg": {
+  "quant": "dense",
+  "pattern": "MMMAMMMA",
+  "pos": "none",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": [
+   5
+  ]
+ },
+ "lr": 0.001,
+ "seed": 1234,
+ "tokens": 129990656,
+ "final_val_loss": 1.6088804453611374,
+ "final_ppl": 4.997213441414679,
+ "tok_s": 82577.70730327771,
+ "train_time_s": 1574.161601781845,
+ "wall_s": 1722.7071409225464,
+ "nonfinite_losses": 0,
+ "peak_train_mem_gib": 7.703380107879639,
+ "linear_weights": 17279360,
+ "table_params": 29360128,
+ "other_params": 3959870,
+ "linear_bytes": 34558720,
+ "table_bytes": 58720256,
+ "other_bytes": 7919740,
+ "whole_model_bytes": 101198716
+}

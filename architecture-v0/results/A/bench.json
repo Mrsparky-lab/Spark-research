@@ -1,0 +1,111 @@
+{
+ "cfg": {
+  "quant": "dense",
+  "pattern": "AAAAAAAA",
+  "pos": "learned",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": []
+ },
+ "check_max_abs_logit_diff": 0.0,
+ "check_logit_scale": 16.5,
+ "speed": [
+  {
+   "batch": 1,
+   "context": 256,
+   "prefill_s": 0.0038802623748779297,
+   "prefill_tok_s": 65974.92006144393,
+   "decode_tok_s": 1022.3131998594441,
+   "ms_per_step": 0.9781738122304281,
+   "cache_mib": 5.263671875,
+   "peak_extra_gib": 0.01649188995361328
+  },
+  {
+   "batch": 1,
+   "context": 4096,
+   "prefill_s": 0.013950347900390625,
+   "prefill_tok_s": 293612.7492480175,
+   "decode_tok_s": 800.5822920112997,
+   "ms_per_step": 1.2490908304850261,
+   "cache_mib": 57.763671875,
+   "peak_extra_gib": 0.1042938232421875
+  },
+  {
+   "batch": 1,
+   "context": 32768,
+   "prefill_s": 0.1690986156463623,
+   "prefill_tok_s": 193780.4154974755,
+   "decode_tok_s": 314.6772335068701,
+   "ms_per_step": 3.177859385808309,
+   "cache_mib": 449.763671875,
+   "peak_extra_gib": 0.8222808837890625
+  },
+  {
+   "batch": 16,
+   "context": 256,
+   "prefill_s": 0.011986732482910156,
+   "prefill_tok_s": 341711.1381971517,
+   "decode_tok_s": 12140.412918515301,
+   "ms_per_step": 1.3179123401641846,
+   "cache_mib": 84.21875,
+   "peak_extra_gib": 0.1308460235595703
+  },
+  {
+   "batch": 16,
+   "context": 4096,
+   "prefill_s": 0.19895243644714355,
+   "prefill_tok_s": 329405.3652738814,
+   "decode_tok_s": 2872.6510939031646,
+   "ms_per_step": 5.569767951965332,
+   "cache_mib": 924.21875,
+   "peak_extra_gib": 1.6691322326660156
+  },
+  {
+   "batch": 16,
+   "context": 32768,
+   "prefill_s": 2.587689161300659,
+   "prefill_tok_s": 202608.56977755215,
+   "decode_tok_s": 437.70266239384995,
+   "ms_per_step": 36.55449549357096,
+   "cache_mib": 7196.21875,
+   "peak_extra_gib": 13.156925201416016
+  }
+ ],
+ "passkey": [
+  {
+   "length": 256,
+   "trials": 40,
+   "exact": 0.0,
+   "word_acc": 0.0,
+   "control_word_acc": 0.0
+  },
+  {
+   "length": 1024,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "length": 2048,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "length": 4096,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "length": 8192,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "length": 16384,
+   "skipped": "learned positions end at the training context"
+  }
+ ]
+}

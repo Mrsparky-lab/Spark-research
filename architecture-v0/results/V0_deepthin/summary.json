@@ -1,0 +1,38 @@
+{
+ "name": "V0_deepthin",
+ "cfg": {
+  "quant": "ternary",
+  "pattern": "MMMAMMMAMMMAMMMA",
+  "pos": "none",
+  "dim": 320,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": [
+   10
+  ]
+ },
+ "lr": 0.002,
+ "seed": 1234,
+ "tokens": 129990656,
+ "final_val_loss": 1.7263359725475311,
+ "final_ppl": 5.6200242146198205,
+ "tok_s": 65339.24240936105,
+ "train_time_s": 1989.4729599952698,
+ "wall_s": 2196.041978597641,
+ "nonfinite_losses": 0,
+ "peak_train_mem_gib": 10.390129566192627,
+ "linear_weights": 18451200,
+ "table_params": 20971520,
+ "other_params": 2925044,
+ "linear_bytes": 3690492,
+ "table_bytes": 41943040,
+ "other_bytes": 5850088,
+ "whole_model_bytes": 51483620
+}

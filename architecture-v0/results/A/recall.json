@@ -1,0 +1,48 @@
+{
+ "cfg": {
+  "quant": "dense",
+  "pattern": "AAAAAAAA",
+  "pos": "learned",
+  "dim": 448,
+  "head_dim": 64,
+  "expand": 1,
+  "d_state": 64,
+  "chunk": 64,
+  "n_sub": 256,
+  "mem_heads": 4,
+  "mem_k": 32,
+  "mem_dk": 256,
+  "ctx": 256,
+  "mem_layers": []
+ },
+ "recall": [
+  {
+   "gap": 64,
+   "total_len": 128,
+   "trials": 48,
+   "copy_acc": 0.47647849462365593,
+   "control_acc": 0.4227150537634409,
+   "copy_gain": 0.053763440860215055
+  },
+  {
+   "gap": 192,
+   "total_len": 256,
+   "trials": 48,
+   "copy_acc": 0.4025537634408602,
+   "control_acc": 0.38239247311827956,
+   "copy_gain": 0.020161290322580645
+  },
+  {
+   "gap": 1024,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "gap": 4096,
+   "skipped": "learned positions end at the training context"
+  },
+  {
+   "gap": 16384,
+   "skipped": "learned positions end at the training context"
+  }
+ ]
+}
