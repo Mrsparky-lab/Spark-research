@@ -1,0 +1,122 @@
+{"results":[
+{"rows":1,"rt":1,"nw":2,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":16.88,"weight_GBps":232.9,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":1,"rt":1,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":32.69,"weight_GBps":120.3,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":1,"rt":1,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":29.24,"weight_GBps":134.5,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":1,"rt":1,"nw":2,"ew":0,"select":0,"group":0,"mode":"warm","us_per_call":6.92,"weight_GBps":568.3,"tag":"narrow nw2 gemv only"}
+,{"rows":1,"rt":1,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_events","us_per_call":23.08,"weight_GBps":170.4,"tag":"narrow nw2 gemv only"}
+,{"rows":1,"rt":1,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_graph","us_per_call":18.48,"weight_GBps":212.8,"tag":"narrow nw2 gemv only"}
+,{"rows":1,"rt":1,"nw":1,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":16.91,"weight_GBps":232.6,"tag":"narrow nw1 +select+group"}
+,{"rows":1,"rt":1,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":33.14,"weight_GBps":118.6,"tag":"narrow nw1 +select+group"}
+,{"rows":1,"rt":1,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":29.04,"weight_GBps":135.4,"tag":"narrow nw1 +select+group"}
+,{"rows":1,"rt":1,"nw":4,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":17.01,"weight_GBps":231.2,"tag":"narrow nw4 +select+group"}
+,{"rows":1,"rt":1,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":32.30,"weight_GBps":121.7,"tag":"narrow nw4 +select+group"}
+,{"rows":1,"rt":1,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":28.56,"weight_GBps":137.7,"tag":"narrow nw4 +select+group"}
+,{"rows":1,"rt":1,"nw":8,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":16.91,"weight_GBps":232.5,"tag":"narrow nw8 +select+group"}
+,{"rows":1,"rt":1,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":32.23,"weight_GBps":122.0,"tag":"narrow nw8 +select+group"}
+,{"rows":1,"rt":1,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":28.18,"weight_GBps":139.5,"tag":"narrow nw8 +select+group"}
+,{"rows":1,"rt":1,"nw":8,"ew":1,"select":1,"group":0,"mode":"warm","us_per_call":14.95,"weight_GBps":263.0,"tag":"wide nw8 ew1 +select"}
+,{"rows":1,"rt":1,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_events","us_per_call":30.11,"weight_GBps":130.6,"tag":"wide nw8 ew1 +select"}
+,{"rows":1,"rt":1,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_graph","us_per_call":26.80,"weight_GBps":146.7,"tag":"wide nw8 ew1 +select"}
+,{"rows":1,"rt":1,"nw":4,"ew":2,"select":1,"group":0,"mode":"warm","us_per_call":14.74,"weight_GBps":266.8,"tag":"wide nw4 ew2 +select"}
+,{"rows":1,"rt":1,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_events","us_per_call":29.91,"weight_GBps":131.5,"tag":"wide nw4 ew2 +select"}
+,{"rows":1,"rt":1,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_graph","us_per_call":26.68,"weight_GBps":147.4,"tag":"wide nw4 ew2 +select"}
+,{"rows":1,"rt":1,"nw":8,"ew":2,"select":0,"group":0,"mode":"warm","us_per_call":6.27,"weight_GBps":626.7,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":1,"rt":1,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_events","us_per_call":21.08,"weight_GBps":186.6,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":1,"rt":1,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_graph","us_per_call":18.84,"weight_GBps":208.7,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":25.17,"weight_GBps":156.2,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":41.72,"weight_GBps":94.3,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":37.17,"weight_GBps":105.8,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":0,"group":0,"mode":"warm","us_per_call":6.82,"weight_GBps":576.2,"tag":"narrow nw2 gemv only"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_events","us_per_call":24.43,"weight_GBps":160.9,"tag":"narrow nw2 gemv only"}
+,{"rows":4,"rt":4,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_graph","us_per_call":19.62,"weight_GBps":200.4,"tag":"narrow nw2 gemv only"}
+,{"rows":4,"rt":4,"nw":1,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":37.49,"weight_GBps":104.9,"tag":"narrow nw1 +select+group"}
+,{"rows":4,"rt":4,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":53.80,"weight_GBps":73.1,"tag":"narrow nw1 +select+group"}
+,{"rows":4,"rt":4,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":50.14,"weight_GBps":78.4,"tag":"narrow nw1 +select+group"}
+,{"rows":4,"rt":4,"nw":4,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":19.02,"weight_GBps":206.7,"tag":"narrow nw4 +select+group"}
+,{"rows":4,"rt":4,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":34.74,"weight_GBps":113.2,"tag":"narrow nw4 +select+group"}
+,{"rows":4,"rt":4,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":30.68,"weight_GBps":128.2,"tag":"narrow nw4 +select+group"}
+,{"rows":4,"rt":4,"nw":8,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":19.02,"weight_GBps":206.8,"tag":"narrow nw8 +select+group"}
+,{"rows":4,"rt":4,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":34.74,"weight_GBps":113.2,"tag":"narrow nw8 +select+group"}
+,{"rows":4,"rt":4,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":30.98,"weight_GBps":126.9,"tag":"narrow nw8 +select+group"}
+,{"rows":4,"rt":4,"nw":8,"ew":1,"select":1,"group":0,"mode":"warm","us_per_call":16.94,"weight_GBps":232.2,"tag":"wide nw8 ew1 +select"}
+,{"rows":4,"rt":4,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_events","us_per_call":30.56,"weight_GBps":128.6,"tag":"wide nw8 ew1 +select"}
+,{"rows":4,"rt":4,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_graph","us_per_call":27.26,"weight_GBps":144.3,"tag":"wide nw8 ew1 +select"}
+,{"rows":4,"rt":4,"nw":4,"ew":2,"select":1,"group":0,"mode":"warm","us_per_call":16.84,"weight_GBps":233.5,"tag":"wide nw4 ew2 +select"}
+,{"rows":4,"rt":4,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_events","us_per_call":30.31,"weight_GBps":129.7,"tag":"wide nw4 ew2 +select"}
+,{"rows":4,"rt":4,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_graph","us_per_call":27.07,"weight_GBps":145.2,"tag":"wide nw4 ew2 +select"}
+,{"rows":4,"rt":4,"nw":8,"ew":2,"select":0,"group":0,"mode":"warm","us_per_call":6.42,"weight_GBps":612.8,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":4,"rt":4,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_events","us_per_call":21.44,"weight_GBps":183.4,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":4,"rt":4,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_graph","us_per_call":20.09,"weight_GBps":195.7,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":35.45,"weight_GBps":110.9,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":50.65,"weight_GBps":77.6,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":46.98,"weight_GBps":83.7,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"warm","us_per_call":10.86,"weight_GBps":362.0,"tag":"narrow nw2 gemv only"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_events","us_per_call":27.47,"weight_GBps":143.1,"tag":"narrow nw2 gemv only"}
+,{"rows":5,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_graph","us_per_call":22.72,"weight_GBps":173.1,"tag":"narrow nw2 gemv only"}
+,{"rows":5,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":50.20,"weight_GBps":78.3,"tag":"narrow nw1 +select+group"}
+,{"rows":5,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":65.54,"weight_GBps":60.0,"tag":"narrow nw1 +select+group"}
+,{"rows":5,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":60.98,"weight_GBps":64.5,"tag":"narrow nw1 +select+group"}
+,{"rows":5,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":27.28,"weight_GBps":144.1,"tag":"narrow nw4 +select+group"}
+,{"rows":5,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":43.64,"weight_GBps":90.1,"tag":"narrow nw4 +select+group"}
+,{"rows":5,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":39.93,"weight_GBps":98.5,"tag":"narrow nw4 +select+group"}
+,{"rows":5,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":23.13,"weight_GBps":170.0,"tag":"narrow nw8 +select+group"}
+,{"rows":5,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":37.80,"weight_GBps":104.0,"tag":"narrow nw8 +select+group"}
+,{"rows":5,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":36.18,"weight_GBps":108.7,"tag":"narrow nw8 +select+group"}
+,{"rows":5,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"warm","us_per_call":21.80,"weight_GBps":180.4,"tag":"wide nw8 ew1 +select"}
+,{"rows":5,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_events","us_per_call":30.89,"weight_GBps":127.3,"tag":"wide nw8 ew1 +select"}
+,{"rows":5,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_graph","us_per_call":27.69,"weight_GBps":142.0,"tag":"wide nw8 ew1 +select"}
+,{"rows":5,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"warm","us_per_call":25.36,"weight_GBps":155.1,"tag":"wide nw4 ew2 +select"}
+,{"rows":5,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_events","us_per_call":39.44,"weight_GBps":99.7,"tag":"wide nw4 ew2 +select"}
+,{"rows":5,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_graph","us_per_call":36.38,"weight_GBps":108.1,"tag":"wide nw4 ew2 +select"}
+,{"rows":5,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"warm","us_per_call":9.11,"weight_GBps":431.5,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":5,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_events","us_per_call":23.01,"weight_GBps":170.9,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":5,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_graph","us_per_call":21.27,"weight_GBps":184.8,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":35.47,"weight_GBps":110.8,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":52.07,"weight_GBps":75.5,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":49.16,"weight_GBps":80.0,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"warm","us_per_call":10.86,"weight_GBps":362.0,"tag":"narrow nw2 gemv only"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_events","us_per_call":27.53,"weight_GBps":142.8,"tag":"narrow nw2 gemv only"}
+,{"rows":6,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_graph","us_per_call":23.89,"weight_GBps":164.6,"tag":"narrow nw2 gemv only"}
+,{"rows":6,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":56.69,"weight_GBps":69.4,"tag":"narrow nw1 +select+group"}
+,{"rows":6,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":76.15,"weight_GBps":51.6,"tag":"narrow nw1 +select+group"}
+,{"rows":6,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":68.09,"weight_GBps":57.8,"tag":"narrow nw1 +select+group"}
+,{"rows":6,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":29.28,"weight_GBps":134.3,"tag":"narrow nw4 +select+group"}
+,{"rows":6,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":44.58,"weight_GBps":88.2,"tag":"narrow nw4 +select+group"}
+,{"rows":6,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":40.81,"weight_GBps":96.3,"tag":"narrow nw4 +select+group"}
+,{"rows":6,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":23.15,"weight_GBps":169.8,"tag":"narrow nw8 +select+group"}
+,{"rows":6,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":38.65,"weight_GBps":101.7,"tag":"narrow nw8 +select+group"}
+,{"rows":6,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":34.84,"weight_GBps":112.9,"tag":"narrow nw8 +select+group"}
+,{"rows":6,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"warm","us_per_call":28.63,"weight_GBps":137.4,"tag":"wide nw8 ew1 +select"}
+,{"rows":6,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_events","us_per_call":30.89,"weight_GBps":127.3,"tag":"wide nw8 ew1 +select"}
+,{"rows":6,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_graph","us_per_call":27.71,"weight_GBps":141.9,"tag":"wide nw8 ew1 +select"}
+,{"rows":6,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"warm","us_per_call":32.35,"weight_GBps":121.5,"tag":"wide nw4 ew2 +select"}
+,{"rows":6,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_events","us_per_call":39.48,"weight_GBps":99.6,"tag":"wide nw4 ew2 +select"}
+,{"rows":6,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_graph","us_per_call":38.03,"weight_GBps":103.4,"tag":"wide nw4 ew2 +select"}
+,{"rows":6,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"warm","us_per_call":24.05,"weight_GBps":163.5,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":6,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_events","us_per_call":24.19,"weight_GBps":162.6,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":6,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_graph","us_per_call":20.14,"weight_GBps":195.3,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":43.63,"weight_GBps":90.1,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":60.69,"weight_GBps":64.8,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":57.21,"weight_GBps":68.7,"tag":"deployed narrow nw2 +select+group"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"warm","us_per_call":10.87,"weight_GBps":361.6,"tag":"narrow nw2 gemv only"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_events","us_per_call":29.32,"weight_GBps":134.1,"tag":"narrow nw2 gemv only"}
+,{"rows":8,"rt":8,"nw":2,"ew":0,"select":0,"group":0,"mode":"cold_graph","us_per_call":25.72,"weight_GBps":152.9,"tag":"narrow nw2 gemv only"}
+,{"rows":8,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":70.88,"weight_GBps":55.5,"tag":"narrow nw1 +select+group"}
+,{"rows":8,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":87.36,"weight_GBps":45.0,"tag":"narrow nw1 +select+group"}
+,{"rows":8,"rt":8,"nw":1,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":83.05,"weight_GBps":47.3,"tag":"narrow nw1 +select+group"}
+,{"rows":8,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":29.34,"weight_GBps":134.0,"tag":"narrow nw4 +select+group"}
+,{"rows":8,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":47.75,"weight_GBps":82.3,"tag":"narrow nw4 +select+group"}
+,{"rows":8,"rt":8,"nw":4,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":44.11,"weight_GBps":89.1,"tag":"narrow nw4 +select+group"}
+,{"rows":8,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"warm","us_per_call":23.16,"weight_GBps":169.8,"tag":"narrow nw8 +select+group"}
+,{"rows":8,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_events","us_per_call":40.82,"weight_GBps":96.3,"tag":"narrow nw8 +select+group"}
+,{"rows":8,"rt":8,"nw":8,"ew":0,"select":1,"group":1,"mode":"cold_graph","us_per_call":37.03,"weight_GBps":106.2,"tag":"narrow nw8 +select+group"}
+,{"rows":8,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"warm","us_per_call":28.69,"weight_GBps":137.0,"tag":"wide nw8 ew1 +select"}
+,{"rows":8,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_events","us_per_call":31.31,"weight_GBps":125.6,"tag":"wide nw8 ew1 +select"}
+,{"rows":8,"rt":8,"nw":8,"ew":1,"select":1,"group":0,"mode":"cold_graph","us_per_call":28.30,"weight_GBps":138.9,"tag":"wide nw8 ew1 +select"}
+,{"rows":8,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"warm","us_per_call":36.20,"weight_GBps":108.6,"tag":"wide nw4 ew2 +select"}
+,{"rows":8,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_events","us_per_call":47.12,"weight_GBps":83.4,"tag":"wide nw4 ew2 +select"}
+,{"rows":8,"rt":8,"nw":4,"ew":2,"select":1,"group":0,"mode":"cold_graph","us_per_call":36.96,"weight_GBps":106.4,"tag":"wide nw4 ew2 +select"}
+,{"rows":8,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"warm","us_per_call":17.16,"weight_GBps":229.1,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":8,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_events","us_per_call":23.12,"weight_GBps":170.1,"tag":"wide nw8 ew2 gemv only"}
+,{"rows":8,"rt":8,"nw":8,"ew":2,"select":0,"group":0,"mode":"cold_graph","us_per_call":20.12,"weight_GBps":195.4,"tag":"wide nw8 ew2 gemv only"}
+]}

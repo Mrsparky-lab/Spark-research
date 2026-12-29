@@ -1,0 +1,315 @@
+{
+ "windows": 19988,
+ "rows_hist": {
+  "1": 1491,
+  "5": 281,
+  "6": 2789,
+  "4": 5730,
+  "3": 5800,
+  "2": 3610,
+  "9": 210,
+  "16": 53,
+  "15": 21,
+  "8": 3
+ },
+ "note": "per rank, TP2 width split; bytes from the quantization config",
+ "routed_per_row_layer_mean": 4.8823198600565725,
+ "by_rows": {
+  "1": {
+   "windows": 1491,
+   "union_per_layer_obs": 4.815258215962442,
+   "union_per_layer_indep": 4.882319860056573,
+   "union_per_layer_shuffle": 4.879627766599597,
+   "routed_MB_per_rank_obs": 1239.817231251509,
+   "routed_MB_per_rank_indep": 1256.9700906298347,
+   "expert_MB_per_rank_obs_incl_shared": 1683.0763512515089,
+   "expert_MB_per_rank_indep_incl_shared": 1700.2292106298346
+  },
+  "2": {
+   "windows": 3610,
+   "union_per_layer_obs": 7.8558102493074795,
+   "union_per_layer_indep": 9.574904087044777,
+   "union_per_layer_shuffle": 9.582875,
+   "routed_MB_per_rank_obs": 2023.1983200448753,
+   "routed_MB_per_rank_indep": 2465.061895498698,
+   "expert_MB_per_rank_obs_incl_shared": 2466.457440044875,
+   "expert_MB_per_rank_indep_incl_shared": 2908.321015498698
+  },
+  "3": {
+   "windows": 5800,
+   "union_per_layer_obs": 10.680560344827587,
+   "union_per_layer_indep": 14.096985122121179,
+   "union_per_layer_shuffle": 14.096725,
+   "routed_MB_per_rank_obs": 2750.4745977620687,
+   "routed_MB_per_rank_indep": 3629.2261453910664,
+   "expert_MB_per_rank_obs_incl_shared": 3193.733717762069,
+   "expert_MB_per_rank_indep_incl_shared": 4072.4852653910666
+  },
+  "4": {
+   "windows": 5730,
+   "union_per_layer_obs": 13.456631762652705,
+   "union_per_layer_indep": 18.46423724055195,
+   "union_per_layer_shuffle": 18.48065,
+   "routed_MB_per_rank_obs": 3465.3382307225133,
+   "routed_MB_per_rank_indep": 4753.499958376419,
+   "expert_MB_per_rank_obs_incl_shared": 3908.597350722513,
+   "expert_MB_per_rank_indep_incl_shared": 5196.759078376419
+  },
+  "5": {
+   "windows": 281,
+   "union_per_layer_obs": 15.723220640569394,
+   "union_per_layer_indep": 22.68964301286108,
+   "union_per_layer_shuffle": 22.709341637010677,
+   "routed_MB_per_rank_obs": 4054.2007254875443,
+   "routed_MB_per_rank_indep": 5841.228717015362,
+   "expert_MB_per_rank_obs_incl_shared": 4497.459845487545,
+   "expert_MB_per_rank_indep_incl_shared": 6284.487837015362
+  },
+  "6": {
+   "windows": 2789,
+   "union_per_layer_obs": 18.723520975259948,
+   "union_per_layer_indep": 26.784119083070692,
+   "union_per_layer_shuffle": 26.7645625,
+   "routed_MB_per_rank_obs": 4827.208503179634,
+   "routed_MB_per_rank_indep": 6895.226431563206,
+   "expert_MB_per_rank_obs_incl_shared": 5270.467623179634,
+   "expert_MB_per_rank_indep_incl_shared": 7338.485551563206
+  },
+  "8": {
+   "windows": 3,
+   "union_per_layer_obs": 23.933333333333334,
+   "union_per_layer_indep": 34.616242068326294,
+   "union_per_layer_shuffle": 35.483333333333334,
+   "routed_MB_per_rank_obs": 6163.238512,
+   "routed_MB_per_rank_indep": 8911.300730535882,
+   "expert_MB_per_rank_obs_incl_shared": 6606.497632,
+   "expert_MB_per_rank_indep_incl_shared": 9354.559850535883
+  },
+  "9": {
+   "windows": 210,
+   "union_per_layer_obs": 25.156309523809522,
+   "union_per_layer_indep": 38.36894381622651,
+   "union_per_layer_shuffle": 38.411071428571425,
+   "routed_MB_per_rank_obs": 6483.628499685715,
+   "routed_MB_per_rank_indep": 9877.259630566754,
+   "expert_MB_per_rank_obs_incl_shared": 6926.8876196857145,
+   "expert_MB_per_rank_indep_incl_shared": 10320.518750566753
+  },
+  "15": {
+   "windows": 21,
+   "union_per_layer_obs": 35.38214285714286,
+   "union_per_layer_indep": 58.952062912766586,
+   "union_per_layer_shuffle": 58.15595238095238,
+   "routed_MB_per_rank_obs": 9122.929415142857,
+   "routed_MB_per_rank_indep": 15175.189019181349,
+   "expert_MB_per_rank_obs_incl_shared": 9566.188535142857,
+   "expert_MB_per_rank_indep_incl_shared": 15618.44813918135
+  },
+  "16": {
+   "windows": 53,
+   "union_per_layer_obs": 37.33915094339623,
+   "union_per_layer_indep": 62.10081055008438,
+   "union_per_layer_shuffle": 61.99858490566038,
+   "routed_MB_per_rank_obs": 9626.816667962265,
+   "routed_MB_per_rank_indep": 15985.624742103202,
+   "expert_MB_per_rank_obs_incl_shared": 10070.075787962265,
+   "expert_MB_per_rank_indep_incl_shared": 16428.883862103205
+  }
+ },
+ "shared_MB_per_rank_window": 443.25912,
+ "pair_overlap": {
+  "same_window_mean_shared_experts_per_layer": 1.4284143049932523,
+  "random_rows_mean": 0.190405,
+  "indep_expected": 0.18973563306836866,
+  "by_lag": {
+   "1": 1.6329551918093914,
+   "2": 1.319499982911241,
+   "3": 1.1972457193532982,
+   "4": 1.08410564942823,
+   "5": 1.028047687343134
+  }
+ },
+ "union_consecutive_accepted_tokens": {
+  "2": 8.140016666666668,
+  "3": 10.928025,
+  "4": 13.408366666666666,
+  "5": 15.75875,
+  "6": 17.906758333333332
+ },
+ "new_experts_per_layer_by_row": {
+  "acc": {
+   "1": [
+    3.192043250233494,
+    13919
+   ],
+   "2": [
+    2.800689712024621,
+    9098
+   ],
+   "3": [
+    2.5659619256818598,
+    5463
+   ],
+   "4": [
+    2.4265194578049845,
+    2287
+   ],
+   "5": [
+    2.276296680497925,
+    1928
+   ]
+  },
+  "rej": {
+   "4": [
+    2.4868970013037814,
+    767
+   ],
+   "1": [
+    3.0673714560307546,
+    4162
+   ],
+   "2": [
+    2.7765746572804746,
+    5398
+   ],
+   "3": [
+    2.615480916030535,
+    3275
+   ],
+   "5": [
+    2.331637426900585,
+    855
+   ]
+  }
+ },
+ "per_layer_union_6rows": [
+  25.42,
+  21.53,
+  19.83,
+  18.04,
+  18.79,
+  17.97,
+  15.66,
+  16.21,
+  17.23,
+  16.75,
+  17.18,
+  17.4,
+  19.15,
+  20.6,
+  18.25,
+  20.96,
+  17.99,
+  19.09,
+  18.2,
+  22.69,
+  16.18,
+  17.28,
+  18.01,
+  19.74,
+  15.91,
+  15.84,
+  16.31,
+  17.66,
+  16.17,
+  17.57,
+  17.66,
+  19.39,
+  18.79,
+  20.25,
+  19.96,
+  21.1,
+  20.21,
+  20.56,
+  21.02,
+  20.41
+ ],
+ "per_layer_indep_6rows": [
+  28.03,
+  28.08,
+  27.39,
+  26.59,
+  26.84,
+  27.09,
+  26.46,
+  26.8,
+  27.1,
+  27.6,
+  26.77,
+  27.63,
+  27.76,
+  27.29,
+  26.71,
+  25.81,
+  27.26,
+  27.34,
+  27.03,
+  27.45,
+  26.56,
+  27.21,
+  27.06,
+  26.32,
+  26.72,
+  26.59,
+  26.58,
+  26.59,
+  26.33,
+  26.12,
+  26.24,
+  26.59,
+  26.38,
+  26.72,
+  26.27,
+  26.79,
+  26.57,
+  26.62,
+  25.59,
+  24.49
+ ],
+ "same_token_id_overlap_per_layer": 2.0022423288749014,
+ "layer_bytes_per_rank_MB": {
+  "routed_expert": [
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   5.552,
+   5.552,
+   5.552,
+   5.552,
+   5.552,
+   5.552,
+   5.552,
+   5.552,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658,
+   6.658
+  ],
+  "shared": 11.081
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "experts": {
+  "rows_per_window_W9": 4.825086877378785,
+  "union_per_layer_est": 15.326764502234472,
+  "routed_GB_per_rank": 3.9512009477336743,
+  "routed_GB_alt_mix_4_6": 4.0305143937922185,
+  "shared_GB_per_rank": 0.44325912,
+  "kernel_ms": 19.285577792487178,
+  "gateup_ms": 12.20708413039881,
+  "down_ms": 7.078493662088367,
+  "GBps_all_bytes": 227.86250508115782,
+  "GBps_dram_only(shared gate/up from L2)": 212.53985915477463,
+  "gateup_GBps_dram": 215.78731964303458,
+  "gateup_GBps_all": 239.99507284956104,
+  "down_GBps": 206.9395117810596,
+  "removable_ms_at_95pct": {
+   "gateup": 0.6538649849787106,
+   "down": 0.6538444402555106,
+   "total": 1.3077094252342212,
+   "low_if_shared_gateup_not_in_L2": 0.6538444402555106
+  }
+ },
+ "dense3": {
+  "GB_per_rank": 1.70187888,
+  "ms": 5.654565646202218,
+  "apparent_GBps": 300.9742898896284,
+  "ms_if_all_from_DRAM_at_head_rate": 7.198586292608511,
+  "note": "above the DRAM ceiling: L2 prefetch sites o/x (12 MiB each per layer) already stream part of these bytes during attention/exchange; removable ~0"
+ },
+ "router": {
+  "GB_per_window": 0.1572864,
+  "ms": 1.754084279331458,
+  "us_per_call": 43.85210698328645,
+  "achieved_GBps": 89.6686674940997,
+  "floor_ms_at_ceiling": 0.65536,
+  "bench_us_5rows": {
+   "deployed narrow nw2 +select+group": {
+    "warm": 35.45,
+    "cold_events": 50.65,
+    "cold_graph": 46.98
+   },
+   "narrow nw2 gemv only": {
+    "warm": 10.86,
+    "cold_events": 27.47,
+    "cold_graph": 22.72
+   },
+   "narrow nw8 +select+group": {
+    "warm": 23.13,
+    "cold_events": 37.8,
+    "cold_graph": 36.18
+   },
+   "wide nw8 ew1 +select": {
+    "warm": 21.8,
+    "cold_events": 30.89,
+    "cold_graph": 27.69
+   }
+  },
+  "tail_us_5rows_warm": 24.590000000000003,
+  "removable_ms": {
+   "nw8_config_only": 0.4928000000000002,
+   "parallel_tail_target_25us": 0.7540842793314579,
+   "max_to_floor": 1.0987242793314578
+  }
+ },
+ "exchange": {
+  "ms": 3.050460797617078,
+  "calls_per_window": 80.0,
+  "us_per_call": 38.130759970213475,
+  "latency_floor_ms_12_16us": [
+   0.96,
+   1.28
+  ],
+  "removable_ms_realistic": [
+   0.5,
+   1.2
+  ]
+ },
+ "window_floor": {
+  "GB_per_rank_window": 6.9376253477336745,
+  "floor_ms_at_ceiling": 28.906772282223645,
+  "gpu_ms_W9_eager": 37.620429918914446,
+  "verify_ms_W8_graphed": 39.85
+ },
+ "head_GBps_reference": 236.41848702258173,
+ "per_window_ms": {
+  "k_x3ld_epi_v1.gateup": 12.207,
+  "k_x3ld_epi_v1.down": 7.078,
+  "k_dense3_v1.linear": 5.655,
+  "glue.exchange": 3.05,
+  "k_attn_cuda_v1.attn": 1.979,
+  "k_router_gemv_v2.route": 1.754,
+  "k_plain_bf16.gemm": 1.601,
+  "k_mhc_cuda_v1.run": 1.305,
+  "k_exl3_linear_v4.linear_kit": 1.049,
+  "k_x3seg_v3.rot_in": 0.666,
+  "k_exl3_experts_v1.rot_in": 0.345,
+  "_fuse_dec": 0.156,
+  "glue.engram_rows": 0.146,
+  "k_kv_glue_v1.norm_store": 0.121,
+  "glue.embed": 0.115,
+  "k_l2pace_v1.paced": 0.09
+ }
+}
