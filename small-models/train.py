@@ -15,6 +15,11 @@ position embedding and the RMSNorm gains are ordinary trained BF16/FP32
 parameters. Only the transformer linear layers (attention q/k/v/o and MLP)
 change. Storage numbers in the summary count both parts separately.
 
+Part 3d adds --emb_bits: the tied token embedding/output head and the position
+embedding are fake-quantised during training (symmetric absmax, one scale per
+group of --emb_group values along the width, straight-through estimator), so
+the evaluated model is the one that would be stored at that bit width.
+
 Usage: python -I train.py --name A --variant dense --layers 8 --dim 448 ...
 """
 import argparse
@@ -50,6 +55,8 @@ p.add_argument("--out", default=os.path.expanduser("~/small-models-runs"))
 p.add_argument("--seed", type=int, default=1234)
 p.add_argument("--compile", type=int, default=1)
 p.add_argument("--max_minutes", type=float, default=40)
+p.add_argument("--emb_bits", type=int, default=0, help="Part 3d: fake-quantise token/position embeddings (and tied head) to this many bits; 0 = off")
+p.add_argument("--emb_group", type=int, default=64)
 args = p.parse_args()
 
 torch.manual_seed(args.seed)
@@ -111,6 +118,18 @@ class Lin(nn.Module):
         return F.linear(x, self.eff_weight())
 
 
+def fq_emb(w):
+    """Symmetric group-wise fake quantisation (Part 3d): int(emb_bits) codes, one scale per emb_group values of a row."""
+    if not args.emb_bits:
+        return w
+    qmax = 2 ** (args.emb_bits - 1) - 1
+    r, c = w.shape
+    wg = w.view(r, c // args.emb_group, args.emb_group)
+    s = wg.abs().amax(-1, keepdim=True).clamp(min=1e-8) / qmax
+    wq = ((wg / s).round().clamp(-qmax - 1, qmax) * s).view(r, c)
+    return w + (wq - w).detach()
+
+
 class RMSNorm(nn.Module):
     def __init__(self, d):
         super().__init__()
@@ -151,10 +170,11 @@ class GPT(nn.Module):
         self.nf = RMSNorm(d)
 
     def forward(self, idx, tgt=None):
-        x = self.tok(idx) + self.pos(torch.arange(idx.shape[1], device=idx.device))
+        tw = fq_emb(self.tok.weight)
+        x = F.embedding(idx, tw) + fq_emb(self.pos.weight)[: idx.shape[1]]
         for b in self.blocks:
             x = b(x)
-        logits = F.linear(self.nf(x), self.tok.weight)  # tied head
+        logits = F.linear(self.nf(x), tw)  # tied head
         if tgt is None:
             return logits
         return F.cross_entropy(logits.float().view(-1, V), tgt.reshape(-1))
@@ -300,6 +320,10 @@ with torch.no_grad():
         lin_bits = packed * 8
         extra = {"mask_keep_frac": float(mk.mean())}
     other_bytes = n_other * 2  # embeddings/pos/norm stored as BF16
+    if args.emb_bits:  # Part 3d: token + position embeddings at emb_bits plus one FP16 scale per group; norm gains FP16
+        n_emb = model.tok.weight.numel() + model.pos.weight.numel()
+        other_bytes = n_emb * args.emb_bits / 8 + (n_emb // args.emb_group) * 2 + (n_other - n_emb) * 2
+    whole_model_bytes = packed + other_bytes
 
 # ---------------------------------------------------------------- samples
 from tokenizers import Tokenizer  # noqa: E402
@@ -329,7 +353,8 @@ summary = dict(name=args.name, variant=args.variant, layers=args.layers, dim=arg
                linear_weights=n_lin, other_params=n_other, final_val_loss=final, final_ppl=math.exp(final),
                tok_s=tps, train_time_s=train_time, wall_s=wall, nonfinite_losses=nonfinite,
                linear_bits_per_weight=lin_bits / n_lin, linear_packed_bytes=packed, linear_lzma_bytes=comp,
-               other_bf16_bytes=other_bytes, samples=samples, **extra)
+               other_bf16_bytes=n_other * 2, other_stored_bytes=other_bytes, emb_bits=args.emb_bits, emb_group=args.emb_group,
+               whole_model_bytes=whole_model_bytes, seed=args.seed, samples=samples, **extra)
 json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
 torch.save(model.state_dict(), os.path.join(out, "ckpt.pt"))
 status(name=args.name, tokens=tok_done, budget=total_steps * step_tokens, val_loss=final, tok_s=tps, state="done")

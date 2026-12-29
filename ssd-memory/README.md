@@ -290,7 +290,7 @@ Co-access packing cut pages per token by 21% (batch 1) and 24% (batch 32). It ma
 - **5c's 5% / ~98% / ~5,000 tok/s result was an artefact of an under-trained model.** The front-page line has been corrected.
 - **The faster cache path works.** At 100% hits it matches 5a's RAM path (980 vs 967 tok/s at batch 1). At batch 1 it is 2.6-3.2× faster than 5c's code with any cache, and 1.6× faster with no cache. The remaining distance to a GPU-resident table is the host round trip, not the cache.
 - **Pin by frequency, and pack by frequency if caching whole pages.** Pinned matched LRU and needs no bookkeeping. A page cache on the original layout wastes most of its space.
-- **Not done:** more seeds, LRU in the new code, io_uring/prefetch for the miss path, GPU-side caching of the hot rows (which would remove the round trip for hits), and larger row sizes.
+- **Not done:** more seeds, LRU in the new code, io_uring/prefetch for the miss path, GPU-side caching of the hot rows (which would remove the round trip for hits), and larger row sizes. *(Part 5e below tries GPU-side hot rows and prefetch.)*
 
 ## Files (5d)
 
@@ -303,3 +303,87 @@ Co-access packing cut pages per token by 21% (batch 1) and 24% (batch 32). It ma
 | `results/M1M_130M_5d_summary.json`, `results/M1M_130M_5d_log.jsonl` | the 130 M-token retrain |
 
 Build: `gcc -O2 -fopenmp -shared -fPIC -o libfastcache.so fastcache.c` (and `libcache.so` from `cache.c`, as in 5c).
+
+---
+
+# Part 5e, pilot, draft: hot rows in GPU-accessible memory, misses from the SSD into a unified buffer, and prefetch
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed, 2 timed repeats per configuration. Everything is measured unless marked *estimate*. 5d ended with "the rest of the gap is the host round trip per memory layer per step". This part removes that round trip for hits and measures what is left.
+
+## Model
+
+M1M was re-trained again with the 5a recipe (same code, config and seed, 130 M tokens, alone on the GPU, 50.6 k tok/s, 43 min): **val loss 1.6123** (5a 1.6111, 5d 1.6150). Table use on the 65 k-token train-split profile: layer 2 touched 34% of its rows, layer 5 28%; the top 10% / 25% of rows took 87 / 98.6% (layer 2) and 92 / 99.7% (layer 5) of lookups, the same as 5d. Results: `results/M1M_130M_5e_summary.json`, `_log.jsonl`.
+
+## What the new path does (`unicache.cu`, `unimem.py`)
+
+GB10 has one LPDDR5X pool for CPU and GPU, and GPU kernels can read pinned host memory in place. The 5d path copied the selected row ids to the host on every memory layer, looked them up on the CPU and copied the rows back. The new path keeps the decision on the GPU:
+
+1. **Hit/miss test on the GPU.** A flat row → slot map lives in GPU memory. One small kernel checks all selected rows (batch 1: 128 per layer, batch 32: 4,096). Missing rows are de-duplicated and written to a request list in pinned host memory, and a sequence number is published with a system-scope fence. **If every row hits, nothing goes to the CPU** and the GPU never waits.
+2. **CPU service thread.** A thread polls the request words. For a request it reads the missing 4 KiB pages with `O_DIRECT` `pread` (16-thread OpenMP team; page cache never used, and dropped before every run) and copies the rows into a pinned **staging buffer**, then publishes "done".
+3. **The GPU waits only if there were misses** (one thread spins on "done"), then a gather kernel reads each row from the hot table or straight from the staging buffer (zero copy) and the usual `embedding_bag` runs on the gathered rows.
+4. **Hot table location:** `gpu` = `cudaMalloc`; `zc` = pinned host memory read in place by the GPU (zero copy). Same physical DRAM on GB10.
+5. **Prefetch (`pf`).** Before block 1 runs, its input hidden state is pushed through **layer 2's** index (query projection + sub-keys); before block 3, through **layer 5's** index. The predicted rows that are not hot go to a second CPU thread, which reads their pages into a 64 MiB direct-mapped page store per layer. The demand thread checks this store before going to the SSD.
+
+`test_unicache.py` checks the path bit for bit against the GPU table on a random file (hot table in GPU / pinned memory, 0 / 10 / 100% hot, with and without prefetch, 1 to 65,536 rows per call). The CPU side uses `pread`, not io_uring (liburing headers were not installed; *not tried*).
+
+## How predictable are the next layer's rows? (teacher-forced, 16 x 256 validation tokens)
+
+Share of the rows a memory layer actually selects that are found by running its index on an **earlier** hidden state ("cold" = rows outside the 10% / 25% hot set, the only ones worth prefetching):
+
+| predict layer ... from | all rows | cold rows (10% hot) | cold rows (25% hot) |
+|---|---|---|---|
+| layer 2 from the input of block 1 (one block early; used for prefetch) | 42% | 28% | 21% |
+| layer 2 from the input of block 2 (only its own attention early) | 67% | 52% | 45% |
+| layer 5 from the input of block 3 (two blocks early; used for prefetch) | 40% | 17% | 12% |
+| layer 5 from the input of block 4 | 54% | 29% | 22% |
+| either layer from the previous token's rows | 3-4% | ~1% | ~1% |
+
+The residual stream does predict a later layer's rows, but weakly for the rows that matter: one block ahead finds about a quarter of the cold rows, two blocks ahead about an eighth. Rows reused by the next token are rare (~1% of cold rows).
+
+## Results (pinned hot set, original layout, page cache dropped, every SSD read `O_DIRECT`)
+
+tok/s, two timed repeats (shown as one number when within ~3%). "5d C path" is 5d's `fastcache.c` re-run in this session on the same files and hot sets. SSD kB/token counts pages read, including prefetch reads.
+
+| hot rows (both layers) | batch 1: 5d C path | **batch 1: new** | batch 1: new + prefetch | batch 32: 5d C path | **batch 32: new** | batch 32: new + prefetch | SSD kB/token, new (b1 / b32) | ... with prefetch |
+|---|---|---|---|---|---|---|---|---|
+| none | 184 | **326** | 375 | 789 | **762** | 905 | 1,032 / 945 | 1,093 / 1,076 |
+| 1% (19 MB) | 299-337 | **415** | 510 | 1,212 | **1,215** | 1,289-1,359 | 578 / 576 | 684 / 749 |
+| 5% (94 MB) | 561 | **722** | 650 | 2,174-2,314 | **2,605** | 2,672-2,770 | 224 / 234 | 306 / 334 |
+| 10% (188 MB) | 653 | **849** | 691 | 3,044-3,190 | **4,721-4,781** | 4,633-4,755 | 101 / 107 | 155 / 162 |
+| 25% (470 MB) | 816 | **1,032** | 825 | 8,765-9,033 | **10,103-10,575** | 10,374-11,465 | 15 / 16 | 30 / 29 |
+| 25%, hot table in pinned host memory (zero copy) | | **1,024** | 822 | | **10,504-10,683** | 11,155-11,434 | 15 / 16 | 30 / 29 |
+| 100% (1.88 GB), 5d C path in RAM | 963-988 | | | 9,996-10,195 | | | 0 | |
+| 100%, new path, hot table in GPU memory / zero copy | | **1,111-1,131 / 1,099-1,120** | | | **24,490-25,161 / 25,061-25,136** | | 0 | |
+| **table in GPU memory, plain `embedding_bag` (5a-5d reference)** | **1,127-1,161** | | | **19,434-19,943** | | | 0 | |
+
+**Exactness.** All 88 timed runs produced exactly the same tokens as the GPU-resident table, and the teacher-forced validation loss on 64 x 256 tokens was bit-identical for the GPU table and the new path with 10% hot rows and prefetch on (1.547834 both). No GPU wait timed out and no read failed.
+
+## Reading the results
+
+- **The host round trip for hits is gone.** With every row hot, the new path runs at the GPU-table speed at batch 1 (1,111-1,131 vs 1,127-1,161 tok/s) and the hot table can sit in pinned host memory with no loss (zero copy, 1,099-1,120). The 5d C path needed 1.04 ms per step for the same thing; the new path needs 0.88.
+- **At batch 32 the new path at 100% hot is faster than our "all in GPU" reference** (~24.8 k vs ~19.6 k tok/s). The reference runs `embedding_bag` directly on the 1 M-row table; the new path first gathers the selected rows into a small contiguous buffer and runs the same `embedding_bag` on that. We did not profile why the direct call is slower at batch 32; it means the 19,428 tok/s of 5d was not the ceiling for a GPU-resident table. Against the faster ceiling, the gaps below are larger than against the old one.
+- **Batch 1, 25% hot: 1,032 tok/s**, 0.89x the GPU-table reference and 0.92x the new path at 100%, up from 793 (5d) / 816 (5d C path, this session). 10% hot gives 849 (5d C path 653). The ~1.5% of rows that still miss cost one SSD round trip per layer on most steps (0.14 ms of CPU service per step).
+- **Batch 32 is still SSD-bound below 25%.** With 25% hot, 4 rows per token miss (~128 per layer per step), and the GPU waits ~1.7-1.9 ms per step for them: 10.1-10.7 k tok/s, about **0.53x the plain GPU-table reference and 0.42x the new path at 100%**. 10% hot gives 4.7 k (5d C path 3.1 k). At 0-5% hot the new path is no faster than 5d's: the step time is the SSD.
+- **Prefetch: mixed, mostly negative when the cache is large.** It helps when many rows miss (no cache: +15% at batch 1 and +19% at batch 32; 1%: +23% / +6-12%) and slightly at batch 32 with 25% hot (+3-8%). It **hurts batch 1 at 5-25% hot by 10-20%**: only ~12-28% of the cold rows are predicted, so most prefetch reads are wasted (SSD kB/token roughly doubles at 25%), and those reads compete with the demand reads that the GPU is actually waiting for. 17-42% of demand pages were found in the prefetch store.
+- **What would close the rest of the gap** (*estimates, not measured*): more hot rows (the 100% runs show the path itself costs nothing), page packing by co-access (5c/5d: -21-24% pages), a better early predictor (only ~25% of cold rows one block ahead), or letting the GPU continue other streams while one stream waits for its misses.
+
+## Verdict (5e)
+
+- **GPU-side hit test + unified staging works and is exact.** It removes the per-layer host round trip for hits: at 100% hot it matches the GPU table at batch 1, and a hot table in pinned host memory (zero copy) is as fast as one in GPU memory on GB10.
+- **With 25% of the table hot (470 MB): 1,032 tok/s at batch 1 (0.89x of the GPU table, was 0.69x in 5d) and 10.1-10.6 k at batch 32 (0.53x of the old GPU reference, was 0.44x).** Batch 1 is nearly closed; batch 32 is not, because the remaining misses still cost an SSD round trip every step.
+- **Our old all-in-GPU batch-32 reference (19,428) was beatable:** gathering the selected rows first runs at ~24.8 k tok/s. Against that faster reference the batch-32 gap at 25% hot is ~2.4x; against the old one it is ~1.9x.
+- **Prefetching from an earlier layer's hidden state is weak here:** ~1/4 (one block ahead) to ~1/8 (two blocks ahead) of the cold rows. It helps only when the cache is small or absent and costs 10-20% at batch 1 when the cache is large. Not recommended in this form.
+- **Not done:** more seeds, io_uring, co-access packing with the new path, overlapping one stream's misses with other streams' compute, a learned predictor for prefetch, and larger rows.
+
+## Files (5e)
+
+| file | what |
+|---|---|
+| `unicache.cu` | GPU hit/miss test, wait and gather kernels; CPU demand and prefetch service threads (`O_DIRECT` `pread` into pinned staging / page store) |
+| `unimem.py` | Python wrapper (buffers, hot set in GPU or pinned memory, `fetch` / `prefetch`) |
+| `test_unicache.py` | bit-exact check against a GPU table on a random file |
+| `cache_bench_5e.py` | retrained-model sweep: GPU table, 5d C path, new path with / without prefetch, batch 1 and 32; prefetch-recall measurement; val-loss check |
+| `results/cache_results_5e.json` | all 88 runs, recall table, skew, val-loss check |
+| `results/M1M_130M_5e_summary.json`, `results/M1M_130M_5e_log.jsonl` | the 130 M-token retrain |
+
+Build: `nvcc -O2 -arch=sm_121 -shared -Xcompiler -fPIC,-fopenmp -o libunicache.so unicache.cu -lgomp` (and `libfastcache.so` as in 5d).

@@ -1,0 +1,53 @@
+{
+ "name": "M1M",
+ "mem_layers": [
+  2,
+  5
+ ],
+ "n_sub": 1024,
+ "slots": 1048576,
+ "mem_heads": 4,
+ "mem_k": 32,
+ "mem_dk": 256,
+ "layers": 8,
+ "dim": 448,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.001,
+ "mem_lr": 0.001,
+ "seed": 1234,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_params": 16973824,
+ "subkey_params": 2097152,
+ "value_params": 939524096,
+ "other_params": 3792320,
+ "ffn_macs_per_token": 1605632,
+ "pkm_macs_per_token": 1564672,
+ "final_val_loss": 1.6122853954633076,
+ "final_ppl": 5.0142577047986165,
+ "tok_s": 50628.504950235074,
+ "train_time_s": 2567.5389018058777,
+ "wall_s": 2722.6857509613037,
+ "peak_gpu_gib": 19.311583042144775,
+ "nonfinite_losses": 0,
+ "slot_usage": {
+  "layer2": {
+   "rows_hit_frac": 0.4179267883300781,
+   "top1pct_share": 0.38088884949684143,
+   "top10pct_share": 0.8659896850585938,
+   "lookups": 25165824
+  },
+  "layer5": {
+   "rows_hit_frac": 0.3413867950439453,
+   "top1pct_share": 0.4615556001663208,
+   "top10pct_share": 0.9200188517570496,
+   "lookups": 25165824
+  }
+ },
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to bake cookies with her mom. One day, Lily's mom asked her to help her in the kitchen, but she accidentally dropped a tray and spilled a mud on the floor. Lily's mom was upset, but Lily said, \"I can wipe the floor with a towel so it stays clean.\" \n\nLily's mom told her to be careful while she cleaned the floor. Lily carefully wiped the floor with a towel and her mom helped her put all the dirty dishes away. When they were done, Lily's mom told her how proud she was of her for being such a good helper.",
+  "Tom and his dog went to the park. Suddenly, they saw a big tree. Tom said to his mom, \"Look, mom! A tree!\" His mom said, \"That's a good tree, Tom. Be careful not to get too close to it.\"\n\nTom and his dog went to the big tree and jumped up and down. They watched the tree and had a lot of fun. Tom was glad they went to the park, and he learned about the tree.",
+  "The old man looked at the sky and said, \"It's beautiful, isn't it?\"\n\nLife seemed to twinkle, and suddenly it started to rain. The old man looked up, with a smile on his face as he watched the storm pass by.\n\nHe realized the importance of taking care of special things, to take care of them. From that day forward, he always made sure to take care of his special things, even if they had been a little bit old."
+ ]
+}
