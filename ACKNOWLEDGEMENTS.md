@@ -20,5 +20,5 @@ Licences as stated on each project's model/dataset card at the time of use; only
 - **DeepSeek-V4.1-Flash-1214** (deepseek-ai) - MIT licence. Part 2 analysed a sample of its routed-expert weights.
 - **Qwen2.5-0.5B-Instruct and Qwen2.5-14B-Instruct** (Qwen team) - Apache-2.0 (Parts 4, 7). Qwen2.5-1.5B (Part 6b).
 - **TinyStories** (Eldan and Li, 2023) - CDLA-Sharing-1.0 (Parts 3, 5, 6).
-- **HumanEval** (OpenAI) - MIT; **MBPP** (Google) - CC BY 4.0; **WikiText-103** (Salesforce) - CC BY-SA; **UltraChat** (Tsinghua) - MIT (Part 4).
+- **HumanEval** (OpenAI) - MIT; **MBPP** (Google) - CC BY 4.0; **WikiText-103** (Salesforce) - CC BY-SA; **UltraChat** (Tsinghua) - MIT (Parts 4, 7; Part 7 uses MBPP train/validation/prompt/test, HumanEval, UltraChat, WikiText-103).
 - Methods we build on are cited in each part's README (e.g. BitNet b1.58, edge-popup supermasks, MobileLLM, D2-MoE/MoBE/Sub-MoE, QTIP/EXL3, speculative decoding, "No Bubbles" megakernels).

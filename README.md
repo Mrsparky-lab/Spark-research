@@ -12,8 +12,9 @@
 | 5a | Can a model keep its knowledge in a big table on SSD, with only the index in cache/RAM? | A 1M-row memory-table model matched/beat the dense baseline (val loss 1.611 vs 1.621-1.625) at equal compute per token but ~3.9x training time; serving the table straight from SSD is exact but ~9x slower (IOPS-bound, ~1 MB/token, 4.6x page over-read); 3 MB index fits in cache; needs a RAM cache for hot rows (top 10% of rows take ~90% of hits) | `ssd-memory/` |
 | 5c | Measured RAM cache tier in front of the SSD table | 5% of the table in RAM cut SSD traffic ~98% and raised batch-32 decode 881 -> ~5,000 tok/s (retrained model with narrow table use); on a broader 5a-like trace 10% gives only ~71-76% hits; packing co-accessed rows cut the 4.5x page over-read to 2.5-2.8x; all runs token-exact | `ssd-memory/` |
 | 6 | What can live in the caches? | A cache-resident ternary drafter on the CPU runs ~6.4k tok/s with zero measured impact on GPU memory bandwidth; a full decode megakernel beats CUDA graphs and separate launches; L2 pinning weak; vocab shortlist only for drafters | `cache-tricks/` |
+| 7 | An "apprentice": a small model answers, defers to a big one when unsure, and learns from the big one's answers overnight | Nightly fine-tuning (0.5B learning from 14B) raised draft-and-check tokens per big pass ~7% over 6 days with no forgetting (low LR), ~15% when logging everything but with drift; aggressive fine-tuning wrecked it; deferral rate falls because the apprentice gets overconfident, not because it got better; no move towards independence at this scale | `apprentice/` |
 
-Parts 5b (DeepSeek expert-usage measurement), 7 (an "apprentice" model that learns from a big one) and 8 (CPU drafter + megakernel on a frontier MoE) are in progress.
+Parts 5b (DeepSeek expert-usage measurement) and 8 (CPU drafter + megakernel on a frontier MoE) are in progress.
 
 Licence: MIT (code and our results). Third-party models/datasets keep their own licences - see `ACKNOWLEDGEMENTS.md`.
 
