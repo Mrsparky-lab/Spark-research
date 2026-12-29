@@ -1,0 +1,272 @@
+{
+ "n_linear_weights": 19267584,
+ "runs": {
+  "A_bf16": {
+   "bits_per_weight": 16.0,
+   "val_loss": 1.6206845790147781,
+   "ppl": 5.0565507404860215,
+   "eval_s": 5.902969837188721,
+   "rel_mse_linear": 0.0
+  },
+  "B_ternary_trained": {
+   "bits_per_weight": 1.6,
+   "val_loss": 1.7076376378536224,
+   "ppl": 5.515915484068361,
+   "eval_s": 12.91319990158081,
+   "note": "Part 3 model B, trained with ternary QAT, B's own forward (8-bit acts)"
+  },
+  "rtn_b4_g128": {
+   "bits_per_weight": 4.15625,
+   "val_loss": 1.6335484832525253,
+   "ppl": 5.122017903855224,
+   "eval_s": 4.652905702590942,
+   "rel_mse_linear": 0.009389343060320243,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 4,
+   "g": 128
+  },
+  "rtn_b4_g32": {
+   "bits_per_weight": 4.625,
+   "val_loss": 1.6284151424964268,
+   "ppl": 5.095792210894983,
+   "eval_s": 4.673022985458374,
+   "rel_mse_linear": 0.006252485094591975,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 4,
+   "g": 32
+  },
+  "rtn_b3_g128": {
+   "bits_per_weight": 3.1484375,
+   "val_loss": 1.6820318599541981,
+   "ppl": 5.37646911266481,
+   "eval_s": 4.651157855987549,
+   "rel_mse_linear": 0.03586493735201657,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 3,
+   "g": 128
+  },
+  "rtn_b3_g64": {
+   "bits_per_weight": 3.296875,
+   "val_loss": 1.6701088547706604,
+   "ppl": 5.3127460834624785,
+   "eval_s": 4.664361238479614,
+   "rel_mse_linear": 0.03165270941099152,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 3,
+   "g": 64
+  },
+  "rtn_b3_g32": {
+   "bits_per_weight": 3.59375,
+   "val_loss": 1.6615481823682785,
+   "ppl": 5.2674595229581564,
+   "eval_s": 4.652215480804443,
+   "rel_mse_linear": 0.026335556467529386,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 3,
+   "g": 32
+  },
+  "rtn_b2_g128": {
+   "bits_per_weight": 2.140625,
+   "val_loss": 2.103536536296209,
+   "ppl": 8.195100996625253,
+   "eval_s": 4.667288780212402,
+   "rel_mse_linear": 0.13995789038017392,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 2,
+   "g": 128
+  },
+  "rtn_b2_g64": {
+   "bits_per_weight": 2.28125,
+   "val_loss": 2.0652846296628318,
+   "ppl": 7.887542606777084,
+   "eval_s": 4.682843923568726,
+   "rel_mse_linear": 0.12783546512946486,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 2,
+   "g": 64
+  },
+  "rtn_b2_g32": {
+   "bits_per_weight": 2.5625,
+   "val_loss": 1.9672654867172241,
+   "ppl": 7.151094963414591,
+   "eval_s": 4.680054664611816,
+   "rel_mse_linear": 0.11243903660215437,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 2,
+   "g": 32
+  },
+  "rtn_b2_g16": {
+   "bits_per_weight": 3.125,
+   "val_loss": 1.854677806297938,
+   "ppl": 6.389639217420647,
+   "eval_s": 4.676946401596069,
+   "rel_mse_linear": 0.09198926296085119,
+   "method": "RTN asym, FP16 scale + b-bit zero per group, clip search",
+   "b": 2,
+   "g": 16
+  },
+  "ptq_ternary_absmean": {
+   "bits_per_weight": 1.6,
+   "val_loss": 4.592609425385793,
+   "ppl": 98.75177964948647,
+   "eval_s": 4.63022255897522,
+   "rel_mse_linear": 0.2722313283011317,
+   "method": "post-training absmean ternary, per-tensor scale (B's quantiser, no training)"
+  },
+  "ptq_ternary_rowscale": {
+   "bits_per_weight": 1.635714285714286,
+   "val_loss": 4.610286096731822,
+   "ppl": 100.51290193597359,
+   "eval_s": 4.671819686889648,
+   "rel_mse_linear": 0.268093123100698,
+   "method": "post-training absmean ternary, per-row FP16 scale"
+  },
+  "seed_lfsr_K16_C8_P3": {
+   "bits_per_weight": 4.0,
+   "val_loss": 1.6417783449093502,
+   "ppl": 5.164345338167048,
+   "eval_s": 4.679985046386719,
+   "rel_mse_linear": 0.015599862730596215,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 8,
+   "P": 3,
+   "encode_s": 687.0904095172882,
+   "seeds_used": 65522,
+   "seed_entropy_bits": 15.937808586836407
+  },
+  "seed_lfsr_K16_C8_P2": {
+   "bits_per_weight": 3.5,
+   "val_loss": 1.6716158141692479,
+   "ppl": 5.320758211564888,
+   "eval_s": 4.669553518295288,
+   "rel_mse_linear": 0.03351857326924801,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 8,
+   "P": 2,
+   "encode_s": 536.6180455684662,
+   "seeds_used": 65534,
+   "seed_entropy_bits": 15.8959147660995
+  },
+  "seed_lfsr_K16_C14_P4": {
+   "bits_per_weight": 2.5714285714285716,
+   "val_loss": 1.8002970317999523,
+   "ppl": 6.051444668988618,
+   "eval_s": 2.5374693870544434,
+   "rel_mse_linear": 0.08617316745221615,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 14,
+   "P": 4,
+   "encode_s": 223.1267523765564,
+   "seeds_used": 65535,
+   "seed_entropy_bits": 15.95506942593093
+  },
+  "seed_lfsr_K16_C14_P3": {
+   "bits_per_weight": 2.2857142857142856,
+   "val_loss": 1.9635830918947856,
+   "ppl": 7.124810233425166,
+   "eval_s": 2.098194122314453,
+   "rel_mse_linear": 0.11869430146180093,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 14,
+   "P": 3,
+   "encode_s": 180.51523447036743,
+   "seeds_used": 65535,
+   "seed_entropy_bits": 15.952224738167024
+  },
+  "seed_lfsr_K16_C16_P4": {
+   "bits_per_weight": 2.25,
+   "val_loss": 2.0042641162872314,
+   "ppl": 7.420631165423735,
+   "eval_s": 2.0997297763824463,
+   "rel_mse_linear": 0.1244485410861671,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 16,
+   "P": 4,
+   "encode_s": 193.40734910964966,
+   "seeds_used": 65535,
+   "seed_entropy_bits": 15.953013826636855
+  },
+  "seed_lfsr_K16_C16_P3": {
+   "bits_per_weight": 2.0,
+   "val_loss": 2.2889699041843414,
+   "ppl": 9.86477078652474,
+   "eval_s": 2.101893186569214,
+   "rel_mse_linear": 0.16111035039648414,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 16,
+   "P": 3,
+   "encode_s": 157.28628301620483,
+   "seeds_used": 65535,
+   "seed_entropy_bits": 15.951082268128559
+  },
+  "seed_lfsr_K16_C32_P8": {
+   "bits_per_weight": 1.625,
+   "val_loss": 3.569413105646769,
+   "ppl": 35.49575477922147,
+   "eval_s": 2.102113723754883,
+   "rel_mse_linear": 0.2688707448542118,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 32,
+   "P": 8,
+   "encode_s": 173.20814633369446,
+   "seeds_used": 65531,
+   "seed_entropy_bits": 15.916896756414788
+  },
+  "seed_hash_K16_C8_P3": {
+   "bits_per_weight": 4.0,
+   "val_loss": 1.6387252310911815,
+   "ppl": 5.148602049308932,
+   "eval_s": 2.094862222671509,
+   "rel_mse_linear": 0.014055493695195764,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "hash",
+   "K": 16,
+   "C": 8,
+   "P": 3,
+   "encode_s": 312.16539883613586,
+   "seeds_used": 65535,
+   "seed_entropy_bits": 15.961313475848643
+  },
+  "seed_lfsr_K16_C8_P4": {
+   "bits_per_weight": 4.5,
+   "val_loss": 1.6298240025838215,
+   "ppl": 5.102976528815618,
+   "eval_s": 2.096843957901001,
+   "rel_mse_linear": 0.007549310656031594,
+   "method": "SeedLM-style seed + 4-bit coeffs + 4-bit exponent",
+   "gen": "lfsr",
+   "K": 16,
+   "C": 8,
+   "P": 4,
+   "encode_s": 383.03302907943726,
+   "seeds_used": 65523,
+   "seed_entropy_bits": 15.931914212878347
+  }
+ },
+ "gen_test": {
+  "tensor": "blocks.4.qkv.weight",
+  "blocks": 65536,
+  "C": 8,
+  "P": 3,
+  "rel_mse": {
+   "lfsr": 0.01570112071931362,
+   "lfsr_seed1_only": 0.6322582364082336,
+   "hash": 0.014143465086817741,
+   "hash_seed1_only": 0.6315912008285522
+  }
+ }
+}

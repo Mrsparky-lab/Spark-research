@@ -1,0 +1,53 @@
+{
+ "name": "M1M",
+ "mem_layers": [
+  2,
+  5
+ ],
+ "n_sub": 1024,
+ "slots": 1048576,
+ "mem_heads": 4,
+ "mem_k": 32,
+ "mem_dk": 256,
+ "layers": 8,
+ "dim": 448,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.001,
+ "mem_lr": 0.001,
+ "seed": 1234,
+ "tokens": 52002816,
+ "budget": 52002816,
+ "linear_params": 16973824,
+ "subkey_params": 2097152,
+ "value_params": 939524096,
+ "other_params": 3792320,
+ "ffn_macs_per_token": 1605632,
+ "pkm_macs_per_token": 1564672,
+ "final_val_loss": 1.9766069302956264,
+ "final_ppl": 7.2182094988138035,
+ "tok_s": 29888.286423001362,
+ "train_time_s": 1739.9062383174896,
+ "wall_s": 1840.5853934288025,
+ "peak_gpu_gib": 19.311583042144775,
+ "nonfinite_losses": 0,
+ "slot_usage": {
+  "layer2": {
+   "rows_hit_frac": 0.04763317108154297,
+   "top1pct_share": 0.9424836039543152,
+   "top10pct_share": 1.0,
+   "lookups": 25165824
+  },
+  "layer5": {
+   "rows_hit_frac": 0.16161727905273438,
+   "top1pct_share": 0.7152557969093323,
+   "top10pct_share": 0.9951286315917969,
+   "lookups": 25165824
+  }
+ },
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to play in the forest. One day, she saw a big, scary owl on the ground. The owl was trying to catch Lily, but Lily didn't know how. She asked her mom for help, but her mom said no.\n\nLily was sad, but then her mom gave her a big bag of cookies. Lily didn't know how to make the right thing, but she got her a piece of fruit and shared it with her friends. They all sat down and ate the cookies together. After they finished, they went home and Lily was very happy.",
+  "Tom and his dog went to the park. Suddenly, a big wind blew down. The dog hit the ball too hard and it fell out. Tim was sad because he lost his toy. He knew he had to go home.\n\nTim's mom saw him and helped him. She was not mad at him. She said, \"Tim, you have to ask for his toy. You have to ask before you play with your toys.\" Tim learned his lesson. He decided to be more obedient and behave. He was glad he was not hurt anymore. He learned that he should be more careful and careful. He said, \"I'm sorry,",
+  "The old man looked at the sky and said, \"No, but don't be afraid. Mus are not good. That one has a new friend.\" \n\nThe old man was very curious and asked, \"What do you mean to do?\" \n\nThe old man smiled and said, \"I think I think that will make the sky look beautiful and that I can't believe what I think. Follow me and I'll call my friends.\" \n\nSo the old man went on his way, as the man followed the old man's instructions. He saw the stars twinkle and made sure the night was even brighter than the old man"
+ ]
+}

@@ -114,7 +114,102 @@ Not done (single session, ~1 h training budget): more seeds, the smaller (65 k-r
 | `serve_bench.py` | exports the value table to page-aligned files and runs decode with the table on GPU / RAM / SSD (direct and buffered-cold); exactness checks; chunky-MoE I/O equivalent |
 | `index_bench.py` | tiering test: index lookup cost on CPU (warm vs flushed cache) and GPU vs row fetch from RAM / SSD |
 | `fetch.c` | `pread` row fetcher (OpenMP, optional `O_DIRECT`), 1 MiB chunk fetcher, `mincore` page-cache residency |
-| `guard.sh` | safety guard (stops the runs if memory or disk runs low or another large job starts) |
+| `guard.sh` | safety guard: `guard.sh <unit-prefix> <log>` stops the runs if memory or disk runs low or a large LLM server container (`LLM_SERVER_PATTERN`) starts |
 | `results/` | summaries, training logs, serving and index JSON |
 
 Build: `gcc -O2 -fopenmp -shared -fPIC -o libfetch.so fetch.c`. Page cache dropped with `sync; echo 1 > /proc/sys/vm/drop_caches` (root).
+
+---
+
+# Part 5c, pilot, draft: a measured RAM cache in front of the SSD table
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed. Everything is measured unless marked *estimate*. Part 5a only *estimated* what a RAM cache would do. This part builds one and measures it.
+
+## What changed from 5a, and the main caveat
+
+The 5a checkpoint and table had already been deleted, so the memory model **M1M was re-trained** with the same code and seed but a 52 M-token budget (cosine schedule over 52 M tokens, `train_mem.py --tokens 52002816`, 31 min, sharing the GPU with Part 3b for part of the time). It ended at **val loss 1.977**. The 5a run passed 52 M tokens at 1.863, so this model is clearly weaker. Its table use is also much narrower. On the validation slice, layer 2 touched **4.8%** of its rows and layer 5 touched **16%**, against 42% and 35% in 5a. The top 1% of rows took 94% and 72% of lookups (`results/M1M_52M_summary.json`). On 65 k tokens of train-split text it was 4.0% / 12.8% touched (`results/cache_results.json`). The short run seems to leave most of the table unused.
+
+**That flatters any cache.** So every cache size was also run on a **synthetic trace** that is broader than this model and matched as closely as possible to the 5a skew (see below). Read the two together: the real-model numbers show what the code path can do, and the synthetic numbers are the conservative case.
+
+## Setup
+
+- **Cache** (`cache.c`): a C cache per memory layer that sits in front of the table file. Every SSD read is `O_DIRECT`, one 4 KiB page each, with 16 threads, so the OS page cache never serves a row. Page cache was dropped (`drop_caches`) before every timed run. SSD bytes are counted two ways: pages the cache read (×4 KiB, reported below) and `/sys/block/.../stat` (which also includes unrelated system reads, ~50 kB/token at batch 1 after a cache drop).
+- **Cache size**: 1%, 5%, 10% and 25% of the rows (or pages) of each layer. 1% = 9.4 MB of rows per layer, 19 MB for both layers. 25% = 470 MB for both.
+- **Policies**: **LRU** (misses are inserted and the least recently used entry is evicted; warmed first with 32 × 200 decode tokens from **train-split** prompts) and **pinned** (a fixed set: the most frequently used rows or pages in a profile of 256 × 256 **train-split** tokens). Test prompts are from the validation split, so the profile and the test do not overlap.
+- **Granularity / layout**: *row* = cache individual 896-byte rows, original layout. *page* = cache whole 4 KiB pages; the other three rows of the page come along. Page caching was run on three file layouts: *orig* (row r at position r), *freq* (rows re-packed by profiled frequency, so the hottest four share a page) and *coacc* (greedy: the hottest unplaced row opens a page and its most frequently co-selected partners, same token and same head, fill it).
+- **Decode**: as 5a, greedy with KV cache. Batch 1 = 4 prompts × 215 steps, one after another. Batch 32 = 32 prompts × 215 steps. Everything except the value table stays on the GPU.
+
+## Results: real model (retrained M1M)
+
+Counted SSD bytes per token; tok/s end-to-end. Batch-1 tok/s are ±15% (860 tokens per run).
+
+| RAM cache (both layers) | policy, granularity | batch 1 tok/s | batch 1 SSD kB/token | batch 32 tok/s | batch 32 SSD kB/token | batch 32 hit rate |
+|---|---|---|---|---|---|---|
+| none | | **115** | **1,032** | **881** | **731** | 0 |
+| 1% (19 MB) | LRU, row | 220 | 175 | 2,138 | 194 | 74% |
+| 1% | pinned, row | 212 | 158 | 2,536 | 159 | 79% |
+| 1% (21 MB) | pinned, page, *orig* layout | 146 | 403 | 1,520 | 380 | 50% |
+| 1% | pinned, page, *freq* layout | 167 | 157 | 2,363 | 153 | 79% |
+| 5% (94 MB) | LRU, row | 304 | 17 | 5,140 | 14 | 98.2% |
+| 5% | pinned, row | 295 | 16 | 4,290 | 16 | 97.9% |
+| 10% (188 MB) | LRU, row | 286 | 16 | 4,308 | 10 | 98.7% |
+| 10% | pinned, row | 307 | 3 | 5,559 | 3 | 99.6% |
+| 10% (215 MB) | pinned, page, *freq* layout | 327 | 3 | **7,323** | 3 | 99.6% |
+| 25% (470 MB) | pinned, row | 315 | 2 | 7,271 | 2 | 99.8% |
+| 100% in RAM, same cache code | | **396** | 0 | **7,382** | 0 | 100% |
+| table in GPU memory | | **1,141** | 0 | **19,805** | 0 | |
+
+All 74 cache/SSD decode runs (this table plus the rest in the source JSON) produced **exactly the same tokens** as the GPU-resident table. Teacher-forced validation loss on 64 × 256 tokens was bit-identical for the GPU table and for SSD + 10% LRU page cache on the co-access layout (1.908271 both).
+
+Notes:
+
+- **The cache works.** A RAM cache of 5% of the table (94 MB here) cut SSD bytes per token by ~60× (731 → 14 kB at batch 32). Batch-32 decode went from 881 to ~5,000 tok/s, about 0.7× of the whole table in RAM through the same code (7,382). At batch 1 it went from 115 to ~300 tok/s, against 396 with the whole table in RAM.
+- **Beyond 5-10% it hardly matters** for this model, because its hot set is tiny. LRU at 10% and 25% stays at ~10-16 kB/token. Those are compulsory misses: rows first touched in the test that the 32 warm-up prompts never touched. A pinned set built from a larger profile avoids most of them (2-3 kB/token).
+- **The RAM path itself is slow.** The cache code at 100% hits gives 396 tok/s at batch 1, against 967 in 5a with plain numpy gathers from RAM. The overhead is per-call: `np.unique`, an OpenMP region per layer and the LRU bookkeeping. It was not optimised. The GPU-resident table is 2.9× faster again at batch 1.
+- **Page caching on the original layout is a bad idea at small sizes** (1%: 50% hit rate versus 79% for rows). A cached page mostly holds cold neighbours. Re-packing by frequency fixes this: page caching then matches row caching, and at 10% it was the fastest batch-32 configuration (7,323 tok/s). The difference between configurations at ≥5% is within run-to-run noise.
+
+## Packing hot / co-accessed rows into the same 4 KiB page (no cache)
+
+Useful data is 896 bytes per row. Batch 1 = 256 unique rows per token (229 kB), batch 32 = 187 unique rows per token (168 kB).
+
+| table layout | batch 1 pages/token | batch 1 over-read | batch 1 tok/s | batch 32 pages/token | batch 32 over-read | batch 32 tok/s |
+|---|---|---|---|---|---|---|
+| original (5a) | 251.8 | **4.5×** | 130 | 178.4 | **4.35×** | 893 |
+| by frequency | 240.6 | 4.3× | 137 | 124.7 | 3.0× | 1,205 |
+| by co-access | 156.0 | **2.8×** | 135 | 103.5 | **2.5×** | **1,298** |
+
+Co-access packing cut SSD pages per token by 38% (batch 1) and 42% (batch 32). Batch-32 decode with no cache got 45% faster. Batch 1 did not get faster: it is latency-bound (one round of 16 parallel reads per layer per token), not IOPS-bound. Caveat: the co-access layout was built from the same narrow model, whose hot rows are few and strongly correlated. With a table used as broadly as 5a's, the gain is likely smaller. *Not measured.* The synthetic trace has no co-access structure by construction, so it cannot test this.
+
+## Cross-check: synthetic trace with 5a-like skew (I/O only)
+
+`zipf_sim.py`: row ids drawn from a Zipf law over a random 40% of the rows (5a touched 35-42%), 4 heads × 32 distinct rows per layer per token, two layers, tokens independent. A pure Zipf law could not match 5a's "top 1% = 38-47%, top 10% = 87-92%" at the same time. The best fit (s = 0.84) gives top 1% = 50% and top 10% = 78%. Requiring 32 distinct rows per head flattens it further. So this trace is **less** concentrated than 5a at the 10% point: a conservative case. Same cache code and `O_DIRECT` reads; no model compute, so tok/s is the I/O-only ceiling.
+
+| RAM cache | policy | batch 1 hit | batch 1 SSD kB/token | batch 32 hit | batch 32 SSD kB/token | batch 32 I/O-only tok/s |
+|---|---|---|---|---|---|---|
+| none | | 0 | 1,013 | 0 | 837 | 798 |
+| 1% | LRU / pinned | 36% / 47% | 646 / 540 | 24% / 36% | 637 / 535 | 982 / 1,257 |
+| 5% | LRU / pinned | 60% / 66% | 409 / 343 | 52% / 59% | 406 / 341 | 1,488 / 1,711 |
+| 10% | LRU / pinned | 73% / 76% | 272 / 241 | 68% / 71% | 272 / 240 | 2,007 / 2,625 |
+| 25% | LRU / pinned | 74% / 91% | 259 / 88 | 71% / 90% | 241 / 88 | 2,110 / 4,912 |
+
+On this broader trace, a 10% cache removes ~71-76% of SSD reads (not the ~90% estimated in 5a) and makes batch-32 I/O ~3.3× faster. A 25% pinned cache gets to ~90% and ~6× faster. Batch-1 I/O-only speed stayed at 350-490 tok/s at every cache size: with tens of misses per token left, each token still pays at least one SSD round trip per layer. Pinned beat LRU everywhere. The pinned set here comes from the true distribution, so this is an upper bound for pinning. A real profile would be noisier.
+
+## Verdict (5c)
+
+- **A RAM tier in front of the SSD table: positive, measured, exact.** On the retrained model, 5% of the table in RAM (94 MB) removed ~98% of SSD traffic and brought batch-32 decode from 881 to ~5,000 tok/s (×5.8), within ~30% of the whole table in RAM through the same code. Every run was token-identical to the GPU-resident table.
+- **How much cache you need depends on how broadly the model uses its table, and this retrained model uses it unusually narrowly.** On a synthetic trace with roughly 5a's breadth, 10% gives ~70-76% hits and ~3× less SSD traffic; ~25% is needed for ~90%. 5a's "10% cache cuts ~90% of reads" estimate holds only for the narrow model.
+- **Pin, don't just LRU.** A frequency-pinned set from a train-split profile matched or beat LRU at every size on both traces. It also has no bookkeeping on the hit path.
+- **Packing co-accessed rows into the same page** cut the 4.5× page over-read to 2.5-2.8× and made uncached batch-32 decode 45% faster. Frequency packing makes page-granular caching as good as row caching. Both results come from one narrow model.
+- **Not done:** a re-train to 130 M tokens (the budget did not allow it), more seeds, io_uring, prefetching, an optimised hit path, and co-access packing on a broadly used table.
+
+## Files (5c)
+
+| file | what |
+|---|---|
+| `cache.c` | RAM cache (row- or page-granular, LRU or pinned) in front of an `O_DIRECT` table file with a row → position map (re-packed layouts) |
+| `cache_bench.py` | profiles row use on train-split text, writes the three layouts, runs decode at every cache size / policy / layout at batch 1 and 32, checks exactness |
+| `zipf_sim.py` | the synthetic-trace cross-check (I/O only) |
+| `results/cache_results.json`, `results/zipf_results.json` | all runs |
+| `results/M1M_52M_summary.json`, `results/M1M_52M_log.jsonl` | the 52 M-token retrain |
+
+Build: `gcc -O2 -fopenmp -shared -fPIC -o libcache.so cache.c`.
