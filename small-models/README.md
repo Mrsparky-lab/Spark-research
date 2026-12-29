@@ -125,3 +125,77 @@ python -I plot.py <runs_dir>
 ```
 
 Each run was launched as a memory-capped, low-priority systemd user unit. `guard.sh` stopped the jobs if free memory fell below 30 GB or if a large-model server started. The dataset, token files and checkpoints are not committed.
+
+---
+
+# Part 3d, pilot, draft: ternary B vs deep-thin ternary C at 4x the size, 3 seeds, 4-bit embeddings
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, alone on the GPU. 3 seeds per shape for the main comparison, 1 seed for the LR check. Everything is measured.
+
+Question (from Part 3's next steps): Part 3 found ternary B (8 x 448) and deep-thin ternary C (16 x 320) tied at ~20 M linear weights. MobileLLM reports that deeper, thinner models win at small sizes. Does deep-thin pull ahead at a larger size, with more seeds, once the embeddings are quantised too so that the whole stored model has a real size?
+
+## Setup
+
+- Same data, tokeniser (8,192 BPE), context 256, batch 128, optimiser, schedule shape and validation slice as Part 3 (`train.py`, unchanged apart from the new `--emb_bits` option).
+- **Both models are ternary QAT (as Part 3's B) with 77.07 M linear weights each** (~4x Part 3's 19.3 M):
+  - **B**: 8 layers x d=896 (14 heads of 64)
+  - **C, deep-thin**: 32 layers x d=448 (7 heads of 64), 4x deeper and half as wide
+- **4-bit embeddings/head:** the tied token embedding (= output head) and the position embedding are fake-quantised during training (symmetric, one FP16 scale per 64 values of a row, straight-through estimator). The evaluated model is the stored model. Norm gains stay FP16.
+- **LR check** (seed 1234, 6.0 M tokens, cosine over the short budget): 1e-3, 2e-3, 4e-3 for each shape.
+- **Main runs:** best LR per shape, seeds 1234 / 1235 / 1236, **49.9 M tokens per run** (the same for every run; sized from the LR-check throughput so that the six runs fit in ~80 min). This is 0.38x Part 3's 130 M-token budget.
+- `run_3d.py` runs the whole chain one job at a time.
+
+## LR check (6 M tokens, one seed)
+
+| shape | lr 1e-3 | lr 2e-3 | lr 4e-3 |
+|---|---|---|---|
+| B (8 x 896) | **4.010** | 4.122 | 4.430 |
+| C (32 x 448) | **4.496** | 4.518 | 4.795 |
+
+1e-3 was best for both shapes, and it is the **lowest value tried**, so the true optimum may be lower for one or both. At 4x the size, the best LR dropped from Part 3's 2e-3 (B) and 4e-3 (C). A 6 M-token check is noisy and favours whatever learns fastest early.
+
+## Results (49.9 M tokens, lr 1e-3, 3 seeds)
+
+| | B ternary, 8 x 896 | C ternary deep-thin, 32 x 448 |
+|---|---|---|
+| final val loss, mean (min-max over 3 seeds) | **1.835** (1.829-1.840) | 2.016 (2.009-2.024) |
+| std over seeds | 0.006 | 0.007 |
+| linear weights | 77.07 M | 77.07 M |
+| linear layers packed (1.6 bits/weight) | 15.41 MB | 15.41 MB |
+| embeddings + head (4-bit) + norms | 4.05 MB (7.58 M params) | 2.07 MB (3.81 M params) |
+| **whole model, as stored** | **19.47 MB** | **17.48 MB** |
+| train tokens/s (alone on the GPU) | 79.2 k | 49.5 k |
+| train time per run | 10.5 min | 16.8 min |
+
+Validation loss during training (mean of 3 seeds):
+
+| tokens | B | C | C - B |
+|---|---|---|---|
+| 8 M | 2.828 | 3.335 | 0.507 |
+| 16 M | 2.360 | 2.674 | 0.313 |
+| 24 M | 2.136 | 2.371 | 0.235 |
+| 32 M | 1.993 | 2.196 | 0.203 |
+| 40 M | 1.898 | 2.088 | 0.190 |
+| 49.9 M | **1.835** | **2.016** | **0.181** |
+
+No run had a non-finite loss. Logs and summaries are in `results/3d/` (samples removed from the committed summaries). Both shapes write coherent TinyStories text at 49.9 M tokens; C's samples are a little less consistent about who is who.
+
+## Reading the results
+
+- **Deep-thin does not pull ahead at this size and budget. It is clearly behind:** 2.016 vs 1.835, a gap of 0.18 nats, about 25x the seed spread. The ranking held for every seed at every checkpoint.
+- **The gap is shrinking** (0.51 → 0.31 → 0.20 → 0.18 nats at 8 / 16 / 32 / 50 M tokens), as in Part 3, where C started behind and tied B by ~64 M tokens. At 4x the depth it starts much further behind and closes more slowly. Whether it would tie or pass B with Part 3's full 130 M tokens is **not measured**. Extrapolating the curve suggests it would still be behind at 130 M (*estimate*).
+- **At equal wall-clock C is worse still:** it trains at 0.63x B's token rate (more, smaller matmuls), so in B's 10.5 min it would have seen ~31 M tokens.
+- **C is 2 MB (10%) smaller as stored**, because its embedding table is half as wide. With 4-bit embeddings the linear layers now dominate (15.4 of 17.5-19.5 MB), so the embedding saving that made deep-thin attractive in Part 3 is small here.
+- **The larger ternary model is better than Part 3's at equal tokens:** B at 77 M linear weights reaches 1.84 at 48 M tokens, against ~2.0 for Part 3's 19 M-weight B at the same point (interpolated from Part 3's table), with 4-bit rather than BF16 embeddings. We did not run a BF16-embedding control at this size, so the cost of the 4-bit embeddings themselves is **not measured**.
+
+## Verdict (3d)
+
+- **No MobileLLM-style deep-thin win at ~77 M ternary linear weights, 50 M tokens:** the 8 x 896 model beats the 32 x 448 one by 0.18 nats (3 seeds each, spread ±0.007), trains 1.6x faster, and costs only 2 MB more as a whole stored model (19.5 vs 17.5 MB).
+- **Caveats:** a short budget (0.38x Part 3's); a single shared LR (1e-3, the lowest tried, so the LR range may not have bracketed the optimum, especially for the deeper model); one depth/width pair; ternary only; no dense or BF16-embedding control at this size. MobileLLM's results are at 125-350 M parameters with far more tokens; this pilot does not reach that regime.
+- **Next, if worth it:** 130 M+ tokens, LR 3e-4-1e-3, an intermediate shape (16 x 640), and a BF16-embedding control.
+
+## Reproduce (3d)
+
+```
+python -I run_3d.py --code . --out <runs dir> --data <tok_dir> --main_minutes 80
+```
