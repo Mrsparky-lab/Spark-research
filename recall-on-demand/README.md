@@ -17,6 +17,9 @@
 
 The pair is 0.5B / 14B, not 0.5B / 32B. A 32B model in BF16 (~65 GB) did not fit the disk budget on this machine (the machine must keep at least 30 GB free). The gap between this pair is still large: perplexity 6.37 vs 3.80.
 
+
+> **Clock note:** this part ran on a node whose GPU clock was capped at 2,200 MHz (normally ~2,500 MHz under load) for thermal reasons. Agreement rates, AUROC, recall curves and pass rates are unaffected. Timing figures (e.g. 14B BF16 at ~7.5 tokens/s) may be slightly low; the 14B decode is mostly memory-bandwidth-bound (~210 GB/s of weight reads per second), and memory clocks were not capped, so the effect should be small. SSD read rates are unaffected.
+
 ## 1. Agreement (measured)
 
 | domain | small == big argmax | small top-1 acc | big top-1 acc | big argmax in small top-5 | small ppl | big ppl |

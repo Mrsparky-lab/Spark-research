@@ -12,6 +12,9 @@ Parts 1-2 looked at fitting a large mixture-of-experts model onto GB10 by compre
 
 The pilot covers 1 and 2. Both can be trained end to end with ordinary PyTorch in under an hour. Direction 3 is mostly a post-training compression method and needs a separate search loop, so it is listed under next steps.
 
+
+> **Clock note (added after the runs):** from 01:19 (UTC) one node's GPU clock was capped at 2,200 MHz (normally ~2,500 MHz under load) for thermal reasons. Runs A, D and D-wide were partly trained after that. This affects only the training speed figures (tokens/s), not the validation losses, which are taken at a fixed token budget. Tokens/s figures were already not comparable across the two nodes.
+
 ## Method
 
 - **Data:** [roneneldan/TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories). We used training shards 0-1 (1,059,779 stories, 234.3M tokens) and the official validation split (21,990 stories, 4.69M tokens). The validation set is never trained on.
