@@ -1,0 +1,43 @@
+{
+ "vocab": 129280,
+ "special": {
+  "bos": 0,
+  "eos": 1,
+  "user": 128803,
+  "assistant": 128804,
+  "end_think": 128822
+ },
+ "shortlist": 8191,
+ "dstrain": {
+  "docs": 2111,
+  "tokens": 1514694,
+  "answer_tokens": 1302724,
+  "answer_tokens_code": 625490,
+  "answer_in_shortlist": 0.8902553418836223,
+  "answer_in_shortlist_or_ctx": 0.9230527724982421
+ },
+ "dsdev": {
+  "docs": 125,
+  "tokens": 97295,
+  "answer_tokens": 87341,
+  "answer_tokens_code": 38412,
+  "answer_in_shortlist": 0.874892662094549,
+  "answer_in_shortlist_or_ctx": 0.9183086980913889
+ },
+ "dstest": {
+  "docs": 234,
+  "tokens": 167828,
+  "answer_tokens": 142545,
+  "answer_tokens_code": 77603,
+  "answer_in_shortlist": 0.8746220491774528,
+  "answer_in_shortlist_or_ctx": 0.9194429829176751
+ },
+ "pub": {
+  "docs": 135197,
+  "tokens": 108318008,
+  "answer_tokens": 72703985,
+  "answer_tokens_code": 18467047,
+  "answer_in_shortlist": 0.8412293218865513,
+  "answer_in_shortlist_or_ctx": 0.9270981501220326
+ }
+}

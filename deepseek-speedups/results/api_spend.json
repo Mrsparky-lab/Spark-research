@@ -1,0 +1,15 @@
+{
+ "model_id": "deepseek/deepseek-v4.1-flash-1214",
+ "tier": "paid (not :free)",
+ "listed_usd_per_M": {
+  "input": 0.015,
+  "output": 0.06
+ },
+ "calls": 2470,
+ "errors": 0,
+ "output_tokens": 1532541,
+ "billed_usd_logged_per_call": 2.901,
+ "billed_usd_account_today": 2.911,
+ "cap_usd": 3.0,
+ "note": "router sort=throughput sent ~68% of calls to one provider billing ~2.85 USD/M output tokens, so the cap was reached at 1.5M tokens instead of the planned 2-5M"
+}
