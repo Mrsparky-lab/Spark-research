@@ -1,0 +1,53 @@
+{
+ "name": "M1M",
+ "mem_layers": [
+  2,
+  5
+ ],
+ "n_sub": 1024,
+ "slots": 1048576,
+ "mem_heads": 4,
+ "mem_k": 32,
+ "mem_dk": 256,
+ "layers": 8,
+ "dim": 448,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.001,
+ "mem_lr": 0.001,
+ "seed": 1234,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_params": 16973824,
+ "subkey_params": 2097152,
+ "value_params": 939524096,
+ "other_params": 3792320,
+ "ffn_macs_per_token": 1605632,
+ "pkm_macs_per_token": 1564672,
+ "final_val_loss": 1.6149692138036091,
+ "final_ppl": 5.027733136306373,
+ "tok_s": 39590.13345632973,
+ "train_time_s": 3283.4104018211365,
+ "wall_s": 3482.038531064987,
+ "peak_gpu_gib": 19.311583042144775,
+ "nonfinite_losses": 0,
+ "slot_usage": {
+  "layer2": {
+   "rows_hit_frac": 0.4234905242919922,
+   "top1pct_share": 0.38385510444641113,
+   "top10pct_share": 0.8643961548805237,
+   "lookups": 25165824
+  },
+  "layer5": {
+   "rows_hit_frac": 0.36959266662597656,
+   "top1pct_share": 0.4246857166290283,
+   "top10pct_share": 0.9024755358695984,
+   "lookups": 25165824
+  }
+ },
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to bake cookies. One day, she was making a cake when she accidentally dropped the dough and it broke into many pieces. Lily was sad and didn't know what to do.\n\nBut then, her mom found the broken dough and said, \"Don't worry, we can fix it with some glue.\" Lily was so happy and said, \"Yay, let's get to work.\" So, they mixed the dough together and made it look like new again.\n\nAfter they finished baking, Lily put the cookies in the oven to bake. She loved seeing the cookies taste so yummy",
+  "Tom and his dog went to the park. Suddenly, they saw a big dog. The dog looked very mean and Tom's dog was scared. Tom and his dog ran away, but the dog kept running.\n\nTom and his dog were very sad. They wished they had not taken the dog. Tom felt bad for not listening to his dog. He went home and told his owner what happened. His owner was glad they were safe. Tom's mom hugged him and said, \"I'm so glad you're okay. Let's go home and have some hot chocolate.\"",
+  "The old man looked at the sky and said, \"That's too dark and wet. We must go home soon.\"\n\nSam was sad, but he agreed to come back. He said goodbye to the old man and they went on their way. \n\nThe next day, Sam went to the park with his mom. He saw the old man again, but this time he was reminded of the time he had seen the old man. \n\nSam was so excited and he wanted to take a picture of the old man again. But when he went to take a picture of him, he found out. He saw the bald man was"
+ ]
+}

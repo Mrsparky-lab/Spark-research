@@ -123,7 +123,7 @@ Build: `gcc -O2 -fopenmp -shared -fPIC -o libfetch.so fetch.c`. Page cache dropp
 
 # Part 5c, pilot, draft: a measured RAM cache in front of the SSD table
 
-**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed. Everything is measured unless marked *estimate*. Part 5a only *estimated* what a RAM cache would do. This part builds one and measures it.
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed. Everything is measured unless marked *estimate*. **Superseded in part by Part 5d below.** The model used here was under-trained, and its cache hit rates are too optimistic for a fully trained table. Part 5a only *estimated* what a RAM cache would do. This part builds one and measures it.
 
 ## What changed from 5a, and the main caveat
 
@@ -213,3 +213,93 @@ On this broader trace, a 10% cache removes ~71-76% of SSD reads (not the ~90% es
 | `results/M1M_52M_summary.json`, `results/M1M_52M_log.jsonl` | the 52 M-token retrain |
 
 Build: `gcc -O2 -fopenmp -shared -fPIC -o libcache.so cache.c`.
+
+---
+
+# Part 5d, pilot, draft: the cache sweep again, on a fully trained memory model, plus a faster cache path
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed. Everything is measured unless marked *estimate*. **This part corrects Part 5c.** 5c ran on a model re-trained for only 52 M tokens, which used its table very narrowly, and its cache numbers were too optimistic.
+
+## Model
+
+M1M was re-trained with the full 5a recipe: same code, config and seed, **130 M tokens** (`train_mem.py --name M1M --mem_layers 2,5`). It finished at **val loss 1.6150**, against 1.6111 in 5a, and passed 52 M tokens at 1.865 (5a: 1.863). For the first ~25 minutes it shared the GPU with the Part 3c run, so the average speed was 39.6 k tok/s (55 min of training). Results: `results/M1M_130M_5d_summary.json` and `_log.jsonl`.
+
+Table use now looks like 5a's. In the 65 k-token train-split profile, layer 2 touched **34%** of its rows and layer 5 touched **30%**. 5c's model touched 4-13% on the same kind of profile. The top 1% / 5% / 10% / 25% of rows took 39 / 72 / 87 / 98.5% of lookups (layer 2) and 43 / 78 / 91 / 99.4% (layer 5). 5a measured "top 10% = 87-92%" on the validation slice.
+
+## Setup
+
+Same as 5c (`cache_bench_5d.py` is 5c's `cache_bench.py` plus the new path). Every SSD read is `O_DIRECT` with one 4 KiB page per read and 16 I/O threads. The page cache was dropped before every timed run. The pinned set comes from the train-split profile, and test prompts are from the validation split. Batch 1 = **8** prompts × 215 steps (5c used 4). Batch 32 = 32 prompts × 215 steps. "SSD kB/token" counts the pages the cache read. `/sys/block` stat agrees within ~30 kB/token, the background system reads.
+
+Two code paths are measured on the same files and cache sets:
+
+- **old code**: 5c's `cache.c` (LRU or pinned), with `np.unique` in Python and an OpenMP region for every copy.
+- **new code**: `fastcache.c`, **pinned only**. It de-duplicates the ids in C in one O(n) pass (a per-row stamp array, rows kept in first-appearance order) and writes the inverse index itself, so there is no `np.unique` sort. A hit costs one lookup in a flat int32 row→slot array. There is no LRU bookkeeping and no per-call `malloc`. The ids come off the GPU into a preallocated pinned buffer. Hit rows are copied on one thread, or on 4 threads for calls with ≥1,024 unique rows. The I/O thread team only starts when there are misses. Its output is checked against numpy by `test_fastcache.py` (row and page mode, 0 / 10 / 100% cached).
+- **ram-numpy**: 5a's host-RAM path (`np.unique` and a numpy gather from the whole table in RAM). This is the 967 tok/s reference from 5a.
+
+## Results: cache size vs SSD traffic vs speed (pinned, row-granular, original layout)
+
+Hit rates and SSD kB/token are the same for old and new code, because the same rows are pinned. Only speed differs.
+
+| RAM cache (both layers) | hit rate (b1 / b32) | SSD kB/token (b1 / b32) | batch 1 tok/s, old → **new** | batch 32 tok/s, old → **new** |
+|---|---|---|---|---|
+| none | 0 | 1,033 / 947 | 141 → **225** | 727 → **784** |
+| 1% (19 MB) | 41% / 39% | 614 / 587 | 132 → **345** | 1,048 → **1,192** |
+| 5% (94 MB) | 75% / 75% | 257 / 242 | 187 → **533** | 1,961 → **2,231** |
+| 10% (188 MB) | 88% / 89% | 122 / 110 | 199 → **644** | 3,146 → **3,111** |
+| 25% (470 MB) | 98.1% / 98.3% | 20 / 17 | 276 → **793** | 4,104 → **8,578** |
+| 100% (1.88 GB), same cache code | 100% | 0 | 337 → **980** | 10,165 → **11,829** |
+| 5a numpy RAM path (whole table) | | 0 | **934** | **9,876** |
+| table in GPU memory | | 0 | **1,151** | **19,428** |
+
+Frequency-packed pages with page-granular caching (`freq-page`) gave the same hit rates as row caching at every size: 41 / 75 / 88 / 98%. The speeds were within run-to-run noise: new code 325 / 533 / 652 / 777 at batch 1 and 1,179 / 2,141 / 3,054 / 8,836 at batch 32. **Original-layout page caching is clearly worse** at every size, for example 69% vs 89% hits at 10% (batch 32). LRU (old code only) was within a few points of pinned on hit rate at 5-10% (for example 92% vs 88% at 10%, batch 1). It was well below pinned at 1% (30% vs 39%, batch 32). At 25% it reached only 95% on the original layout, against 98% pinned, because the warm-up leaves compulsory misses. All numbers are in `results/cache_results_5d.json`.
+
+**Exactness.** All 96 RAM/SSD decode runs (old and new code, every size, policy and layout) produced exactly the same tokens as the GPU-resident table. Teacher-forced validation loss on 64 × 256 tokens was bit-identical for the GPU table, the old code (SSD + 10% LRU page cache, co-access layout) and the new code (SSD + 10% pinned page cache, freq layout): 1.549527 in all three.
+
+### What changed from 5c (corrections)
+
+| | 5c (52 M-token model) | **5d (130 M-token model, like 5a)** |
+|---|---|---|
+| 5% cache: hit rate, batch 32 | 98% | **75%** |
+| 5% cache: SSD kB/token, batch 32 | 14-16 | **242** |
+| 5% cache: batch-32 tok/s (old code) | ~4,300-5,100 | **1,961** |
+| 10% cache: hit rate | 99.6% (pinned) | **89%** |
+| 25% cache: hit rate | 99.8% | **98.3%** |
+
+5c's headline, "5% of the table in RAM removes ~98% of SSD reads and gives ~5,000 tok/s at batch 32", came from the narrow 52 M-token model and **does not hold** for a fully trained one. A fully trained table needs about **25% in RAM** to remove ~98% of SSD reads. 10% removes ~89%. 5c's synthetic Zipf trace was the closer guide: it gave 76% at 10% (measured now: 88-89%) and 90% at 25% (now 98%). It was pessimistic, not optimistic, as 5c noted it would be. 5a's *estimate*, "a 10% cache cuts ~90% of reads", turns out about right (88-89%).
+
+## Results: the faster cache path
+
+- **At 100% hits the new code reaches the 5a RAM path.** At batch 1 it gives 980 tok/s, against 934 for the numpy path in this session and 967 in 5a. The old code gives 337. The fetch itself costs 0.05 ms per step (both layers), against 1.41 ms for the old code and 0.08 ms for numpy. At batch 32 the new code gives 11,829 tok/s, ahead of numpy (9,876) and the old code (10,165).
+- **The faster hit path matters most at batch 1, where the old code's per-call overhead dominated.** With a 25% cache, batch 1 went from 276 to 793 tok/s (×2.9). With 10% it went from 199 to 644. With no cache it went from 141 to 225. The new code's miss path is the same `O_DIRECT` page reads, but its thread team only starts when needed and uses finer scheduling. 5c's "the RAM path itself is slow" was a code problem, not a tiering problem.
+- **At batch 32 the misses dominate**, so the gain is small at 1-10% (the old and new code are within ~15%). The exception is 25%, where the new code doubled the speed: 4,104 → 8,578 tok/s, which is 0.73× of the whole table in RAM.
+- **Remaining gap to the GPU-resident table:** with a 25% RAM cache and the new code, batch 1 is at 0.69× of the GPU table (793 vs 1,151) and batch 32 at 0.44× (8,578 vs 19,428). The rest of the gap is the host round trip per memory layer per step (ids to the CPU, rows back to the GPU), which no cache code removes.
+
+## Packing on a broadly used table (no cache, old code)
+
+| layout | SSD kB/token, b1 | b32 | b32 tok/s |
+|---|---|---|---|
+| original | 1,033 | 947 | 716 |
+| by frequency | 1,026 | 853 | 784 |
+| by co-access | **812** | **721** | **906** |
+
+Co-access packing cut pages per token by 21% (batch 1) and 24% (batch 32). It made uncached batch-32 decode 27% faster. In 5c, on the narrow model, the gains were 38% / 42% / 45%. As 5c expected, the gain is smaller on a broadly used table, but it is still positive. With a cache in front, co-access pages gave no clear advantage over frequency pages.
+
+## Verdict (5d)
+
+- **A RAM tier in front of the SSD table: still positive, but it needs ~4-5× more RAM than 5c claimed.** On a fully trained model: 10% of the table in RAM (188 MB) removes ~89% of SSD reads, and 25% (470 MB) removes ~98%. With the new code, a 25% cache gives 793 tok/s at batch 1 and 8,578 tok/s at batch 32, against 225 and 784 with no cache: ×3.5 and ×11. That is 0.8× / 0.73× of the whole table in RAM through the same code. Every run was token-exact.
+- **5c's 5% / ~98% / ~5,000 tok/s result was an artefact of an under-trained model.** The front-page line has been corrected.
+- **The faster cache path works.** At 100% hits it matches 5a's RAM path (980 vs 967 tok/s at batch 1). At batch 1 it is 2.6-3.2× faster than 5c's code with any cache, and 1.6× faster with no cache. The remaining distance to a GPU-resident table is the host round trip, not the cache.
+- **Pin by frequency, and pack by frequency if caching whole pages.** Pinned matched LRU and needs no bookkeeping. A page cache on the original layout wastes most of its space.
+- **Not done:** more seeds, LRU in the new code, io_uring/prefetch for the miss path, GPU-side caching of the hot rows (which would remove the round trip for hits), and larger row sizes.
+
+## Files (5d)
+
+| file | what |
+|---|---|
+| `cache_bench_5d.py` | 5c's benchmark plus the new pinned cache path (`FastMem`) and 5a's numpy RAM path, at batch 1 and 32; exactness checks |
+| `fastcache.c` | the faster pinned cache: C de-duplication and inverse index, flat slot array, `O_DIRECT` miss path |
+| `test_fastcache.py` | correctness check of `fastcache.c` against numpy on a random table |
+| `results/cache_results_5d.json` | all 98 runs, profile skew, val-loss check |
+| `results/M1M_130M_5d_summary.json`, `results/M1M_130M_5d_log.jsonl` | the 130 M-token retrain |
+
+Build: `gcc -O2 -fopenmp -shared -fPIC -o libfastcache.so fastcache.c` (and `libcache.so` from `cache.c`, as in 5c).
