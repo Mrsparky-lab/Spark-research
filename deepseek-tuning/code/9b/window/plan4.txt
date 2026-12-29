@@ -1,0 +1,3 @@
+L4   live ""
+BEST <tuned-image> "RGSC X3PD_GU X3PD_DN ROT2" L2PF_PACE_GBPS=200
+I6q  live "" L2PF_PACE_GBPS=200

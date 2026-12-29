@@ -1,0 +1,4 @@
+I6p  live "" L2PF_PACE_GBPS=200
+I5p  live "" MHC_PROJ_MIN_ROWS=2
+ALL2 <tuned-image> "RGSC X3PD_GU X3PD_DN ROT2" ROCE_CPU=19 L2PF_PACE_GBPS=200
+L3   live ""

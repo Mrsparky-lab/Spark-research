@@ -1,0 +1,20 @@
+L2 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+L3 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+L4 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+F0 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I1 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I1a {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I2 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I3a {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I4 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I5 {"identical": 6, "of": 8, "differ": ["ref2", "ref4"], "first_diff_char": {"ref2": 343, "ref4": 548}}
+I5p {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I6 {"identical": 6, "of": 8, "differ": ["ref1", "ref4"], "first_diff_char": {"ref1": 706, "ref4": 660}}
+I6p {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+I6q {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+ALLK {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+ALL {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+ALL2 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+BEST {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+P0 {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}
+PK {"identical": 8, "of": 8, "differ": [], "first_diff_char": {}}

@@ -1,0 +1,14 @@
+# rows 4, distinct experts a layer 17.7
+# expert words 4.69 GB (40 layers)
+{"exactness":{"comparisons":8,"mismatches":0}}
+{"kernel":"gateup","pd":1,"ms_per_40_layers":7.364,"GBps":424.7}
+{"kernel":"gateup","pd":2,"ms_per_40_layers":7.237,"GBps":432.2}
+{"kernel":"down","pd":1,"ms_per_40_layers":4.081,"GBps":383.2}
+{"kernel":"down","pd":2,"ms_per_40_layers":4.065,"GBps":384.7}
+# rows 6, distinct experts a layer 21.0
+# expert words 5.58 GB (40 layers)
+{"exactness":{"comparisons":8,"mismatches":0}}
+{"kernel":"gateup","pd":1,"ms_per_40_layers":8.840,"GBps":420.9}
+{"kernel":"gateup","pd":2,"ms_per_40_layers":8.664,"GBps":429.4}
+{"kernel":"down","pd":1,"ms_per_40_layers":4.914,"GBps":378.5}
+{"kernel":"down","pd":2,"ms_per_40_layers":4.876,"GBps":381.5}

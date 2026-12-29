@@ -1,0 +1,3 @@
+ALL  <tuned-image> "RGSC X3PD_GU X3PD_DN ROT2" ROCE_CPU=19
+P0   <tuned-image> "" GRAPHS=0 ENGINE_PROFILE=/cache/p9b/profile-P0.json
+PK   <tuned-image> "RGSC X3PD_GU X3PD_DN ROT2" GRAPHS=0 ENGINE_PROFILE=/cache/p9b/profile-PK.json

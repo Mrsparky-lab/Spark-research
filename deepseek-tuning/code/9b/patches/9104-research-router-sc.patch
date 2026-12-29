@@ -1,0 +1,178 @@
+# Identifiers genericised for publication (engine-specific env/kernel prefixes replaced by ENGINE_/k_/model); apply against the engine source with the original names.
+diff --git a/zig/kernels/cuda/deepseek_v41/router_gemv.cu b/zig/kernels/cuda/deepseek_v41/router_gemv.cu
+index 221d990e..5d53e2f2 100644
+--- a/zig/kernels/cuda/deepseek_v41/router_gemv.cu
++++ b/zig/kernels/cuda/deepseek_v41/router_gemv.cu
+@@ -104,6 +104,7 @@ __device__ __noinline__ void prune_pass(const Prune& P, int K, int kit, int prot
+ }
+ 
+ // One row's selection by one warp (lane l holds experts l + 32 i).
++template <bool SC = false>   // SC: lg already holds the scores (the narrow_sc kernel's epilogue)
+ __device__ __forceinline__ void select_row(const float* lg, const float* __restrict__ bias, int E, int K, int slots,
+                                            float scale, float eps, int kit, int* pick, float* wts, int* psh,
+                                            int lane, const Prune& P) {
+@@ -112,7 +113,7 @@ __device__ __forceinline__ void select_row(const float* lg, const float* __restr
+     for (int i = 0; i < EPL; ++i) {
+         const int e = lane + 32 * i;
+         if (e < E) {
+-            s[i] = __fsqrt_rn(softplus(__ldcg(lg + e)));
++            s[i] = SC ? __ldcg(lg + e) : __fsqrt_rn(softplus(__ldcg(lg + e)));
+             ch[i] = __fadd_rn(s[i], bias[e]);
+         } else {
+             s[i] = 0.0f;
+@@ -249,7 +250,7 @@ __device__ __forceinline__ void group_rows(const Args& a, const int* psh, int* s
+ }
+ 
+ // Fused tail: the row tile's last CTA selects its rows, groups them (GROUP), resets the counter; sh: TAIL_INTS ints
+-template <int NW, bool GROUP>
++template <int NW, bool GROUP, bool SC = false>
+ __device__ __forceinline__ void tail(const Args& a, int r0, int nr, int tid, int* sh) {
+     __shared__ int last_sh;
+     int* psh = sh;
+@@ -261,7 +262,7 @@ __device__ __forceinline__ void tail(const Args& a, int r0, int nr, int tid, int
+     if (!last_sh) return;
+     __threadfence();
+     for (int r = warp; r < nr; r += NW)
+-        select_row(a.lg + (size_t)(r0 + r) * a.E, a.bias, a.E, a.K, a.slots, a.scale, a.eps, a.kit,
++        select_row<SC>(a.lg + (size_t)(r0 + r) * a.E, a.bias, a.E, a.K, a.slots, a.scale, a.eps, a.kit,
+                    a.pick + (size_t)(r0 + r) * a.slots, a.wts + (size_t)(r0 + r) * a.slots, psh + r * a.slots, lane,
+                    a.prune);
+     if (a.prune.on && lane == 0)                    // the rule, then the kit rounding (each lane 0: its own rows)
+@@ -534,3 +535,9 @@ template __global__ void model_rg::narrow_kernel<16, 8>(const model_rg::Args);
+ template __global__ void model_rg::narrow_kernel<9, 2>(const model_rg::Args);
+ template __global__ void model_rg::narrow_kernel<10, 2>(const model_rg::Args);
+ template __global__ void model_rg::narrow_kernel<12, 2>(const model_rg::Args);
++// research: narrow_sc_kernel (score in the GEMV epilogue, NW 8) for the decode tiles
++template __global__ void model_rg::narrow_sc_kernel<1, 8>(const model_rg::Args);
++template __global__ void model_rg::narrow_sc_kernel<2, 8>(const model_rg::Args);
++template __global__ void model_rg::narrow_sc_kernel<4, 8>(const model_rg::Args);
++template __global__ void model_rg::narrow_sc_kernel<8, 8>(const model_rg::Args);
++template __global__ void model_rg::narrow_sc_kernel<16, 8>(const model_rg::Args);
+diff --git a/zig/kernels/cuda/deepseek_v41/router_narrow.cuh b/zig/kernels/cuda/deepseek_v41/router_narrow.cuh
+index 2b38f41e..a9cdac9a 100644
+--- a/zig/kernels/cuda/deepseek_v41/router_narrow.cuh
++++ b/zig/kernels/cuda/deepseek_v41/router_narrow.cuh
+@@ -27,8 +27,8 @@ __device__ __forceinline__ void cp_wait_n(int n) {
+ }
+ 
+ // Narrow kernel (ENGINE_RG_NARROW = NW, rows <= 16): gemv_kernel's chains and bits; gate via cp.async, x via L1
+-template <int RT, int NW>
+-__global__ void __launch_bounds__(NW * 32) narrow_kernel(const Args a) {
++template <int RT, int NW, bool SC>
++__device__ __forceinline__ void narrow_body(const Args& a) {
+     constexpr int PD = NW <= 4 && RT <= 4 ? NV : NV / 2;   // gate vectors in flight a lane
+     constexpr int XP = RT <= 4 ? 2 : 0;             // steps of x in flight (0: loaded at use, L1)
+     constexpr int TS = (GROUP_INTS * 4 + NW * 512 - 1) / (NW * 512);   // slots the tail needs
+@@ -90,7 +90,15 @@ __global__ void __launch_bounds__(NW * 32) narrow_kernel(const Args a) {
+         float v = acc[r];
+ #pragma unroll
+         for (int o = 16; o > 0; o >>= 1) v = __fadd_rn(v, __shfl_xor_sync(0xffffffffu, v, o));
+-        if (lane == r && r < nr && live) a.lg[(size_t)(r0 + r) * a.E + e] = v;
++        if (lane == r && r < nr && live) a.lg[(size_t)(r0 + r) * a.E + e] = SC ? __fsqrt_rn(softplus(v)) : v;
+     }
+-    if (a.select) tail<NW, true>(a, r0, nr, tid, reinterpret_cast<int*>(&wsh[0][0][0]));
++    if (a.select) tail<NW, true, SC>(a, r0, nr, tid, reinterpret_cast<int*>(&wsh[0][0][0]));
+ }
++
++template <int RT, int NW>
++__global__ void __launch_bounds__(NW * 32) narrow_kernel(const Args a) { narrow_body<RT, NW, false>(a); }
++
++// research: the score sqrt(softplus(logit)) computed in the GEMV epilogue, one lane a logit, so the selecting
++// CTA's tail only ranks; the same operations on the same value, so the same bits. LG holds scores, not logits.
++template <int RT, int NW>
++__global__ void __launch_bounds__(NW * 32) narrow_sc_kernel(const Args a) { narrow_body<RT, NW, true>(a); }
+diff --git a/zig/src/families/deepseek_v41/block_moe.zig b/zig/src/families/deepseek_v41/block_moe.zig
+index aca6cb8f..795bd489 100644
+--- a/zig/src/families/deepseek_v41/block_moe.zig
++++ b/zig/src/families/deepseek_v41/block_moe.zig
+@@ -194,9 +194,9 @@ pub fn moe(e: *E, L: u32) !void {
+     const ucount = try e.buf("{s}.count", .{sc}, .i32, &.{1});
+     const members = try e.buf("{s}.members", .{sc}, .i32, &.{ P, n });
+     // router_gemv.config / row_tile: the narrow kernel's (2, 0) to 16 rows, then the prefill config (block_wide.zig)
+-    const rc = wide.routerCfg(n);
++    const rc = @import("research_flags.zig").routerDec(n, wide.routerCfg(n));
+     // the route groups in its tail only on the narrow kernel (<= 16 rows) and GE <= 512; else upstream's group follows
+-    const grouped = fold and rc[2] == 0 and Et <= 512;
++    const grouped = fold and (rc[2] == 0 or rc[2] == 3) and Et <= 512;
+     const scale: f64 = E.dec(e.cfg.routed_scale);
+     try e.ext("k_router_gemv_v2.route", &.{
+         x,                                                       try e.weight("L{d}.moe.gate", .{L}, .bf16, &.{ ex.count, D }),
+diff --git a/zig/src/families/deepseek_v41/kernels_ops.zig b/zig/src/families/deepseek_v41/kernels_ops.zig
+index 73c3de5e..3b14cba7 100644
+--- a/zig/src/families/deepseek_v41/kernels_ops.zig
++++ b/zig/src/families/deepseek_v41/kernels_ops.zig
+@@ -35,6 +35,7 @@ pub const Functions = struct {
+     gemv: [rg.rts.len][rg.wide.len]cuda.Function,
+     narrow: [rg.rts.len][rg.narrow.len]cuda.Function,
+     narrow_extra: [rg.narrow_extra_rts.len]cuda.Function,
++    narrow_sc: [rg.rts.len]cuda.Function, // research: ew 3
+     pfd: [pfd.k2s.len][2][pfd.cfgs.len]?cuda.Function, // [k2][lanes][cfg]; K2 16 has no lanes kernels
+     pfd_dequant: [pfd.k2s.len][2]?cuda.Function,
+     /// Native sm_121 FP8 Tensor Core (QMMA.16832) pfdense for K2=10,12 mul1; null in older fatbins
+@@ -121,6 +122,7 @@ pub const Functions = struct {
+         inline for (rg.narrow_extra_rts, 0..) |rt, i| {
+             f.narrow_extra[i] = try m_rg.function(rg.narrowSymbol(rt, 2));
+         }
++        inline for (rg.rts, 0..) |rt, i| f.narrow_sc[i] = try m_rg.function(rg.narrowScSymbol(rt));
+         inline for (pfd.k2s, 0..) |k2, ki| inline for (.{ false, true }, 0..) |lanes, li| {
+             inline for (0..pfd.cfgs.len) |c| {
+                 if (lanes and k2 == 16) {
+@@ -582,6 +584,10 @@ pub const Ops = struct {
+         const R: usize = @intCast(a.R);
+         var args: cuda.Args = .{};
+         args.add(a);
++        if (ew == 3) {
++            const ri = std.mem.indexOfScalar(u32, &rg.rts, rt).?;
++            return o.go(o.f.narrow_sc[ri], .{ (E + 7) / 8, (R + rt - 1) / rt, 1 }, 8 * 32, 0, null, &args);
++        }
+         if (ew == 0) {
+             if (nw == 2) if (std.mem.indexOfScalar(u32, &rg.narrow_extra_rts, rt)) |ei| {
+                 return o.go(o.f.narrow_extra[ei], .{ (E + nw - 1) / nw, (R + rt - 1) / rt, 1 }, nw * 32, 0, null, &args);
+diff --git a/zig/src/families/deepseek_v41/kernels_shapes.zig b/zig/src/families/deepseek_v41/kernels_shapes.zig
+index e2e9d731..cd7f0210 100644
+--- a/zig/src/families/deepseek_v41/kernels_shapes.zig
++++ b/zig/src/families/deepseek_v41/kernels_shapes.zig
+@@ -332,6 +332,11 @@ pub const rg = struct {
+         return std.fmt.comptimePrint("_ZN8model_rg11gemv_kernelILi{d}ELi{d}ELi{d}EEEvNS_4ArgsE", .{ rt, nw, ew });
+     }
+ 
++    /// research: narrow_sc_kernel<rt, 8> (ew 3 in the route call)
++    pub fn narrowScSymbol(comptime rt: u32) [:0]const u8 {
++        return std.fmt.comptimePrint("_ZN8model_rg16narrow_sc_kernelILi{d}ELi8EEEvNS_4ArgsE", .{rt});
++    }
++
+     pub fn narrowSymbol(comptime rt: u32, comptime nw: u32) [:0]const u8 {
+         return std.fmt.comptimePrint("_ZN8model_rg13narrow_kernelILi{d}ELi{d}EEEvNS_4ArgsE", .{ rt, nw });
+     }
+@@ -344,7 +349,7 @@ pub const rg = struct {
+         if (lg_len < R * E) return error.Shape;
+         if (a.select != 0 and cnt_len < (R + rt - 1) / rt) return error.Shape;
+         const is_wide = (nw == 4 or nw == 8) and (ew == 1 or ew == 2);
+-        const is_narrow = ew == 0 and (nw == 1 or nw == 2 or nw == 4 or nw == 8);
++        const is_narrow = (ew == 0 and (nw == 1 or nw == 2 or nw == 4 or nw == 8)) or (ew == 3 and nw == 8);
+         const rt_ok = (std.mem.indexOfScalar(u32, &rts, rt) != null and (is_wide or is_narrow)) or
+             (ew == 0 and nw == 2 and std.mem.indexOfScalar(u32, &narrow_extra_rts, rt) != null);
+         if (!rt_ok) return error.Unsupported;
+diff --git a/zig/src/families/deepseek_v41/research_flags.zig b/zig/src/families/deepseek_v41/research_flags.zig
+new file mode 100644
+index 00000000..62a6f2a0
+--- /dev/null
++++ b/zig/src/families/deepseek_v41/research_flags.zig
+@@ -0,0 +1,17 @@
++//! Research-only switches, each off unless its flag file exists under /cache/p9b/ at boot (read on every rank,
++//! so both ranks build the same programs). The live image never contains this file.
++const std = @import("std");
++
++pub fn on(comptime name: []const u8) bool {
++    const path: [:0]const u8 = "/cache/p9b/" ++ name ++ "";
++    return std.os.linux.faccessat(std.os.linux.AT.FDCWD, path.ptr, 0, 0) == 0;
++}
++
++/// Decode router config: RG8 = the narrow kernel at 8 warps a CTA (1..8 rows); RGSC = narrow_sc (8 warps, the
++/// score in the GEMV epilogue; ew 3). Both select, prune and group exactly as the deployed (2, 0) config.
++pub fn routerDec(n: i64, base: [3]i64) [3]i64 {
++    if (n < 1 or n > 8) return base;
++    if (on("RGSC")) return .{ base[0], 8, 3 };
++    if (on("RG8")) return .{ base[0], 8, 0 };
++    return base;
++}

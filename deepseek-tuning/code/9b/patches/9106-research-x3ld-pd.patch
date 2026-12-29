@@ -1,0 +1,34 @@
+# Identifiers genericised for publication (engine-specific env/kernel prefixes replaced by ENGINE_/k_/model); apply against the engine source with the original names.
+diff --git a/zig/src/families/deepseek_v41/block_moe.zig b/zig/src/families/deepseek_v41/block_moe.zig
+index 795bd489..1721943a 100644
+--- a/zig/src/families/deepseek_v41/block_moe.zig
++++ b/zig/src/families/deepseek_v41/block_moe.zig
+@@ -297,13 +297,13 @@ pub fn moe(e: *E, L: u32) !void {
+         try e.ext("k_x3ld_epi_v1.gateup", &.{
+             xg,          xu,          tp_g,         tp_u,            k2_g,            k2_u,        uids,        ucount,
+             members,     z,           .{ .i = 2 },  .{ .i = D },     .{ .i = I },     .{ .i = P }, .{ .i = 4 }, .{ .i = slots },
+-            .{ .i = 2 }, .{ .i = 8 }, .{ .i = 1 },  .{ .i = gu[0] }, .{ .i = gu[1] }, pick,        svh_g,       svh_u,
++            .{ .i = 2 }, .{ .i = 8 }, .{ .i = @import("research_flags.zig").pd("X3PD_GU") },  .{ .i = gu[0] }, .{ .i = gu[1] }, pick,        svh_g,       svh_u,
+             suh_d,       xd,          .{ .i = Et }, limit,           .{ .i = 1 },     ticket,
+         });
+         try e.ext("k_x3ld_epi_v1.down", &.{
+             xd,          xd,          tp_d,         tp_d,            k2_d,            k2_d,        uids,        ucount,
+             members,     z,           .{ .i = 1 },  .{ .i = I },     .{ .i = D },     .{ .i = P }, .{ .i = 1 }, .{ .i = slots },
+-            .{ .i = 2 }, .{ .i = 8 }, .{ .i = 1 },  .{ .i = dn[0] }, .{ .i = dn[1] }, pick,        svh_d,       y,
++            .{ .i = 2 }, .{ .i = 8 }, .{ .i = @import("research_flags.zig").pd("X3PD_DN") },  .{ .i = dn[0] }, .{ .i = dn[1] }, pick,        svh_d,       y,
+             cw,          out,         .{ .i = Et }, ticket,
+         });
+         return;
+diff --git a/zig/src/families/deepseek_v41/research_flags.zig b/zig/src/families/deepseek_v41/research_flags.zig
+index 62a6f2a0..af3eb31a 100644
+--- a/zig/src/families/deepseek_v41/research_flags.zig
++++ b/zig/src/families/deepseek_v41/research_flags.zig
+@@ -15,3 +15,8 @@ pub fn routerDec(n: i64, base: [3]i64) [3]i64 {
+     if (on("RG8")) return .{ base[0], 8, 0 };
+     return base;
+ }
++
++/// Expert x3ld_epi prefetch depth (the kernels' PD 1 or 2; the loads only, never the sums): 2 if the flag exists.
++pub fn pd(comptime name: []const u8) i64 {
++    return if (on(name)) 2 else 1;
++}

@@ -1,0 +1,83 @@
+{
+ "tag": "L3",
+ "requests": 44,
+ "reps": {
+  "1-code": {
+   "n": 6,
+   "tokens": 2583,
+   "rounds": 676,
+   "decode_s": 26.887,
+   "tok_s": 96.07,
+   "ms_per_round": 39.774,
+   "tok_per_round": 3.821
+  },
+  "1-chat": {
+   "n": 6,
+   "tokens": 1839,
+   "rounds": 871,
+   "decode_s": 29.058,
+   "tok_s": 63.29,
+   "ms_per_round": 33.362,
+   "tok_per_round": 2.111
+  },
+  "2-code": {
+   "n": 6,
+   "tokens": 2583,
+   "rounds": 678,
+   "decode_s": 26.591,
+   "tok_s": 97.14,
+   "ms_per_round": 39.22,
+   "tok_per_round": 3.81
+  },
+  "2-chat": {
+   "n": 6,
+   "tokens": 1839,
+   "rounds": 871,
+   "decode_s": 28.634,
+   "tok_s": 64.22,
+   "ms_per_round": 32.875,
+   "tok_per_round": 2.111
+  },
+  "3-code": {
+   "n": 6,
+   "tokens": 2583,
+   "rounds": 678,
+   "decode_s": 26.596,
+   "tok_s": 97.12,
+   "ms_per_round": 39.227,
+   "tok_per_round": 3.81
+  },
+  "3-chat": {
+   "n": 6,
+   "tokens": 1839,
+   "rounds": 871,
+   "decode_s": 28.721,
+   "tok_s": 64.03,
+   "ms_per_round": 32.975,
+   "tok_per_round": 2.111
+  }
+ },
+ "code": {
+  "tok_s_mean": 96.78,
+  "tok_s_min": 96.07,
+  "tok_s_max": 97.14,
+  "ms_per_round_mean": 39.407,
+  "tokens": 2583,
+  "rounds": 676
+ },
+ "chat": {
+  "tok_s_mean": 63.85,
+  "tok_s_min": 63.29,
+  "tok_s_max": 64.22,
+  "ms_per_round_mean": 33.071,
+  "tokens": 1839,
+  "rounds": 871
+ },
+ "clocks": {
+  "head_min": 2476,
+  "worker_min": 2483,
+  "worker_max": 2541,
+  "worker_gpu_temp_max": 77,
+  "loaded_samples": 50
+ }
+}

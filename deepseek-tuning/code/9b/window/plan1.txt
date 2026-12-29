@@ -1,0 +1,12 @@
+# TAG IMAGE "FLAGS" [ENV=VAL ...]   (phase 1: baselines + every item alone)
+L    live ""
+F0   <tuned-image> ""
+I1   <tuned-image> "RGSC"
+I1a  <tuned-image> "RG8"
+I2   <tuned-image> "X3PD_GU X3PD_DN"
+I4   <tuned-image> "ROT2"
+I3a  live "" ROCE_CPU=19
+I5   live "" MHC_PROJ_MIN_ROWS=2
+I6   live "" L2PF_PACE_GBPS=200
+ALLK <tuned-image> "RGSC X3PD_GU X3PD_DN ROT2"
+L2   live ""
