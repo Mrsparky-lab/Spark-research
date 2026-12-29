@@ -1,0 +1,53 @@
+{
+ "name": "M1M",
+ "mem_layers": [
+  2,
+  5
+ ],
+ "n_sub": 1024,
+ "slots": 1048576,
+ "mem_heads": 4,
+ "mem_k": 32,
+ "mem_dk": 256,
+ "layers": 8,
+ "dim": 448,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.001,
+ "mem_lr": 0.001,
+ "seed": 1234,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_params": 16973824,
+ "subkey_params": 2097152,
+ "value_params": 939524096,
+ "other_params": 3792320,
+ "ffn_macs_per_token": 1605632,
+ "pkm_macs_per_token": 1564672,
+ "final_val_loss": 1.6101099401712418,
+ "final_ppl": 5.003361267991867,
+ "tok_s": 51070.885177899814,
+ "train_time_s": 2545.2986676692963,
+ "wall_s": 2712.3470175266266,
+ "peak_gpu_gib": 19.311651706695557,
+ "nonfinite_losses": 0,
+ "slot_usage": {
+  "layer2": {
+   "rows_hit_frac": 0.4274272918701172,
+   "top1pct_share": 0.3676873445510864,
+   "top10pct_share": 0.8554399013519287,
+   "lookups": 25165824
+  },
+  "layer5": {
+   "rows_hit_frac": 0.35385894775390625,
+   "top1pct_share": 0.43677282333374023,
+   "top10pct_share": 0.9109293818473816,
+   "lookups": 25165824
+  }
+ },
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to bake cakes with her mom. One day, Lily's mom asked her to help her make a big, yummy cake. Lily was so excited to help and started mixing all the flour together.\n\nAs they were mixing, Lily's mom told her to put the cake in the oven to bake. But Lily didn't want to wait. She wanted to make the cake quickly. When the cake was finished, her mom couldn't keep up, so Lily decided to delay the cake.\n\nWhen the cake was finished, Lily took it out of the oven and let all her friends eat",
+  "Tom and his dog went to the park. Suddenly, they heard a loud noise. It was a big truck coming towards them. They were scared. They ran away from the truck.\n\n\"Help! Help!\" they cried. \"We are here!\"\n\nA man came and saw the children. He was angry. He shouted at them. He grabbed Tom and his dog. He threw them to him.\n\n\"Go away! Go away!\" he said.\n\nTom and his dog were scared too. They ran back to the swings. They were safe, but they were stuck. They were wet and cold.\n\n\"",
+  "The old man looked at the sky and said, \u00e2\u20ac\u0153Make sure you\u00e2\u20ac\u2122ll see, little one.\u00e2\u20ac\n\nThe little girl knew it was time to go back to the park. She put her bag down, thanked the old man and carefully put her bag down. They walked home together, hand in hand."
+ ]
+}

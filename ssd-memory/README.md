@@ -387,3 +387,75 @@ tok/s, two timed repeats (shown as one number when within ~3%). "5d C path" is 5
 | `results/M1M_130M_5e_summary.json`, `results/M1M_130M_5e_log.jsonl` | the 130 M-token retrain |
 
 Build: `nvcc -O2 -arch=sm_121 -shared -Xcompiler -fPIC,-fopenmp -o libunicache.so unicache.cu -lgomp` (and `libfastcache.so` as in 5d).
+
+---
+
+# Part 5f, pilot, draft: asynchronous SSD miss reads (io_uring), read-ahead and two streams
+
+**Status: pilot / draft.** One session (29 Dec 2026), one DGX Spark, one seed, 2 timed repeats per configuration (3 for the GPU-table reference). Everything is measured unless marked *estimate*. 5e closed most of the batch-1 gap but left batch 32 at 0.53x of the GPU table, because the remaining misses cost an SSD round trip on every step. This part changes only the CPU side of the miss path. The ideas come from the MIT-licensed `strata-relic` project ("submit all missing rows as overlapped direct reads before waiting", read-ahead driven by an earlier prediction). Its code was not used.
+
+## Model
+
+M1M was re-trained a third time with the 5a recipe (same code, config and seed, 130 M tokens, alone on the GPU, 51.1 k tok/s, 42 min): **val loss 1.6101** (5a 1.6111, 5d 1.6150, 5e 1.6123). Table use on the 65 k-token train-split profile: layer 2 touched 35% of its rows and layer 5 29%. The top 10% / 25% of rows took 86 / 98.4% (layer 2) and 91 / 99.5% (layer 5) of lookups, the same as 5d and 5e. Results: `results/M1M_130M_5f_summary.json`, `_log.jsonl`.
+
+## What changed (`unicache5f.cu`)
+
+The GPU side is 5e's, unchanged: the hit test runs on the GPU, misses go to a request list in pinned memory, the GPU waits only when something missed, and gathering is zero copy from the staging buffer. Only the CPU service changes:
+
+- **5e:** one thread per request type. A demand request is served by a 16-thread OpenMP team doing blocking `O_DIRECT` `pread`s, so at most 16 reads are in flight.
+- **5f:** one service thread owns one `io_uring` (liburing 2.5, registered `O_DIRECT` files). For a request it de-duplicates the missing 4 KiB pages and **submits every read at once** (one SQE per page, up to 4,096 in flight), then collects completions. It never blocks on one request. While one layer's or one stream's reads are in flight, it keeps accepting new requests and completions, so requests from several layers or CUDA streams overlap.
+- **Read-ahead** goes through the same ring into 5e's 64 MiB direct-mapped page store per layer. At most 512 read-ahead reads are in flight, and requests beyond that are dropped. Unlike 5e, a demand page that is still being read ahead is not read a second time: the demand request waits for that read. Two predictors were tried, both using the next memory layer's index on an earlier hidden state: **far** = 5e's (layer 2 from block 1's input, layer 5 from block 3's) and **near** = one sub-layer early (layer 2 from block 2's input, layer 5 from block 4's). In 5e's teacher-forced measurement these find ~21-28% and ~45-52% of the cold rows respectively.
+- **Two streams (`2s`, batch 32 only):** the batch is split into two micro-batches of 16 on two CUDA streams, so one micro-batch's GPU work can run while the other waits for its misses.
+
+`test_unicache5f.py` checks the path bit for bit against a GPU table on a random file. It covers the hot table in GPU or pinned memory, 0 / 10 / 100% hot, read-ahead off and on with no delay before the demand fetch (so read-ahead races the demand reads), read-ahead caps of 512 and 8, two layer instances served at once from two CUDA streams, and 1 to 65,536 rows per call. All passed with no read errors or GPU wait timeouts.
+
+Indicative raw read latency (`iobench.c`, random 4 KiB `O_DIRECT` reads, measured while the retrain was using the GPU, so noisy): 128 pages took 0.36 ms with one io_uring batch (0.31 ms with SQPOLL), against 2.4 ms mean / 1.2 ms median for a 16-thread pread team and 0.79 ms for 64 threads.
+
+## Results (pinned hot set, original layout, page cache dropped before every run, every SSD read `O_DIRECT`)
+
+tok/s, mean of two timed repeats; ranges are given where the repeats differ by more than ~3%. **This session ran on a different Spark from 5e, and that Spark's GPU-table reference is faster** (batch 32: 27.5 k vs 19.4-19.9 k in 5e; batch 1: 1,098 vs 1,127-1,161). The cause was not isolated, and the GPU clock settings of the two runs may differ. So the **"5e path (this session)"** column is the like-for-like comparison: 5e's `unicache.cu` re-run here on the same files and hot sets. "5e (published)" is copied from the 5e table above.
+
+| hot rows (both layers) | b1: 5e (published) | b1: 5e path (this session) | **b1: 5f io_uring** | b1: 5f + read-ahead far / near | b32: 5e (published) | b32: 5e path (this session) | **b32: 5f io_uring** | b32: 5f + read-ahead far / near | b32: 5f, 2 streams | SSD kB/token (b1 / b32) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | 326 | 322 | **689** | 643 / 663 | 762 | 781 | **2,415** | 2,500 / 2,360-2,519 | 2,275 | 1,031 / 920 |
+| 1% (19 MB) | 415 | 420 | **785** | 691 / 707 | 1,215 | 1,202 | **3,662** | 3,541 / 3,590 | 3,648 | 590 / 569 |
+| 5% (94 MB) | 722 | 705 | **915** | 764 / 779 | 2,605 | 2,561 | **7,195** | 6,010 / 6,132 | 7,256 | 237 / 235 |
+| 10% (188 MB) | 849 | 852 | **1,003** | 814 / 821 | 4,721-4,781 | 4,601 | **11,283** | 9,176 / 9,707 | 12,045 | 107 / 107 |
+| 25% (470 MB) | 1,032 | 1,017 | **1,033** | 819 / 819 | 10,103-10,575 | 10,492-11,183 | **18,783-19,334** | 15,459 / 16,124 | 15,489 | 16 / 17 |
+| 100% (1.88 GB) | 1,111-1,131 | 1,025 | 1,029 | | 24,490-25,161 | 25,941 | 25,699 | | 15,401 | 0 |
+| table in GPU memory (`embedding_bag`) | 1,127-1,161 | **1,098** | | | 19,434-19,943 | **27,475** | | | 16,091 (2 streams) | 0 |
+
+Read-ahead adds SSD traffic. At batch 1, counted kB/token was +0 to +100 (far) and −124 to +33 (near). 17-65% of demand pages came from the read-ahead store or from a read-ahead already in flight. Full numbers, including counted pages, service time per step and missing rows per token, are in `results/cache_results_5f.json` (119 runs).
+
+**Exactness.** All 119 timed runs produced exactly the same tokens as the GPU-resident table run with the same batch split. The two-stream runs match the two-stream GPU table, but not the unsplit one: a 16-row micro-batch changes BF16 reduction shapes in the dense layers, which is not a property of the SSD path. Teacher-forced validation loss on 64 x 256 tokens was bit-identical for the GPU table and 5f with 10% hot (1.545462 both). No read failed and no GPU wait timed out.
+
+## Reading the results
+
+- **Submitting all misses at once is the big win.** With the same hot set, the same pages and the same GPU side, the io_uring path is 1.8-3.1x faster than 5e's pread team at batch 32 and 1.0-2.1x faster at batch 1. The CPU service time per step (request seen -> done) at batch 32 falls from 39.8 to 12.0 ms with no cache, from 5.7 to 1.6 ms at 10% hot, and from 1.7 to 0.44 ms at 25% hot. SSD traffic is unchanged (same pages). Only the queue depth changed, from 16 to "everything missing".
+- **The batch-32 gap at 25% hot: 0.39x -> 0.69x of the GPU table** (this session: 19.1 k vs 27.5 k tok/s; the 5e path gives 10.8 k). Against 5f's own 100%-hot ceiling (25.7 k) it is 0.74x. The step takes 1.68 ms against 1.17 ms for the GPU table. ~4 rows per token still miss (~130 pages per layer per step), and serving them costs ~0.22 ms per layer, which is about one NVMe random-read latency. **10% hot at batch 32 now gives 11.3 k, more than 25% hot gave with the 5e path.**
+- **Batch 1 at 25% hot was already near the ceiling** and stays there (1,033 vs 1,029 at 100% hot, 0.94x of the GPU table). The gains at batch 1 are at small caches: no cache goes from 322 to 689 tok/s (x2.1) and 5% from 705 to 915.
+- **Read-ahead does not help, even through the ring.** It hurts at every cache size at batch 1 (−4 to −21%) and at 5-25% hot at batch 32 (−14 to −19%). At 0-1% hot at batch 32 it is within −3 to +4%, which is noise. The near predictor is better than the far one (more demand pages found, fewer wasted reads), but once demand reads are cheap, the extra GPU work (an extra index lookup per memory layer) and the extra SSD reads cost more than they save. At batch 32 with a small cache the 512-in-flight cap was hit constantly (`pf_dropped`), so most predictions were never even issued.
+- **Two streams do not help in this harness.** Splitting the batch already costs 41% on the GPU-table reference (16.1 k vs 27.5 k), because this is eager PyTorch and every kernel launch is now doubled at batch 16. The SSD overlap it buys is visible (at 10% hot it beats one stream, 12.0 k vs 11.3 k) but it loses at 0% and 25%. With CUDA graphs or a fused decoder the split might pay off (*not tested*).
+- **What is left** (*estimates*): at 25% hot the remaining cost is one SSD latency per memory layer per step (~0.2 ms each). Only fewer misses (more hot rows, or co-access packing, which cut pages 21-24% in 5c/5d) or hiding that latency behind other GPU work would remove it. The 5e read-ahead predictors are too inaccurate to hide it, and the two-stream split is too expensive in eager PyTorch.
+
+## Verdict (5f)
+
+- **Asynchronous, all-at-once miss reads (borrowed from strata-relic): clearly positive, and exact.** Same pages, same hot set: batch 32 is 1.8-3.1x faster (3.1x with no cache, 1.8x at 25% hot) than 5e's path at every cache size, and batch 1 is up to 2.1x faster at small caches. At 25% hot, batch 32 goes from 0.39x to **0.69x** of the GPU-resident table (like-for-like, this session). Against 5e's published 0.53x the ratio also improves, but the references were measured on different Sparks.
+- **25% hot at batch 1 stays at ~0.94x of the GPU table**. It was already close to the ceiling in 5e.
+- **Read-ahead from an earlier hidden state: still not worth it.** It is negative with any cache, even when issued through the same ring and with in-flight reads reused. The near predictor (one sub-layer early) is better than 5e's but still loses.
+- **Two CUDA streams: negative here.** Launch overhead of the micro-batch split outweighs the overlap in eager PyTorch.
+- **Not done:** more seeds, co-access packing with the new path, CUDA graphs for the split, larger rows, and SQPOLL in the full sweep (only in the microbenchmark).
+
+## Files (5f)
+
+| file | what |
+|---|---|
+| `unicache5f.cu` | 5e's GPU kernels plus an `io_uring` service thread: all missing pages of a request submitted at once, requests overlapped, read-ahead through the same ring with in-flight reuse |
+| `unimem5f.py` | thin wrapper over `unimem.py` (5e) for the 5f library's extra counters and config |
+| `test_unicache5f.py` | bit-exact check against a GPU table (read-ahead racing demand, two streams, caps 512/8) |
+| `cache_bench_5f.py` | the sweep: GPU table, 5e path, 5f path, read-ahead far/near, two streams, batch 1 and 32; val-loss check |
+| `iobench.c` | raw random-read latency: pread team vs one io_uring batch |
+| `results/cache_results_5f.json` | all 119 runs, profile skew, val-loss check |
+| `results/M1M_130M_5f_summary.json`, `results/M1M_130M_5f_log.jsonl` | the 130 M-token retrain |
+
+Build: `nvcc -O2 -arch=sm_121 -shared -Xcompiler -fPIC -o libunicache5f.so unicache5f.cu -luring` (needs `liburing-dev`); `gcc -O2 -fopenmp -o iobench iobench.c -luring`.
