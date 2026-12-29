@@ -8,9 +8,10 @@
 | 2 | Do the routed experts of a frontier MoE share structure that could be compressed? | No - in DeepSeek-V4.1-Flash the 384 experts per layer behave like independent matrices; expert sharing / shared bases are 2x worse than plain 3-bit rounding | `expert-sharing/` |
 | 3 | Ternary vs normal vs deep-thin vs "random weights + learned switches" (tiny models) | Ternary costs ~5% loss at ~10x smaller linear layers; deep-thin tied at this size; supermasks far behind | `small-models/` |
 | 4 | Can a small model handle most tokens and "recall" a big one only when needed? | Small agrees with big on 69% of tokens (80% code); single-token recall needs too many calls; draft-and-check matches big quality at 0.15-0.2 big passes/token; dense weights on SSD too slow | `recall-on-demand/` |
+| 5a | Can a model keep its knowledge in a big table on SSD, with only the index in cache/RAM? | A 1M-row memory-table model matched/beat the dense baseline (val loss 1.611 vs 1.621-1.625) at equal compute per token but ~3.9x training time; serving the table straight from SSD is exact but ~9x slower (IOPS-bound, ~1 MB/token, 4.6x page over-read); 3 MB index fits in cache; needs a RAM cache for hot rows (top 10% of rows take ~90% of hits) | `ssd-memory/` |
 | 6 | What can live in the caches? | A cache-resident ternary drafter on the CPU runs ~6.4k tok/s with zero measured impact on GPU memory bandwidth; a full decode megakernel beats CUDA graphs and separate launches; L2 pinning weak; vocab shortlist only for drafters | `cache-tricks/` |
 
-Parts 5 (index in RAM, knowledge on SSD) and 7 (an "apprentice" model that learns from a big one) are in progress.
+Parts 5b (DeepSeek expert-usage measurement), 7 (an "apprentice" model that learns from a big one) and 8 (CPU drafter + megakernel on a frontier MoE) are in progress.
 
 Licence: MIT (code and our results). Third-party models/datasets keep their own licences - see `ACKNOWLEDGEMENTS.md`.
 

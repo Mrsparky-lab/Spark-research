@@ -1,0 +1,30 @@
+{
+ "name": "A",
+ "variant": "dense",
+ "layers": 8,
+ "dim": 448,
+ "heads": 7,
+ "ctx": 256,
+ "batch": 128,
+ "lr": 0.001,
+ "emb_lr": 0.001,
+ "tokens": 129990656,
+ "budget": 129990656,
+ "linear_weights": 19267584,
+ "other_params": 3792320,
+ "final_val_loss": 1.6207015613714855,
+ "final_ppl": 5.056636613363565,
+ "tok_s": 54858.150000102105,
+ "train_time_s": 2369.577829360962,
+ "wall_s": 2526.5796563625336,
+ "nonfinite_losses": 0,
+ "linear_bits_per_weight": 16.0,
+ "linear_packed_bytes": 38535168,
+ "linear_lzma_bytes": 27199152,
+ "other_bf16_bytes": 7584640,
+ "samples": [
+  "Once upon a time, there was a little girl named Lily who loved to bake cookies with her mom. One day, Lily's mom asked her to help her make some cookies, but she accidentally dropped Lily's cookie on the ground.\n\nLily was sad, but then she had an idea. She wanted to wipe the floor with a wet cloth so she could put her cookie dough in it. After Lily finished, she went to the kitchen to get more cookies.\n\nAfter her mom was done, Lily's daughter came over to play. She was curious about the cookies, so she asked her how the cookies she baked. Her mom explained that the cookies",
+  "Tom and his dog went to the park. Suddenly, they saw a big dog. The dog looked very mean and Tom's dog growled. \"Go away, dog! Leave my family alone!\" Tom cried. His dog ran away, and Tom's family was safe.\n\nTom and his family learned a lesson that day. They should have been more careful when they run away from dogs and dogs. They should have been more careful with their belongings, and they should always be careful with their things.",
+  "The old man looked at the sky and said: \"It's time to go home now.\" \n\nThe boy smiled and waved goodbye as the old man left. But he knew that with a little bit of luck, he would be able to make his day a better place."
+ ]
+}
