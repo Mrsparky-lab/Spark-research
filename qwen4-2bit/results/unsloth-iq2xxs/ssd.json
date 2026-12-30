@@ -1,0 +1,70 @@
+{
+ "code_cold": {
+  "prompt_n": 55,
+  "gen_n": 256,
+  "decode_tok_s": 68.2,
+  "prefill_tok_s": 116.7,
+  "proc_read_bytes": 170565632,
+  "disk_read_bytes": 171057152,
+  "proc_bytes_per_tok": 548443,
+  "disk_bytes_per_tok": 550023,
+  "wall_s": 4.21,
+  "rss_after_kb": {
+   "VmHWM": 12488796,
+   "VmRSS": 1433744,
+   "RssAnon": 904200,
+   "RssFile": 455372
+  }
+ },
+ "code_warm": {
+  "prompt_n": 55,
+  "gen_n": 256,
+  "decode_tok_s": 68.2,
+  "prefill_tok_s": 401.2,
+  "proc_read_bytes": 0,
+  "disk_read_bytes": 28672,
+  "proc_bytes_per_tok": 0,
+  "disk_bytes_per_tok": 92,
+  "wall_s": 3.88,
+  "rss_after_kb": {
+   "VmHWM": 12488796,
+   "VmRSS": 1433868,
+   "RssAnon": 904324,
+   "RssFile": 455372
+  }
+ },
+ "chat_cold": {
+  "prompt_n": 49,
+  "gen_n": 256,
+  "decode_tok_s": 68.0,
+  "prefill_tok_s": 356.5,
+  "proc_read_bytes": 17453056,
+  "disk_read_bytes": 17727488,
+  "proc_bytes_per_tok": 57223,
+  "disk_bytes_per_tok": 58123,
+  "wall_s": 3.89,
+  "rss_after_kb": {
+   "VmHWM": 12488796,
+   "VmRSS": 1453924,
+   "RssAnon": 907340,
+   "RssFile": 472412
+  }
+ },
+ "chat_warm": {
+  "prompt_n": 49,
+  "gen_n": 256,
+  "decode_tok_s": 68.8,
+  "prefill_tok_s": 348.8,
+  "proc_read_bytes": 0,
+  "disk_read_bytes": 16384,
+  "proc_bytes_per_tok": 0,
+  "disk_bytes_per_tok": 54,
+  "wall_s": 3.85,
+  "rss_after_kb": {
+   "VmHWM": 12488796,
+   "VmRSS": 1454044,
+   "RssAnon": 907460,
+   "RssFile": 472412
+  }
+ }
+}

@@ -1,0 +1,2 @@
+e3 written ~/p11c/tables/table-e3.gguf 11520258240 bytes, relative RMSE 0.1743
+q4_0 written ~/p11c/tables/table-q4_0.gguf 11520258240 bytes, relative RMSE 0.0859

@@ -1,0 +1,1 @@
+{"peak_rss_gib": 23.74, "peak_anon_gib": 8.83, "peak_file_gib": 23.48, "vmhwm_gib": 23.74, "gpu_buffers_gib": 0.0, "buffers_mib": {}, "peak_needed_gib (anon + GPU buffers)": 8.83, "peak_rss_plus_gpu_gib": 23.74, "max_memavail_drop_gib": 30.35, "server_read_bytes_total_gb": 26.31}

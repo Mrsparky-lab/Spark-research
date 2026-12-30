@@ -1,0 +1,15 @@
+08:11:49 p11c-gptq-tiq4nl bench start
+08:12:09 p11c-gptq-tiq4nl bench [(512, 0, 1162.7), (0, 128, 55.1)]
+08:12:09 p11c-gptq-tiq4nl server start
+08:12:11 p11c-gptq-tiq4nl he start
+08:23:44 p11c-gptq-tiq4nl he {"model": "p11cmac", "n": 164, "passed": 138, "pass@1": 0.8414634146341463, "completion_tokens": 32749, "median_decode_tps": 53.1302157289804}
+08:23:49 p11c-gptq-tiq4nl rss peak MiB 14349; footprint llama-server [33200]: 64-bit Footprint: 559 MB (16384 bytes per page)  phys_footprint: 559 MB 
+08:23:49 p11c-gptq-tiq4nl done
+08:23:49 unsloth-iq2xxs bench start
+08:24:01 unsloth-iq2xxs bench [(512, 0, 1056.3), (0, 128, 52.8)]
+08:24:01 unsloth-iq2xxs server start
+08:24:03 unsloth-iq2xxs he start
+08:35:48 unsloth-iq2xxs he {"model": "p11cmac", "n": 164, "passed": 151, "pass@1": 0.9207317073170732, "completion_tokens": 32181, "median_decode_tps": 51.827418041625776}
+08:35:52 unsloth-iq2xxs rss peak MiB 15283; footprint llama-server [36942]: 64-bit Footprint: 561 MB (16384 bytes per page)  phys_footprint: 561 MB 
+08:35:52 unsloth-iq2xxs done
+08:35:52 MAC ALL DONE

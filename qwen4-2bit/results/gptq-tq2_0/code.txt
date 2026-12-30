@@ -1,0 +1,18 @@
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+Mean PPL(Q)                   :   2.349572 ±   0.033644
+Mean PPL(base)                :   1.797230 ±   0.021259
+Cor(ln(PPL(Q)), ln(PPL(base))):  74.50%
+Mean ln(PPL(Q)/PPL(base))     :   0.267986 ±   0.009622
+Mean PPL(Q)/PPL(base)         :   1.307329 ±   0.012579
+Mean PPL(Q)-PPL(base)         :   0.552342 ±   0.022763
+Mean    KLD:   0.426812 ±   0.008402
+Maximum KLD:  18.598864
+99.9%   KLD:  11.184984
+99.0%   KLD:   6.265079
+Median  KLD:   0.010852
+Mean    Δp: -6.224 ± 0.160 %
+Maximum Δp: 99.324%
+99.9%   Δp: 85.643%
+99.0%   Δp: 44.808%
+Median  Δp: -0.051%
+Same top p: 85.846 ± 0.244 %

@@ -1,0 +1,179 @@
+05:07:26 gpu free (p3f: 05:07:24 done cbE-2.0-s1234 val 1.6799 bpw 2.027 tok/s 142112)
+05:07:26 dump start
+05:19:10 quant start
+05:20:49 dump done rc=0 21G
+05:20:50 ref-q4kxl ppl start
+05:21:59 tables done
+05:22:05 quant done rc=0 17G
+05:23:10 ref-q4kxl ppl Final estimate: PPL = 6.1962 +/- 0.07822
+05:23:10 ref-q4kxl kld-base start
+05:24:53 ref-q4kxl code-base done
+05:24:53 ref-q4kxl bench start
+05:25:09 ref-q4kxl bench [(512, 0, 2055.6), (0, 128, 45.0)]
+05:25:48 ref-q4kxl server start
+05:26:15 ref-q4kxl mem/ssd test
+05:26:49 ref-q4kxl ssd code cold 53.4 tok/s 546915 B/tok (disk 2708299) | warm 52.7 tok/s 0 B/tok
+05:26:49 ref-q4kxl he start
+05:34:45 tables done
+05:37:59 ref-q4kxl he {"model": "p11cport", "n": 164, "passed": 154, "pass@1": 0.9390243902439024, "completion_tokens": 33908, "median_decode_tps": 53.84689221490997}
+05:38:04 ref-q4kxl mem {"peak_rss_gib": 23.74, "peak_anon_gib": 8.83, "peak_file_gib": 23.48, "vmhwm_gib": 23.74, "gpu_buffers_gib": 0.0, "buffers_mib": {}, "peak_needed_gib (anon + GPU buffers)": 8.83, "peak_rss_plus_gpu_gib": 23.74, "max_memavail_drop_gib": 30.35, "server_read_bytes_total_gb": 26.31}
+05:38:04 ref-q4kxl done
+05:38:04 chain_ref done
+05:38:17 gpu free (p3f: 05:24:54 paused before cbE-1.2-s1234: busy: p11 units [p11-c-gptq.service p11-c-ref.service p11-c-tables.service ] gpu apps 1 util 74%)
+05:38:17 gptq start
+06:03:20 gptq done rc=0
+ok ~/p11c/models/gptq 120 tensors replaced
+ok ~/p11c/models/rtn 120 tensors replaced
+06:06:44 chain_gptq done
+~/p11c/tables/table-iq4nl.gguf [2, 3]
+~/p11c/dl/engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file [2, 3]
+~/p11c/dl/engram/Qwen4-35B-A3B-engram-Q5_1.gguf_file [2, 3]
+06:20:27 gpu free (p3f: 06:20:27 CHAIN DONE)
+06:20:27 gptq-tbf16 ppl start
+06:21:10 gptq-tbf16 ppl Final estimate: PPL = 7.1053 +/- 0.09312
+06:21:10 gptq-tbf16 kld start
+06:21:29 gptq-tbf16 kld Mean    KLD:   0.412987 ±   0.006881 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+06:21:56 gptq-tbf16 code Mean    KLD:   0.254800 ±   0.005691
+06:21:56 gptq-tbf16 bench start
+06:22:05 gptq-tbf16 bench [(512, 0, 2367.1), (0, 128, 70.3)]
+06:22:11 gptq-tbf16 server start
+06:22:22 gptq-tbf16 mem/ssd test
+06:22:46 gptq-tbf16 ssd code cold 67.1 tok/s 543253 B/tok (disk 742601) | warm 68.4 tok/s 0 B/tok
+06:22:46 gptq-tbf16 he start
+06:31:21 gptq-tbf16 he {"model": "p11cport", "n": 164, "passed": 145, "pass@1": 0.8841463414634146, "completion_tokens": 33006, "median_decode_tps": 69.01770775470195}
+06:31:26 gptq-tbf16 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 8.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 21.04, "final_file_rss_gib": 0.15, "max_memavail_drop_gib": 20.3, "server_read_bytes_total_gb": 12.98}
+06:31:26 gptq-tbf16 done
+06:31:26 gpu free (p3f: )
+06:31:26 gptq-tq2_0 ppl start
+06:32:06 gptq-tq2_0 ppl Final estimate: PPL = 7.3955 +/- 0.09716
+06:32:06 gptq-tq2_0 kld start
+06:32:23 gptq-tq2_0 kld Mean    KLD:   0.476381 ±   0.008238 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+06:32:48 gptq-tq2_0 code Mean    KLD:   0.426812 ±   0.008402
+06:32:48 gptq-tq2_0 bench start
+06:32:57 gptq-tq2_0 bench [(512, 0, 2477.1), (0, 128, 70.6)]
+06:33:00 gptq-tq2_0 server start
+06:33:11 gptq-tq2_0 mem/ssd test
+06:33:35 gptq-tq2_0 ssd code cold 67.5 tok/s 541278 B/tok (disk 615045) | warm 68.1 tok/s 0 B/tok
+06:33:35 gptq-tq2_0 he start
+06:42:18 gptq-tq2_0 he {"model": "p11cport", "n": 164, "passed": 140, "pass@1": 0.8536585365853658, "completion_tokens": 33316, "median_decode_tps": 68.47362866579991}
+06:42:23 gptq-tq2_0 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 8.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 20.95, "final_file_rss_gib": 0.14, "max_memavail_drop_gib": 20.03, "server_read_bytes_total_gb": 12.87}
+06:42:23 gptq-tq2_0 done
+06:42:23 gpu free (p3f: )
+06:42:23 gptq-tiq4nl ppl start
+06:43:07 gptq-tiq4nl ppl Final estimate: PPL = 7.1089 +/- 0.09318
+06:43:07 gptq-tiq4nl kld start
+06:43:24 gptq-tiq4nl kld Mean    KLD:   0.414291 ±   0.006934 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+06:43:48 gptq-tiq4nl code Mean    KLD:   0.252834 ±   0.005629
+06:43:48 gptq-tiq4nl bench start
+06:43:57 gptq-tiq4nl bench [(512, 0, 2410.5), (0, 128, 70.5)]
+06:44:00 gptq-tiq4nl server start
+06:44:11 gptq-tiq4nl mem/ssd test
+06:44:35 gptq-tiq4nl ssd code cold 67.3 tok/s 540237 B/tok (disk 541726) | warm 69.1 tok/s 0 B/tok
+06:44:35 gptq-tiq4nl he start
+06:53:23 gptq-tiq4nl he {"model": "p11cport", "n": 164, "passed": 140, "pass@1": 0.8536585365853658, "completion_tokens": 32792, "median_decode_tps": 68.71647924246953}
+06:53:28 gptq-tiq4nl mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 13.13, "final_file_rss_gib": 0.14, "max_memavail_drop_gib": 12.28, "server_read_bytes_total_gb": 12.9}
+06:53:28 gptq-tiq4nl done
+06:53:28 gpu free (p3f: )
+06:53:28 gptq-te3 ppl start
+06:54:13 gptq-te3 ppl Final estimate: PPL = 7.1186 +/- 0.09334
+06:54:13 gptq-te3 kld start
+06:54:30 gptq-te3 kld Mean    KLD:   0.413923 ±   0.006859 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+06:54:55 gptq-te3 code Mean    KLD:   0.267271 ±   0.005938
+06:54:55 gptq-te3 bench start
+06:55:03 gptq-te3 bench [(512, 0, 2397.0), (0, 128, 70.6)]
+06:55:07 gptq-te3 server start
+06:55:18 gptq-te3 mem/ssd test
+06:55:41 gptq-te3 ssd code cold 66.7 tok/s 542384 B/tok (disk 547310) | warm 69.2 tok/s 0 B/tok
+06:55:41 gptq-te3 he start
+07:04:15 gptq-te3 he {"model": "p11cport", "n": 164, "passed": 137, "pass@1": 0.8353658536585366, "completion_tokens": 32914, "median_decode_tps": 68.91146967253745}
+07:04:20 gptq-te3 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 13.12, "final_file_rss_gib": 1.32, "max_memavail_drop_gib": 12.14, "server_read_bytes_total_gb": 12.89}
+07:04:20 gptq-te3 done
+07:04:20 gpu free (p3f: )
+07:04:20 gptq-tq8_0 ppl start
+07:05:04 gptq-tq8_0 ppl Final estimate: PPL = 7.1011 +/- 0.09301
+07:05:04 gptq-tq8_0 kld start
+07:05:21 gptq-tq8_0 kld Mean    KLD:   0.413499 ±   0.006868 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+07:05:46 gptq-tq8_0 code Mean    KLD:   0.255438 ±   0.005708
+07:05:46 gptq-tq8_0 bench start
+07:05:54 gptq-tq8_0 bench [(512, 0, 2388.5), (0, 128, 70.6)]
+07:05:58 gptq-tq8_0 server start
+07:06:09 gptq-tq8_0 mem/ssd test
+07:06:33 gptq-tq8_0 ssd code cold 67.3 tok/s 539210 B/tok (disk 778517) | warm 68.4 tok/s 0 B/tok
+07:06:33 gptq-tq8_0 he start
+07:15:08 gptq-tq8_0 he {"model": "p11cport", "n": 164, "passed": 141, "pass@1": 0.8597560975609756, "completion_tokens": 32930, "median_decode_tps": 68.7005394002645}
+07:15:13 gptq-tq8_0 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.83, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 13.16, "final_file_rss_gib": 1.36, "max_memavail_drop_gib": 12.08, "server_read_bytes_total_gb": 12.93}
+07:15:13 gptq-tq8_0 done
+07:15:13 gpu free (p3f: )
+07:15:13 gptq-tq5_1 ppl start
+07:15:57 gptq-tq5_1 ppl Final estimate: PPL = 7.1090 +/- 0.09316
+07:15:57 gptq-tq5_1 kld start
+07:16:13 gptq-tq5_1 kld Mean    KLD:   0.414673 ±   0.006923 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+07:16:38 gptq-tq5_1 code Mean    KLD:   0.253977 ±   0.005646
+07:16:38 gptq-tq5_1 bench start
+07:16:46 gptq-tq5_1 bench [(512, 0, 2392.5), (0, 128, 70.4)]
+07:16:50 gptq-tq5_1 server start
+07:17:01 gptq-tq5_1 mem/ssd test
+07:17:25 gptq-tq5_1 ssd code cold 68.3 tok/s 539118 B/tok (disk 567645) | warm 67.5 tok/s 0 B/tok
+07:17:25 gptq-tq5_1 he start
+07:26:03 gptq-tq5_1 he {"model": "p11cport", "n": 164, "passed": 141, "pass@1": 0.8597560975609756, "completion_tokens": 33118, "median_decode_tps": 68.68073939033192}
+07:26:08 gptq-tq5_1 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 13.14, "final_file_rss_gib": 0.15, "max_memavail_drop_gib": 15.71, "server_read_bytes_total_gb": 12.92}
+07:26:08 gptq-tq5_1 done
+07:26:08 gpu free (p3f: )
+07:26:08 gptq-tq4_0 ppl start
+07:26:52 gptq-tq4_0 ppl Final estimate: PPL = 7.1110 +/- 0.09313
+07:26:52 gptq-tq4_0 kld start
+07:27:09 gptq-tq4_0 kld Mean    KLD:   0.413589 ±   0.006895 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+07:27:35 gptq-tq4_0 code Mean    KLD:   0.260365 ±   0.005794
+07:27:35 gptq-tq4_0 bench start
+07:27:43 gptq-tq4_0 bench [(512, 0, 2413.1), (0, 128, 70.4)]
+07:27:47 gptq-tq4_0 server start
+07:27:58 gptq-tq4_0 mem/ssd test
+07:28:22 gptq-tq4_0 ssd code cold 67.6 tok/s 545137 B/tok (disk 2945182) | warm 68.0 tok/s 0 B/tok
+07:28:22 gptq-tq4_0 he start
+07:36:59 gptq-tq4_0 he {"model": "p11cport", "n": 164, "passed": 135, "pass@1": 0.823170731707317, "completion_tokens": 33022, "median_decode_tps": 68.53509671293014}
+07:37:04 gptq-tq4_0 mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 13.13, "final_file_rss_gib": 0.14, "max_memavail_drop_gib": 15.86, "server_read_bytes_total_gb": 12.9}
+07:37:04 gptq-tq4_0 done
+07:37:04 gpu free (p3f: )
+07:37:04 unsloth-iq2xxs ppl start
+07:37:50 unsloth-iq2xxs ppl Final estimate: PPL = 6.5410 +/- 0.08202
+07:37:50 unsloth-iq2xxs kld start
+07:38:07 unsloth-iq2xxs kld Mean    KLD:   0.262757 ±   0.004953 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+07:38:33 unsloth-iq2xxs code Mean    KLD:   0.155246 ±   0.003819
+07:38:33 unsloth-iq2xxs bench start
+07:38:41 unsloth-iq2xxs bench [(512, 0, 2326.8), (0, 128, 70.8)]
+07:38:45 unsloth-iq2xxs server start
+07:38:56 unsloth-iq2xxs mem/ssd test
+07:39:20 unsloth-iq2xxs ssd code cold 68.2 tok/s 548443 B/tok (disk 550023) | warm 68.2 tok/s 0 B/tok
+07:39:20 unsloth-iq2xxs he start
+07:47:12 unsloth-iq2xxs he {"model": "p11cport", "n": 164, "passed": 152, "pass@1": 0.926829268292683, "completion_tokens": 29139, "median_decode_tps": 69.0818242159569}
+07:47:17 unsloth-iq2xxs mem {"peak_rss_gib": 11.91, "peak_anon_gib": 0.87, "peak_file_gib": 11.65, "peak_gpu_gib": 11.43, "peak_rss_plus_gpu_gib": 22.89, "steady_rss_plus_gpu_gib": 13.6, "final_file_rss_gib": 0.15, "max_memavail_drop_gib": 12.73, "server_read_bytes_total_gb": 13.56}
+07:47:17 unsloth-iq2xxs done
+07:47:17 gpu free (p3f: )
+07:47:17 rtn-tiq4nl ppl start
+07:48:02 rtn-tiq4nl ppl Final estimate: PPL = 7.5550 +/- 0.10063
+07:48:02 rtn-tiq4nl kld start
+07:48:18 rtn-tiq4nl kld Mean    KLD:   0.498732 ±   0.007881 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+07:48:43 rtn-tiq4nl code Mean    KLD:   0.276497 ±   0.005983
+07:48:43 rtn-tiq4nl bench start
+07:48:51 rtn-tiq4nl bench [(512, 0, 2409.1), (0, 128, 70.5)]
+07:48:51 rtn-tiq4nl done
+07:48:51 gpu free (p3f: )
+07:48:51 ref-q4kxl-mem bench start
+07:49:12 ref-q4kxl-mem bench [(512, 0, 2364.4), (0, 128, 56.7)]
+07:49:16 ref-q4kxl-mem server start
+07:49:33 ref-q4kxl-mem mem/ssd test
+07:50:01 ref-q4kxl-mem ssd code cold 54.9 tok/s 546915 B/tok (disk 550339) | warm 55.2 tok/s 0 B/tok
+07:50:06 ref-q4kxl-mem mem {"peak_rss_gib": 23.74, "peak_anon_gib": 0.84, "peak_file_gib": 23.48, "peak_gpu_gib": 22.91, "peak_rss_plus_gpu_gib": 46.21, "steady_rss_plus_gpu_gib": 24.51, "final_file_rss_gib": 0.68, "max_memavail_drop_gib": 24.25, "server_read_bytes_total_gb": 25.42}
+07:50:06 ref-q4kxl-mem done
+07:50:06 chain_eval done
+07:50:22 gptq-tbf16-mem server start
+07:50:33 gptq-tbf16-mem mem/ssd test
+07:50:57 gptq-tbf16-mem ssd code cold 67.6 tok/s 543253 B/tok (disk 545743) | warm 68.5 tok/s 0 B/tok
+07:51:02 gptq-tbf16-mem mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 12.36, "final_file_rss_gib": 0.57, "max_memavail_drop_gib": 12.12, "server_read_bytes_total_gb": 12.09}
+07:51:02 gptq-tbf16-mem done
+07:51:05 gptq-tq2_0-mem server start
+07:51:16 gptq-tq2_0-mem mem/ssd test
+07:51:40 gptq-tq2_0-mem ssd code cold 68.5 tok/s 541265 B/tok (disk 800274) | warm 69.3 tok/s 0 B/tok
+07:51:45 gptq-tq2_0-mem mem {"peak_rss_gib": 11.31, "peak_anon_gib": 0.82, "peak_file_gib": 11.05, "peak_gpu_gib": 10.9, "peak_rss_plus_gpu_gib": 21.76, "steady_rss_plus_gpu_gib": 12.36, "final_file_rss_gib": 0.57, "max_memavail_drop_gib": 12.08, "server_read_bytes_total_gb": 12.09}
+07:51:45 gptq-tq2_0-mem done
+07:51:45 chain_extra done

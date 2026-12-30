@@ -251,3 +251,7 @@ Relative output error of the experts on held-out calibration tokens (GPTQ, mean 
 - `results/`: per-variant logs and summaries, `usage_summary.json`, `expert_counts.json`, `eval.log`, `gptq*.log`. No weights or datasets.
 
 Third-party: codeparrot-clean-valid (GitHub code, mixed licences, used only for measurement); UltraChat 200k (MIT); others as in Part 11.
+
+## Part 11c: the same recipe on Qwen4-35B-A3B
+
+See [`../qwen4-2bit/README.md`](../qwen4-2bit/README.md). Short version: with its n-gram table on SSD, a 2.25-bpw Qwen4 runs in ~13 GiB on one GB10 and decodes at 70 tok/s. The table can go to 4 bits (and almost 3) with no measurable loss, but 2 bits hurts code. Our GPTQ Q2_0 loses clearly to unsloth's UD-IQ2_XXS (KL 0.41 vs 0.26, HumanEval 140-145 vs 152).
