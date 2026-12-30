@@ -1,0 +1,232 @@
+0.00.723.473 W model has unused tensor blk.0.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.723.501 W model has unused tensor blk.0.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.723.512 W model has unused tensor blk.0.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.723.871 W model has unused tensor blk.1.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.723.894 W model has unused tensor blk.1.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.723.905 W model has unused tensor blk.1.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.217 W model has unused tensor blk.2.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.238 W model has unused tensor blk.2.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.249 W model has unused tensor blk.2.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.572 W model has unused tensor blk.3.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.593 W model has unused tensor blk.3.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.604 W model has unused tensor blk.3.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.912 W model has unused tensor blk.4.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.934 W model has unused tensor blk.4.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.724.944 W model has unused tensor blk.4.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.250 W model has unused tensor blk.5.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.271 W model has unused tensor blk.5.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.281 W model has unused tensor blk.5.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.586 W model has unused tensor blk.6.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.607 W model has unused tensor blk.6.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.617 W model has unused tensor blk.6.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.936 W model has unused tensor blk.7.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.957 W model has unused tensor blk.7.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.725.969 W model has unused tensor blk.7.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.271 W model has unused tensor blk.8.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.292 W model has unused tensor blk.8.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.303 W model has unused tensor blk.8.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.609 W model has unused tensor blk.9.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.631 W model has unused tensor blk.9.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.641 W model has unused tensor blk.9.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.957 W model has unused tensor blk.10.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.979 W model has unused tensor blk.10.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.726.990 W model has unused tensor blk.10.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.329 W model has unused tensor blk.11.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.351 W model has unused tensor blk.11.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.362 W model has unused tensor blk.11.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.682 W model has unused tensor blk.12.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.705 W model has unused tensor blk.12.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.727.716 W model has unused tensor blk.12.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.035 W model has unused tensor blk.13.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.057 W model has unused tensor blk.13.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.068 W model has unused tensor blk.13.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.387 W model has unused tensor blk.14.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.410 W model has unused tensor blk.14.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.420 W model has unused tensor blk.14.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.752 W model has unused tensor blk.15.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.774 W model has unused tensor blk.15.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.728.786 W model has unused tensor blk.15.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.111 W model has unused tensor blk.16.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.132 W model has unused tensor blk.16.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.143 W model has unused tensor blk.16.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.460 W model has unused tensor blk.17.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.483 W model has unused tensor blk.17.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.494 W model has unused tensor blk.17.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.823 W model has unused tensor blk.18.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.845 W model has unused tensor blk.18.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.729.855 W model has unused tensor blk.18.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.188 W model has unused tensor blk.19.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.213 W model has unused tensor blk.19.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.224 W model has unused tensor blk.19.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.549 W model has unused tensor blk.20.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.572 W model has unused tensor blk.20.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.583 W model has unused tensor blk.20.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.911 W model has unused tensor blk.21.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.933 W model has unused tensor blk.21.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.730.945 W model has unused tensor blk.21.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.272 W model has unused tensor blk.22.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.295 W model has unused tensor blk.22.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.306 W model has unused tensor blk.22.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.650 W model has unused tensor blk.23.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.672 W model has unused tensor blk.23.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.731.684 W model has unused tensor blk.23.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.019 W model has unused tensor blk.24.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.042 W model has unused tensor blk.24.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.053 W model has unused tensor blk.24.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.380 W model has unused tensor blk.25.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.403 W model has unused tensor blk.25.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.414 W model has unused tensor blk.25.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.740 W model has unused tensor blk.26.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.763 W model has unused tensor blk.26.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.732.774 W model has unused tensor blk.26.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.119 W model has unused tensor blk.27.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.142 W model has unused tensor blk.27.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.153 W model has unused tensor blk.27.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.483 W model has unused tensor blk.28.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.506 W model has unused tensor blk.28.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.518 W model has unused tensor blk.28.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.848 W model has unused tensor blk.29.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.870 W model has unused tensor blk.29.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.733.882 W model has unused tensor blk.29.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.208 W model has unused tensor blk.30.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.231 W model has unused tensor blk.30.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.242 W model has unused tensor blk.30.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.584 W model has unused tensor blk.31.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.607 W model has unused tensor blk.31.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.618 W model has unused tensor blk.31.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.950 W model has unused tensor blk.32.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.972 W model has unused tensor blk.32.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.734.984 W model has unused tensor blk.32.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.308 W model has unused tensor blk.33.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.331 W model has unused tensor blk.33.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.342 W model has unused tensor blk.33.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.668 W model has unused tensor blk.34.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.690 W model has unused tensor blk.34.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.735.702 W model has unused tensor blk.34.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.052 W model has unused tensor blk.35.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.076 W model has unused tensor blk.35.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.087 W model has unused tensor blk.35.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.424 W model has unused tensor blk.36.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.447 W model has unused tensor blk.36.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.459 W model has unused tensor blk.36.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.834 W model has unused tensor blk.37.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.857 W model has unused tensor blk.37.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.736.869 W model has unused tensor blk.37.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.206 W model has unused tensor blk.38.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.230 W model has unused tensor blk.38.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.242 W model has unused tensor blk.38.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.594 W model has unused tensor blk.39.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.617 W model has unused tensor blk.39.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.630 W model has unused tensor blk.39.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.969 W model has unused tensor blk.40.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.737.992 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.004 W model has unused tensor blk.40.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.338 W model has unused tensor blk.41.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.361 W model has unused tensor blk.41.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.373 W model has unused tensor blk.41.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.709 W model has unused tensor blk.42.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.732 W model has unused tensor blk.42.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.738.743 W model has unused tensor blk.42.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.097 W model has unused tensor blk.43.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.120 W model has unused tensor blk.43.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.132 W model has unused tensor blk.43.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.475 W model has unused tensor blk.44.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.499 W model has unused tensor blk.44.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.511 W model has unused tensor blk.44.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.863 W model has unused tensor blk.45.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.887 W model has unused tensor blk.45.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.739.898 W model has unused tensor blk.45.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.252 W model has unused tensor blk.46.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.277 W model has unused tensor blk.46.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.289 W model has unused tensor blk.46.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.672 W model has unused tensor blk.47.ffn_down_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.697 W model has unused tensor blk.47.ffn_gate_exps.weight (size = 235929600 bytes) -- ignoring
+0.00.740.709 W model has unused tensor blk.47.ffn_up_exps.weight (size = 235929600 bytes) -- ignoring
+0.05.213.106 I cmn          init: llama threadpool init, n_threads = 20
+0.05.327.942 I 
+0.05.328.032 I system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.05.378.375 I kl_divergence: computing over 40 chunks, n_ctx=1024, batch_size=2048, n_seq=2
+0.08.005.167 I kl_divergence: 2.63 seconds per pass - ETA 0.87 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       1.1964 ±    0.0536       0.09992 ±    0.02837       0.11343 ±    0.02852    14.185 ±  1.627 %    96.869 ±  0.771 %
+   2       1.3655 ±    0.0490       0.12442 ±    0.02626       0.23631 ±    0.02500    17.220 ±  1.056 %    93.249 ±  0.785 %
+   3       1.4569 ±    0.0482       0.11762 ±    0.02254       0.27562 ±    0.02181    17.459 ±  0.854 %    91.977 ±  0.694 %
+   4       1.5991 ±    0.0510       0.11108 ±    0.02031       0.28024 ±    0.01863    17.237 ±  0.718 %    90.949 ±  0.635 %
+   5       1.6102 ±    0.0469       0.11062 ±    0.01785       0.26167 ±    0.01647    16.816 ±  0.642 %    91.272 ±  0.558 %
+   6       1.7114 ±    0.0484       0.10937 ±    0.01565       0.24674 ±    0.01408    16.326 ±  0.575 %    90.802 ±  0.522 %
+   7       1.8644 ±    0.0531       0.10743 ±    0.01494       0.26880 ±    0.01362    16.638 ±  0.533 %    89.880 ±  0.504 %
+   8       1.9051 ±    0.0521       0.11544 ±    0.01458       0.27869 ±    0.01301    17.220 ±  0.510 %    89.457 ±  0.480 %
+   9       1.8329 ±    0.0458       0.10640 ±    0.01370       0.27076 ±    0.01210    17.306 ±  0.484 %    89.780 ±  0.447 %
+  10       1.8075 ±    0.0423       0.10765 ±    0.01279       0.27066 ±    0.01145    17.445 ±  0.460 %    89.961 ±  0.420 %
+  11       1.7182 ±    0.0369       0.09925 ±    0.01167       0.24835 ±    0.01047    16.718 ±  0.439 %    90.856 ±  0.384 %
+  12       1.6879 ±    0.0343       0.09471 ±    0.01097       0.24420 ±    0.01009    16.551 ±  0.418 %    91.145 ±  0.363 %
+  13       1.6588 ±    0.0320       0.08664 ±    0.01044       0.24041 ±    0.00971    16.307 ±  0.401 %    91.450 ±  0.343 %
+  14       1.6044 ±    0.0289       0.08254 ±    0.00974       0.22546 ±    0.00907    15.878 ±  0.388 %    92.018 ±  0.320 %
+  15       1.5979 ±    0.0276       0.08125 ±    0.00926       0.22101 ±    0.00859    15.788 ±  0.372 %    92.003 ±  0.310 %
+  16       1.5940 ±    0.0266       0.08227 ±    0.00892       0.21683 ±    0.00820    15.583 ±  0.358 %    92.074 ±  0.299 %
+  17       1.6139 ±    0.0264       0.08139 ±    0.00857       0.21246 ±    0.00779    15.399 ±  0.346 %    92.057 ±  0.290 %
+  18       1.6592 ±    0.0276       0.08246 ±    0.00860       0.22359 ±    0.00778    15.594 ±  0.334 %    91.726 ±  0.287 %
+  19       1.7161 ±    0.0287       0.08178 ±    0.00860       0.22999 ±    0.00764    15.737 ±  0.328 %    91.348 ±  0.285 %
+  20       1.7133 ±    0.0281       0.08577 ±    0.00859       0.23253 ±    0.00761    15.913 ±  0.324 %    91.389 ±  0.277 %
+  21       1.6818 ±    0.0265       0.08486 ±    0.00843       0.22872 ±    0.00742    15.892 ±  0.321 %    91.650 ±  0.267 %
+  22       1.6478 ±    0.0249       0.08394 ±    0.00812       0.22075 ±    0.00714    15.684 ±  0.315 %    91.968 ±  0.256 %
+  23       1.6198 ±    0.0235       0.08354 ±    0.00788       0.21565 ±    0.00698    15.588 ±  0.311 %    92.215 ±  0.247 %
+  24       1.5935 ±    0.0223       0.08328 ±    0.00763       0.21059 ±    0.00678    15.578 ±  0.307 %    92.401 ±  0.239 %
+  25       1.5815 ±    0.0216       0.08197 ±    0.00740       0.20570 ±    0.00656    15.451 ±  0.303 %    92.587 ±  0.232 %
+  26       1.5601 ±    0.0206       0.08159 ±    0.00719       0.20115 ±    0.00637    15.406 ±  0.298 %    92.737 ±  0.225 %
+  27       1.5407 ±    0.0197       0.08223 ±    0.00705       0.19753 ±    0.00627    15.334 ±  0.295 %    92.912 ±  0.218 %
+  28       1.5205 ±    0.0188       0.08120 ±    0.00685       0.19183 ±    0.00607    15.175 ±  0.291 %    93.116 ±  0.212 %
+  29       1.5021 ±    0.0180       0.08026 ±    0.00666       0.18641 ±    0.00589    14.989 ±  0.286 %    93.313 ±  0.205 %
+  30       1.5040 ±    0.0178       0.08556 ±    0.00673       0.19220 ±    0.00596    15.321 ±  0.283 %    93.203 ±  0.203 %
+  31       1.5086 ±    0.0176       0.09172 ±    0.00672       0.19924 ±    0.00594    15.902 ±  0.280 %    92.974 ±  0.203 %
+  32       1.4995 ±    0.0171       0.08965 ±    0.00658       0.19652 ±    0.00580    15.806 ±  0.275 %    93.077 ±  0.199 %
+  33       1.5004 ±    0.0169       0.09461 ±    0.00665       0.20121 ±    0.00585    16.049 ±  0.273 %    92.997 ±  0.197 %
+  34       1.4905 ±    0.0164       0.09314 ±    0.00650       0.19816 ±    0.00572    15.929 ±  0.269 %    93.099 ±  0.192 %
+  35       1.4832 ±    0.0160       0.09378 ±    0.00645       0.19762 ±    0.00568    15.951 ±  0.266 %    93.156 ±  0.189 %
+  36       1.4816 ±    0.0158       0.09529 ±    0.00636       0.19739 ±    0.00561    16.027 ±  0.263 %    93.178 ±  0.186 %
+  37       1.5006 ±    0.0159       0.09452 ±    0.00624       0.19704 ±    0.00548    16.000 ±  0.258 %    93.003 ±  0.186 %
+  38       1.4953 ±    0.0156       0.09462 ±    0.00617       0.19683 ±    0.00540    16.087 ±  0.256 %    93.017 ±  0.183 %
+  39       1.4952 ±    0.0153       0.10001 ±    0.00613       0.20004 ±    0.00536    16.449 ±  0.253 %    92.890 ±  0.182 %
+  40       1.5082 ±    0.0153       0.10032 ±    0.00606       0.20172 ±    0.00529    16.476 ±  0.249 %    92.754 ±  0.181 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   1.508235 ±   0.015326
+Mean PPL(base)                :   1.364272 ±   0.012182
+Cor(ln(PPL(Q)), ln(PPL(base))):  80.62%
+Mean ln(PPL(Q)/PPL(base))     :   0.100320 ±   0.006057
+Mean PPL(Q)/PPL(base)         :   1.105524 ±   0.006696
+Mean PPL(Q)-PPL(base)         :   0.143964 ±   0.009069
+
+====== KL divergence statistics ======
+Mean    KLD:   0.201723 ±   0.005287
+Maximum KLD:  15.808523
+99.9%   KLD:   8.138844
+99.0%   KLD:   4.004609
+95.0%   KLD:   1.145582
+90.0%   KLD:   0.409469
+Median  KLD:   0.000690
+10.0%   KLD:   0.000003
+ 5.0%   KLD:   0.000000
+ 1.0%   KLD:  -0.000001
+ 0.1%   KLD:  -0.000004
+Minimum KLD:  -0.000042
+
+====== Token probability statistics ======
+Mean    Δp: -2.693 ± 0.114 %
+Maximum Δp: 99.937%
+99.9%   Δp: 84.457%
+99.0%   Δp: 38.725%
+95.0%   Δp:  5.845%
+90.0%   Δp:  0.764%
+75.0%   Δp:  0.009%
+Median  Δp: -0.001%
+25.0%   Δp: -0.189%
+10.0%   Δp: -7.757%
+ 5.0%   Δp: -28.263%
+ 1.0%   Δp: -84.765%
+ 0.1%   Δp: -99.227%
+Minimum Δp: -99.995%
+RMS Δp    : 16.476 ± 0.249 %
+Same top p: 92.754 ± 0.181 %
+

@@ -1,0 +1,85 @@
+04:39:48 exact base: Final estimate: PPL = 2.4757 | groups: Final estimate: PPL = 2.4812 | groups loaded: 0
+04:39:48 u2v2 shard build
+{"name": "u2v2", "expert_bpw": 2.25, "expert_GB": 33.9738624, "counts": {"q1_0": 0, "q2_0": 24576, "q3_k": 0}, "shard_bytes": 33974076480}
+04:40:31 u2v2 ppl start
+04:42:31 u2v2 ppl Final estimate: PPL = 3.8909 +/- 0.04180
+04:42:31 u2v2 kld start
+04:43:13 u2v2 kld Mean    KLD:   0.414670 ±   0.008146 | Same top p: 80.202 ± 0.360 %
+04:44:11 u2v2 code Mean    KLD:   0.171831 ±   0.004599
+04:44:11 u2v2 bench start
+04:44:30 u2v2 bench [(512, 0, 1255.4), (0, 128, 42.8)]
+04:44:45 u2v2 he start
+04:59:47 u2v2 he {"model": "p11bport", "n": 164, "passed": 151, "pass@1": 0.9207317073170732, "completion_tokens": 34567, "median_decode_tps": 41.38650384636741}
+04:59:52 u2v2 done
+04:59:53 A-same-size shard build
+04:59:58 u2v2-rand3 shard build
+{"name": "u2v2-rand3", "expert_bpw": 2.25, "expert_GB": 33.9738624, "counts": {"q1_0": 0, "q2_0": 24576, "q3_k": 0}, "shard_bytes": 33974504448}
+05:00:38 u2v2-rand3 ppl start
+05:02:58 u2v2-rand3 ppl Final estimate: PPL = 3.8929 +/- 0.04185
+05:02:58 u2v2-rand3 kld start
+05:03:58 u2v2-rand3 kld Mean    KLD:   0.415716 ±   0.008163 | Same top p: 80.276 ± 0.359 %
+05:05:05 u2v2-rand3 code Mean    KLD:   0.171275 ±   0.004579
+05:05:05 u2v2-rand3 done
+05:05:06 A-same-size shard build
+{"name": "A-same-size", "expert_bpw": 2.2457682291666665, "expert_GB": 33.9099648, "counts": {"q1_0": 6144, "q2_0": 14016, "q3_k": 4416}, "shard_bytes": 33910606848}
+05:05:49 A-same-size ppl start
+05:08:05 A-same-size ppl Final estimate: PPL = 3.9007 +/- 0.04170
+05:08:05 A-same-size kld start
+05:08:48 A-same-size kld Mean    KLD:   0.405716 ±   0.008306 | Same top p: 80.749 ± 0.356 %
+05:09:54 A-same-size code Mean    KLD:   0.112578 ±   0.003532
+05:09:54 A-same-size bench start
+05:10:15 A-same-size bench [(512, 0, 888.8), (0, 128, 34.3)]
+05:10:30 A-same-size he start
+05:29:18 A-same-size he {"model": "p11bport", "n": 164, "passed": 153, "pass@1": 0.9329268292682927, "completion_tokens": 34373, "median_decode_tps": 33.00288403736894}
+05:29:23 A-same-size done
+05:29:24 B-1.69 shard build
+{"name": "B-1.69", "expert_bpw": 1.6875, "expert_GB": 25.4803968, "counts": {"q1_0": 12288, "q2_0": 12288, "q3_k": 0}, "shard_bytes": 25480824864}
+05:29:49 B-1.69 ppl start
+05:31:45 B-1.69 ppl Final estimate: PPL = 4.6215 +/- 0.05201
+05:31:45 B-1.69 kld start
+05:32:22 B-1.69 kld Mean    KLD:   0.621232 ±   0.010958 | Same top p: 75.253 ± 0.390 %
+05:33:16 B-1.69 code Mean    KLD:   0.201723 ±   0.005287
+05:33:16 B-1.69 bench start
+05:33:33 B-1.69 bench [(512, 0, 1056.6), (0, 128, 40.4)]
+05:33:48 B-1.69 he start
+05:48:54 B-1.69 he {"model": "p11bport", "n": 164, "passed": 151, "pass@1": 0.9207317073170732, "completion_tokens": 32597, "median_decode_tps": 39.13870302699619}
+05:48:59 B-1.69 done
+05:49:00 A0-1.97 shard build
+{"name": "A0-1.97", "expert_bpw": 1.96875, "expert_GB": 29.7271296, "counts": {"q1_0": 6144, "q2_0": 18432, "q3_k": 0}, "shard_bytes": 29727557664}
+05:49:33 A0-1.97 ppl start
+05:51:27 A0-1.97 ppl Final estimate: PPL = 4.0215 +/- 0.04372
+05:51:27 A0-1.97 kld start
+05:52:15 A0-1.97 kld Mean    KLD:   0.467563 ±   0.009095 | Same top p: 79.126 ± 0.367 %
+05:53:09 A0-1.97 code Mean    KLD:   0.173536 ±   0.004659
+05:53:09 A0-1.97 bench start
+05:53:34 A0-1.97 bench [(512, 0, 1035.5), (0, 128, 39.9)]
+05:53:49 A0-1.97 he start
+06:09:12 A0-1.97 he {"model": "p11bport", "n": 164, "passed": 151, "pass@1": 0.9207317073170732, "completion_tokens": 32272, "median_decode_tps": 38.60922449882092}
+06:09:17 A0-1.97 done
+06:09:18 B3-1.71 shard build
+{"name": "B3-1.71", "expert_bpw": 1.7086588541666667, "expert_GB": 25.7998848, "counts": {"q1_0": 13536, "q2_0": 9792, "q3_k": 1248}, "shard_bytes": 25800526848}
+06:09:44 B3-1.71 ppl start
+06:11:42 B3-1.71 ppl Final estimate: PPL = 4.7938 +/- 0.05419
+06:11:42 B3-1.71 kld start
+06:12:22 B3-1.71 kld Mean    KLD:   0.657699 ±   0.011307 | Same top p: 74.217 ± 0.395 %
+06:13:24 B3-1.71 code Mean    KLD:   0.179808 ±   0.004935
+06:13:24 B3-1.71 bench start
+06:13:43 B3-1.71 bench [(512, 0, 893.3), (0, 128, 35.5)]
+06:13:58 B3-1.71 he start
+06:27:46 B3-1.71 he {"model": "p11bport", "n": 164, "passed": 147, "pass@1": 0.8963414634146342, "completion_tokens": 25189, "median_decode_tps": 34.419033195833705}
+06:27:51 B3-1.71 done
+06:27:52 ista-native bench start
+06:28:19 ista-native bench [(512, 0, 1300.9), (0, 128, 43.6)]
+06:28:19 ista-native done
+06:28:19 queue done
+06:55:25 A-random shard build
+{"name": "A-random", "expert_bpw": 2.2457682291666665, "expert_GB": 33.9099648, "counts": {"q1_0": 6144, "q2_0": 14016, "q3_k": 4416}, "shard_bytes": 33910606848}
+06:56:07 A-random ppl start
+06:58:27 A-random ppl Final estimate: PPL = 4.4010 +/- 0.04865
+06:58:27 A-random kld start
+06:59:26 A-random kld Mean    KLD:   0.564797 ±   0.009875 | Same top p: 76.068 ± 0.385 %
+07:00:38 A-random code Mean    KLD:   0.246207 ±   0.006020
+07:00:53 A-random he start
+07:18:56 A-random he {"model": "p11bport", "n": 164, "passed": 148, "pass@1": 0.9024390243902439, "completion_tokens": 33593, "median_decode_tps": 33.58437533782566}
+07:19:01 A-random done
+07:19:02 queue3 done
