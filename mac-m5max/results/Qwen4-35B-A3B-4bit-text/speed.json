@@ -1,0 +1,22 @@
+{
+ "model": "Qwen4-35B-A3B-4bit-text",
+ "load_s": 3.0,
+ "weights_active_GB": 31.26,
+ "disk_GB": 31.26,
+ "speed": {
+  "ctx256": {
+   "prompt_tokens": 256,
+   "prefill_tps": 1992.3,
+   "decode_tps": 82.2,
+   "gen_tokens": 128,
+   "peak_mem_GB": 31.98
+  },
+  "ctx4096": {
+   "prompt_tokens": 4096,
+   "prefill_tps": 4070.9,
+   "decode_tps": 80.0,
+   "gen_tokens": 128,
+   "peak_mem_GB": 33.42
+  }
+ }
+}

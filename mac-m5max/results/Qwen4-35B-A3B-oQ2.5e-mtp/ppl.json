@@ -1,0 +1,8 @@
+{
+ "wikitext2_ppl": 6.937,
+ "chunks": 40,
+ "ctx": 2048,
+ "scored_tokens": 40960,
+ "seconds": 20.6,
+ "peak_mem_GB": 30.03
+}

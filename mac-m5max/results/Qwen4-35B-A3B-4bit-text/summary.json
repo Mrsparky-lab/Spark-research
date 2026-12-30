@@ -1,0 +1,38 @@
+{
+ "model": "Qwen4-35B-A3B-4bit-text",
+ "load_s": 3.0,
+ "weights_active_GB": 31.26,
+ "disk_GB": 31.26,
+ "speed": {
+  "ctx256": {
+   "prompt_tokens": 256,
+   "prefill_tps": 1992.3,
+   "decode_tps": 82.2,
+   "gen_tokens": 128,
+   "peak_mem_GB": 31.98
+  },
+  "ctx4096": {
+   "prompt_tokens": 4096,
+   "prefill_tps": 4070.9,
+   "decode_tps": 80.0,
+   "gen_tokens": 128,
+   "peak_mem_GB": 33.42
+  }
+ },
+ "ppl": {
+  "wikitext2_ppl": 7.3041,
+  "chunks": 40,
+  "ctx": 2048,
+  "scored_tokens": 40960,
+  "seconds": 21.0,
+  "peak_mem_GB": 34.87
+ },
+ "he": {
+  "n": 164,
+  "passed": 148,
+  "pass@1": 0.9024,
+  "completion_tokens": 35627,
+  "median_decode_tps": 90.1,
+  "note": "tests run with the venv python 3.12 under sandbox-exec (no network, writes only to sbx)"
+ }
+}

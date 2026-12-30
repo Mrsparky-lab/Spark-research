@@ -1,0 +1,22 @@
+{
+ "model": "Qwen4-35B-A3B-oQ2.5e-mtp",
+ "load_s": 2.5,
+ "weights_active_GB": 26.43,
+ "disk_GB": 27.83,
+ "speed": {
+  "ctx256": {
+   "prompt_tokens": 256,
+   "prefill_tps": 2182.3,
+   "decode_tps": 80.7,
+   "gen_tokens": 128,
+   "peak_mem_GB": 27.13
+  },
+  "ctx4096": {
+   "prompt_tokens": 4096,
+   "prefill_tps": 4165.9,
+   "decode_tps": 73.7,
+   "gen_tokens": 128,
+   "peak_mem_GB": 28.58
+  }
+ }
+}

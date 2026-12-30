@@ -1,0 +1,1 @@
+{"device": "Device(gpu, 0)", "mlx": "0.33.0", "array_GiB": 2.0, "read_GBps_median": 552.6, "read_GBps_best": 559.4, "copy_GBps_median": 532.7, "copy_GBps_best": 538.2, "matmul_float16_TFLOPs": 60.5, "matmul_bfloat16_TFLOPs": 59.9, "matmul_float32_TFLOPs": 42.7, "q4_matvec_effective_GBps": 359.3, "peak_mem_GB": 6.44}
