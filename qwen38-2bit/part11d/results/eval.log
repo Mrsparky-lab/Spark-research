@@ -1,0 +1,61 @@
+07:32:02 llama-v1 server up, args: 
+07:33:48 llama-v1 speed {"decode_code_median": 41.4, "decode_chat_median": 41.3, "prefill_median_tps": 1132.1}
+07:33:48 llama-v1 done
+07:40:30 strata-v1 server failed
+07:41:01 strata-v1-mtp server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream
+07:42:00 strata-v1-mtp speed {"decode_code_median": 89.1, "decode_chat_median": 75.0, "prefill_median_tps": 2039.5}
+07:42:00 strata-v1-mtp he start
+07:47:09 strata-v1-mtp he {"model": "p11dport", "n": 164, "passed": 154, "pass@1": 0.9390243902439024, "completion_tokens": 29985, "median_decode_tps": 122.2}
+07:47:09 strata-v1-mtp done
+07:47:54 llama-v1-mtp server up, args: -md ~/p11d/models/mtp/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 2
+07:49:10 llama-v1-mtp speed {"decode_code_median": 69.1, "decode_chat_median": 57.5, "prefill_median_tps": 1045.0}
+07:49:10 llama-v1-mtp done
+07:49:39 strata-v1-nodraft server up, args: --spec 2 --lookup-max-t 0
+07:51:12 strata-v1-nodraft speed {"decode_code_median": 47.9, "decode_chat_median": 45.6, "prefill_median_tps": 2022.4}
+07:51:12 strata-v1-nodraft done
+07:51:37 strata-v1-df2 (DFlash2 not engaged: server dropped it, rerun) server up, args: --draft dflash2 --draft-model ~/p11d/strata/df2/qwen3.8-flash-next-dflash2.q4_0.pack --draft-fallback none --spec 6 --draft-conf 0.35
+07:53:10 strata-v1-df2 (DFlash2 not engaged: server dropped it, rerun) speed {"decode_code_median": 46.9, "decode_chat_median": 45.7, "prefill_median_tps": 2047.6}
+07:53:10 strata-v1-df2 (DFlash2 not engaged: server dropped it, rerun) done
+07:58:05 strata-v1-df2 server up, args: --draft dflash2 --draft-model ~/p11d/strata/dflash2/qwen3.8-flash-next-dflash2.q4_0.pack --draft-fallback none --spec 6 --draft-conf 0.35
+07:58:59 strata-v1-df2 speed {"decode_code_median": 104.0, "decode_chat_median": 69.4, "prefill_median_tps": 2006.8}
+07:58:59 strata-v1-df2 done
+07:59:49 llama-mixA server up, args: --shard ~/p11b/keep/Qwen3.8-Flash-Next-P11b-mixA-experts-2.25bpw.gguf
+08:02:05 llama-mixA speed {"decode_code_median": 32.3, "decode_chat_median": 33.0, "prefill_median_tps": 771.5}
+08:02:05 llama-mixA done
+08:34:29 llama-iq2xs server up, args: 
+08:36:39 llama-iq2xs speed {"decode_code_median": 33.4, "decode_chat_median": 33.4, "prefill_median_tps": 1006.0}
+08:36:39 llama-iq2xs done
+08:36:49 llama-iq2xs-mtp server up, args: -md ~/p11d/models/mtp/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 2
+08:38:16 llama-iq2xs-mtp speed {"decode_code_median": 57.5, "decode_chat_median": 50.1, "prefill_median_tps": 945.9}
+08:38:16 llama-iq2xs-mtp done
+08:38:47 strata-iq2xs-mtp server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream
+08:39:46 strata-iq2xs-mtp speed {"decode_code_median": 94.1, "decode_chat_median": 63.9, "prefill_median_tps": 1897.6}
+08:39:46 strata-iq2xs-mtp he start
+08:45:44 strata-iq2xs-mtp he {"model": "p11dport", "n": 164, "passed": 156, "pass@1": 0.9512195121951219, "completion_tokens": 34770, "median_decode_tps": 118.3}
+08:45:44 strata-iq2xs-mtp done
+08:46:30 strata-iq2xs-df2 server up, args: --draft dflash2 --draft-model ~/p11d/strata/dflash2/qwen3.8-flash-next-dflash2.q4_0.pack --draft-fallback none --spec 6 --draft-conf 0.35
+08:47:30 strata-iq2xs-df2 speed {"decode_code_median": 93.7, "decode_chat_median": 63.4, "prefill_median_tps": 1892.4}
+08:47:30 strata-iq2xs-df2 done
+08:48:15 strata-v1-df2-he server up, args: --draft dflash2 --draft-model ~/p11d/strata/dflash2/qwen3.8-flash-next-dflash2.q4_0.pack --draft-fallback none --spec 6 --draft-conf 0.35
+08:49:10 strata-v1-df2-he speed {"decode_code_median": 103.1, "decode_chat_median": 68.5, "prefill_median_tps": 2006.2}
+08:49:10 strata-v1-df2-he he start
+08:53:59 strata-v1-df2-he he {"model": "p11dport", "n": 164, "passed": 154, "pass@1": 0.9390243902439024, "completion_tokens": 29985, "median_decode_tps": 133.5}
+08:53:59 strata-v1-df2-he done
+08:54:04 relic-v1-mtp server failed
+08:54:09 poly-v1-mtp server failed
+08:54:45 strata-v1-mtp-lean server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream --conversation-cache-mib 0
+08:55:42 strata-v1-mtp-lean speed {"decode_code_median": 103.7, "decode_chat_median": 69.0, "prefill_median_tps": 1576.6}
+08:55:42 strata-v1-mtp-lean done
+08:58:02 poly-v1-mtp server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream --conversation-cache-mib 0
+08:59:00 poly-v1-mtp speed {"decode_code_median": 96.9, "decode_chat_median": 64.6, "prefill_median_tps": 1827.2}
+08:59:00 poly-v1-mtp he start
+09:04:29 poly-v1-mtp he {"model": "p11dport", "n": 164, "passed": 152, "pass@1": 0.926829268292683, "completion_tokens": 30601, "median_decode_tps": 124.5}
+09:04:29 poly-v1-mtp done
+09:04:59 relic-v1-mtp server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream --conversation-cache-mib 0
+09:05:53 relic-v1-mtp speed {"decode_code_median": 102.7, "decode_chat_median": 73.5, "prefill_median_tps": 2030.6}
+09:05:53 relic-v1-mtp he start
+09:10:47 relic-v1-mtp he {"model": "p11dport", "n": 164, "passed": 153, "pass@1": 0.9329268292682927, "completion_tokens": 30432, "median_decode_tps": 134.1}
+09:10:47 relic-v1-mtp done
+09:11:17 strata-v1-mtp-lean2 server up, args: --spec 4 --spec-min-p 0.5 --mtp ~/p11d/strata/mtp/rt --mtp-q4 all --mtp-hnorm stream --conversation-cache-mib 0
+09:12:14 strata-v1-mtp-lean2 speed {"decode_code_median": 103.3, "decode_chat_median": 68.9, "prefill_median_tps": 1773.0}
+09:12:14 strata-v1-mtp-lean2 done

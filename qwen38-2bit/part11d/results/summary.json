@@ -1,0 +1,255 @@
+{
+ "llama-iq2xs-mtp": {
+  "code_tps": 57.5,
+  "chat_tps": 50.1,
+  "prefill_tps": 946,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 70.0,
+  "peak_ram_gb": 4.3,
+  "min_memavail_gb": 68.2
+ },
+ "llama-iq2xs": {
+  "code_tps": 33.4,
+  "chat_tps": 33.4,
+  "prefill_tps": 1006,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 68.0,
+  "peak_ram_gb": 52.1,
+  "min_memavail_gb": 72.5
+ },
+ "llama-mixA": {
+  "code_tps": 32.3,
+  "chat_tps": 33.0,
+  "prefill_tps": 772,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 72.0,
+  "peak_ram_gb": 43.5,
+  "min_memavail_gb": 82.2
+ },
+ "llama-v1-mtp": {
+  "code_tps": 69.1,
+  "chat_tps": 57.5,
+  "prefill_tps": 1045,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 74.0,
+  "peak_ram_gb": 47.7,
+  "min_memavail_gb": 77.8
+ },
+ "llama-v1": {
+  "code_tps": 41.4,
+  "chat_tps": 41.3,
+  "prefill_tps": 1132,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 69.0,
+  "peak_ram_gb": 46.5,
+  "min_memavail_gb": 79.0
+ },
+ "poly-v1-mtp": {
+  "code_tps": 96.9,
+  "chat_tps": 64.6,
+  "prefill_tps": 1827,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 79.0,
+  "peak_ram_gb": 72.7,
+  "min_memavail_gb": 52.7,
+  "humaneval": "152/164"
+ },
+ "relic-v1-mtp": {
+  "code_tps": 102.7,
+  "chat_tps": 73.5,
+  "prefill_tps": 2031,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 79.0,
+  "peak_ram_gb": 76.2,
+  "min_memavail_gb": 49.3,
+  "humaneval": "153/164"
+ },
+ "strata-iq2xs-df2": {
+  "code_tps": 93.7,
+  "chat_tps": 63.4,
+  "prefill_tps": 1892,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 79.0,
+  "peak_ram_gb": 86.1,
+  "min_memavail_gb": 38.8
+ },
+ "strata-iq2xs-mtp": {
+  "code_tps": 94.1,
+  "chat_tps": 63.9,
+  "prefill_tps": 1898,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 82.0,
+  "peak_ram_gb": 31.2,
+  "min_memavail_gb": 37.1,
+  "humaneval": "156/164"
+ },
+ "strata-v1-df2-he": {
+  "code_tps": 103.1,
+  "chat_tps": 68.5,
+  "prefill_tps": 2006,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 80.0,
+  "peak_ram_gb": 78.5,
+  "min_memavail_gb": 46.3,
+  "humaneval": "154/164"
+ },
+ "strata-v1-df2-notengaged": {
+  "code_tps": 46.9,
+  "chat_tps": 45.7,
+  "prefill_tps": 2048,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 75.0,
+  "peak_ram_gb": 78.6,
+  "min_memavail_gb": 47.1
+ },
+ "strata-v1-df2": {
+  "code_tps": 104.0,
+  "chat_tps": 69.4,
+  "prefill_tps": 2007,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 69.0,
+  "peak_ram_gb": 79.4,
+  "min_memavail_gb": 46.3
+ },
+ "strata-v1-mtp-lean": {
+  "code_tps": 103.7,
+  "chat_tps": 69.0,
+  "prefill_tps": 1577,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 76.0,
+  "peak_ram_gb": 77.0,
+  "min_memavail_gb": 48.7
+ },
+ "strata-v1-mtp-lean2": {
+  "code_tps": 103.3,
+  "chat_tps": 68.9,
+  "prefill_tps": 1773,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 79.0,
+  "peak_ram_gb": 76.8,
+  "min_memavail_gb": 49.0
+ },
+ "strata-v1-mtp": {
+  "code_tps": 89.1,
+  "chat_tps": 75.0,
+  "prefill_tps": 2040,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 78.0,
+  "peak_ram_gb": 78.9,
+  "min_memavail_gb": 46.3,
+  "humaneval": "154/164"
+ },
+ "strata-v1-nodraft": {
+  "code_tps": 47.9,
+  "chat_tps": 45.6,
+  "prefill_tps": 2022,
+  "prefill_prompt_tokens": [
+   3422,
+   3586,
+   3513
+  ],
+  "gpu_temp_max": 77.0,
+  "peak_ram_gb": 78.2,
+  "min_memavail_gb": 47.4
+ },
+ "strata-v1": {
+  "gpu_temp_max": 43.0,
+  "peak_ram_gb": 1.1,
+  "min_memavail_gb": 124.3
+ },
+ "vllm-fp4-try1-guardtrip": {
+  "gpu_temp_max": 62.0,
+  "peak_ram_gb": 97.3,
+  "min_memavail_gb": 28.4
+ },
+ "vllm-fp4-try2-guardtrip": {
+  "gpu_temp_max": 69.0,
+  "peak_ram_gb": 56.8,
+  "min_memavail_gb": 25.3
+ },
+ "vllm-fp4-try3-guardtrip": {
+  "gpu_temp_max": 48.0,
+  "peak_ram_gb": 117.5,
+  "min_memavail_gb": 8.3
+ },
+ "vllm-fp4-try4-guardtrip": {
+  "gpu_temp_max": 52.0,
+  "peak_ram_gb": 122.0,
+  "min_memavail_gb": 3.6
+ },
+ "vllm-fp4-try5-guardtrip": {
+  "gpu_temp_max": 47.0,
+  "peak_ram_gb": 101.3,
+  "min_memavail_gb": 24.4
+ },
+ "vllm-fp4-try6-guardtrip": {
+  "gpu_temp_max": 53.0,
+  "peak_ram_gb": 111.8,
+  "min_memavail_gb": 13.9
+ },
+ "vllm-fp4-try7-guardtrip": {
+  "gpu_temp_max": 46.0,
+  "peak_ram_gb": 99.5,
+  "min_memavail_gb": 25.5
+ }
+}

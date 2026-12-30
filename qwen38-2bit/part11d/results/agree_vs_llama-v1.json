@@ -1,0 +1,162 @@
+{
+ "llama-v1-mtp": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 41.5,
+  "mean_prefix_frac": 0.65,
+  "prefix_words": [
+   61,
+   79,
+   74,
+   28,
+   4,
+   10,
+   10,
+   66
+  ]
+ },
+ "strata-v1-nodraft": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "strata-v1-mtp": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "strata-v1-df2": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "strata-v1-df2-he": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "strata-v1-mtp-lean": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "strata-v1-mtp-lean2": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 35.6,
+  "mean_prefix_frac": 0.621,
+  "prefix_words": [
+   61,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   66
+  ]
+ },
+ "poly-v1-mtp": {
+  "identical": 3,
+  "of": 8,
+  "mean_prefix_words": 42.9,
+  "mean_prefix_frac": 0.663,
+  "prefix_words": [
+   58,
+   79,
+   74,
+   28,
+   4,
+   5,
+   10,
+   85
+  ]
+ },
+ "relic-v1-mtp": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 43.1,
+  "mean_prefix_frac": 0.723,
+  "prefix_words": [
+   58,
+   79,
+   74,
+   28,
+   4,
+   5,
+   31,
+   66
+  ]
+ },
+ "llama-mixA": {
+  "identical": 1,
+  "of": 8,
+  "mean_prefix_words": 11.4,
+  "mean_prefix_frac": 0.248,
+  "prefix_words": [
+   17,
+   0,
+   0,
+   28,
+   27,
+   1,
+   1,
+   17
+  ]
+ }
+}

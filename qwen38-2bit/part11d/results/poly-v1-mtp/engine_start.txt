@@ -1,0 +1,1 @@
+[strata] 2026-12-30 08:57:38 engine started: ~/p11d/src/PolyStrata/out-spark/engine/strata --serve --pack ~/p11d/strata/packs/v1-PolyStrata --native ~/p11d/models/v1/Qwen3.8-Flash-Next-P11-gptq-Q2_0-00001-of-00002.gguf --mmap-experts --expert-profile terminal/data/expert-profile.bin --expert-cache auto --prefill auto:32768 --max-context 16384 --kv int8 --c

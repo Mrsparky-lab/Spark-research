@@ -1,0 +1,50 @@
+{
+ "llama-iq2xs-mtp": {
+  "identical": 4,
+  "of": 8,
+  "mean_prefix_words": 39.5,
+  "mean_prefix_frac": 0.658,
+  "prefix_words": [
+   19,
+   55,
+   10,
+   28,
+   68,
+   25,
+   14,
+   97
+  ]
+ },
+ "strata-iq2xs-mtp": {
+  "identical": 2,
+  "of": 8,
+  "mean_prefix_words": 31.9,
+  "mean_prefix_frac": 0.518,
+  "prefix_words": [
+   19,
+   3,
+   10,
+   28,
+   68,
+   25,
+   11,
+   91
+  ]
+ },
+ "strata-iq2xs-df2": {
+  "identical": 2,
+  "of": 8,
+  "mean_prefix_words": 31.9,
+  "mean_prefix_frac": 0.518,
+  "prefix_words": [
+   19,
+   3,
+   10,
+   28,
+   68,
+   25,
+   11,
+   91
+  ]
+ }
+}

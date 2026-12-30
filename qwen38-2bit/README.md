@@ -255,3 +255,93 @@ Third-party: codeparrot-clean-valid (GitHub code, mixed licences, used only for 
 ## Part 11c: the same recipe on Qwen4-35B-A3B
 
 See [`../qwen4-2bit/README.md`](../qwen4-2bit/README.md). Short version: with its n-gram table on SSD, a 2.25-bpw Qwen4 runs in ~13 GiB on one GB10 and decodes at 70 tok/s. The table can go to 4 bits (and almost 3) with no measurable loss, but 2 bits hurts code. Our GPTQ Q2_0 loses clearly to unsloth's UD-IQ2_XXS (KL 0.41 vs 0.26, HumanEval 140-145 vs 152).
+
+---
+
+# Part 11d, pilot, draft: faster engines for our ~2-bit Qwen3.8-Flash-Next on ONE Spark
+
+**Status: pilot / draft.** One morning (30 Dec 2026), one GB10 (the worker Spark), one run per cell (HumanEval) and three samples per speed cell (medians). Everything is measured unless marked *quoted*. HumanEval differences of 2-3 problems out of 164 are within noise.
+
+## Question
+
+Part 11 ran everything on llama.cpp (Q2_0 43 tok/s, IQ2_XS 34, 5.25-bit reference 29). Do the GB10-tuned engines of the Strata family run **the same files** faster, with or without their draft models, and without hurting quality? And how does NVIDIA's QAD 4-bit build compare on one Spark?
+
+## What ran
+
+- **Builds** (no weights were changed or converted):
+  - **ours v1** (Part 11 GPTQ Q2_0, 2.25-bpw experts, 37.6 GB + the shared 28.8 GB n-gram table shard);
+  - **unsloth UD-IQ2_XS** (2.80-bpw experts). Its n-gram table shard has the same tensor bytes as ISTA's (SHA-256 of the 28.8 GB tensor data identical), so all builds share one table;
+  - **ours mixA** (Part 11b, same size, usage-based 1/2/3-4-bit experts) on llama.cpp only: its expert groups need the Part 11b engine patch, which no other engine has.
+- **Engines**, all built from source on the Spark (CUDA 13.0, sm_121):
+  - **llama.cpp** `836b3d2` (Part 11 build), `-ngl 99 -lm mmap -lzm on -fa on`, 16K context. Drafter: the model's own MTP head (unsloth `mtp-Qwen3.8-Flash-Next-Q8_0.gguf`, `--spec-type draft-mtp --spec-draft-n-max 2`). The `shared-` variant of that head did not load in this build (missing `token_embd`).
+  - **Strata** (Niko1221/Strata, MIT) `60ae5d1`, engine 0.1.98, with its own GB10 defaults (18 "SM121" speed switches, `--mmap-experts`, 32K prompt chunk, int8 KV, 16K context). The GGUF experts and table are read **in place**; the pack step (`iq_pack.py --compat-bf16`) only rounds 195 small Q8_0 hyper-connection projections to BF16 for the CPU side (on NVIDIA the engine reads the file's Q8_0 values by default, per its docs). Drafters: the base model's MTP layer (`mtp_fetch.py` → Q2_0 experts, `--spec 4 --mtp-q4 all --mtp-hnorm stream`) and **DFlash2** (incoai/Qwen3.8-Flash-Next-DFlash2, Apache-2.0, pinned revision, Q4_0 pack with SHA-256 matching Strata's pin; `--spec 6 --draft-conf 0.35`).
+  - **strata-relic** (KyokoTanaami, MIT): its patch on Strata `7c98495` (engine 0.1.89) plus its Linux GCC fix. It targets Qwen4 on a 12 GB card, but it is a Strata fork, so the default Qwen3.8-Flash-Next path builds and runs. Its Windows-only parts (n-gram heads in RAM, ranked host memory) do nothing on Linux.
+  - **PolyStrata** (simplexai-labs, MIT) `3a85be5`: on GB10 only its copy of the Strata engine (0.1.66) is supported; the strata-poly engine is not, per its own docs.
+  - **vLLM** (community container `eugr/spark-vllm-b12x`, the one named on NVIDIA's model card) for `nvidia/Qwen3.8-Flash-Next-FP4-Local` (revision `3c1a551`).
+- **Same client for every engine** (`part11d/code/speed.py`, OpenAI chat API, streaming, greedy, thinking off): decode tok/s on a 512-token code answer and a 512-token chat answer (median of 3, after a warm-up), prefill tok/s on ~3.5K-token WikiText prompts with a fresh prefix each time (median of 3), and 8 fixed prompts (4 code, 4 chat, 128 tokens) for greedy agreement. HumanEval 164: the Part 11 harness (`humaneval_run.py`, greedy, thinking off, sandboxed tests).
+- **Memory** is "in use at peak" = idle free memory (~117 GB on this Spark) minus the lowest MemAvailable during the run (1 s samples). It includes the KV cache and Strata's conversation cache.
+- Guards: one GPU job at a time; every job was stopped if free memory fell below 30 GB. GPU peaked at 82 C; no thermal zone passed 90 C.
+
+## Results
+
+Decode is tok/s for one stream. "Same as llama.cpp" counts identical 128-token greedy answers out of 8 against **llama.cpp without a drafter on the same file**, with the mean share of the reference answer that matches word for word before the first difference.
+
+| engine | build (expert bpw) | drafter | memory at peak | decode code / chat | prefill (3.5K) | draft acceptance | HumanEval | same as llama.cpp |
+|---|---|---|---|---|---|---|---|---|
+| llama.cpp | ours v1 Q2_0 (2.25) | none | 38 GB | 41.4 / 41.3 | 1,132 | n/a | 154 (Part 11) | reference |
+| llama.cpp | ours v1 | MTP | 39 GB | 69.1 / 57.5 | 1,045 | n/a | not run | 4/8, 65% |
+| Strata 0.1.98 | ours v1 | none | 70 GB | 47.9 / 45.6 | 2,022 | n/a | not run | 4/8, 62% |
+| **Strata 0.1.98** | **ours v1** | **MTP** | 71 GB | **89.1 / 75.0** (repeats: 103.7 / 69.0, 103.3 / 68.9) | **2,040** | 0.87 | **154/164** | 4/8, 62% |
+| Strata 0.1.98 | ours v1 | DFlash2 | 71 GB | 104.0 / 69.4 (repeat 103.1 / 68.5) | 2,007 | 0.59 | 154/164 | 4/8, 62% |
+| strata-relic (0.1.89) | ours v1 | MTP | 68 GB | 102.7 / 73.5 | 2,031 | 0.84 | 153/164 | 4/8, 72% |
+| PolyStrata (0.1.66) | ours v1 | MTP | 64 GB | 96.9 / 64.6 | 1,827 | 0.84 | 152/164 | 3/8, 66% |
+| llama.cpp | ours mixA (2.25, Part 11b) | none | ~35 GB | 32.3 / 33.0 | 772 | n/a | 153 (Part 11b) | different weights |
+| llama.cpp | unsloth IQ2_XS (2.80) | none | 45 GB | 33.4 / 33.4 | 1,006 | n/a | 154 (Part 11) | reference |
+| llama.cpp | unsloth IQ2_XS | MTP | 49 GB | 57.5 / 50.1 | 946 | n/a | not run | 4/8, 66% |
+| **Strata 0.1.98** | **unsloth IQ2_XS** | **MTP** | 80 GB | **94.1 / 63.9** | 1,898 | 0.86 | **156/164** | 2/8, 52% |
+| Strata 0.1.98 | unsloth IQ2_XS | DFlash2 | 78 GB | 93.7 / 63.4 | 1,892 | n/a | not run | 2/8, 52% |
+| vLLM (b12x) | NVIDIA FP4-Local (QAD NVFP4, ~4.5) | none / MTP | **did not fit our 30 GB free-memory rule** | n/a | n/a | n/a | n/a | n/a |
+
+Raw numbers: `part11d/results/` (`summary.json`, per-run `speed.json`, `agree.jsonl`, `he_summary.json`, `agree_vs_*.json`, `eval.log`).
+
+Notes:
+
+- **Exactness inside Strata.** On our v1 file, Strata's answers were **identical (8/8) with no drafter, MTP and DFlash2**, and the MTP and DFlash2 HumanEval runs produced the same 154 passes from the same completions. Its drafters change speed only. llama.cpp's MTP path is *not* bit-exact against its own no-draft path (4/8 identical): batched verification changes the arithmetic.
+- **Engine vs engine.** Strata and llama.cpp agree on 4 of 8 answers, and where they differ they split late (on average after ~60% of the reference answer). The two engines round differently (Strata's own fused kernels and FP4-activation prompt path, which its docs say move the first-token distribution a little: mean KL 0.02-0.03 *quoted*). HumanEval does not move (154 vs 154 on v1).
+- **Speed run-to-run.** The first Strata+MTP run measured 89 tok/s on code; three later runs of the same engine, file and drafter (two with the conversation cache off) measured 103-104. The first run was the first start after a fresh page cache [inferred]. Chat varied 69-75. Treat Strata+MTP on our v1 as **~90-104 code / ~69-75 chat**.
+- **MTP vs DFlash2.** On this Spark they tie on speed (code 103-104, chat 69). DFlash2's per-token acceptance is lower (0.59 vs 0.87) but it proposes wider windows. Strata's own GB10 page reports DFlash2 slower (37 vs 45 tok/s, IQ3_S, *quoted*); we did not see that here.
+- **Memory.** Strata uses ~30 GB more than llama.cpp on the same file (71 vs 38 GB on v1; 80 vs 45 on IQ2_XS). Its log shows a 31.6 GiB GPU expert cache holding all 24,576 experts *in addition to* the mapped expert file, so the experts are effectively held twice [inferred from the log; its docs say `--mmap-experts` keeps one copy]. It still fits one Spark with room to spare.
+- **Prefill** is ~1.8× faster on the Strata engines (1,830-2,040 vs 1,000-1,130 tok/s at 3.5K tokens).
+- **mixA** runs only on our patched llama.cpp, whose prototype group path costs speed (Part 11b); 32 tok/s here vs 34 in Part 11b.
+
+### NVIDIA Qwen3.8-Flash-Next-FP4-Local (QAD NVFP4): not run
+
+- **Licence:** NVIDIA Open Model Agreement (commercial and non-commercial use allowed), with the Qwen Community License 1.0 for the base model. **Size:** 102.3 GB of files (64.4 GB experts, 28.9 GB n-gram table, 7.0 GB other, 1.6 GB MTP).
+- The card says it runs on one DGX Spark in vLLM. In the named container the weights loaded (71.4 GB in ~114 s), but right after loading, free memory fell to **4-28 GB** for a few seconds in **all 6 starts** (memory share 0.68 and 0.62, context 32K → 16K, prefill batch 4096 → 1024, eager mode, fixed 4 GB KV cache). Our guard stops any job below 30 GB free, so **no speed or quality number was taken**. The table was set to stay on SSD (`VLLM_PLE_TABLE_MEMORY=disk`; the container reads it).
+- We do not know whether it would have come up with the guard relaxed. That would be a separate, supervised try. The files were deleted afterwards (re-downloadable).
+
+## What this means (honest verdict)
+
+1. **Engine choice matters more than anything Parts 11-11b did to the weights.** The same 2.25-bpw file runs **~2.5× faster** on Strata with a drafter (89-104 tok/s code, 69-75 chat) than on llama.cpp without one (41), and ~1.5× faster than llama.cpp with its MTP drafter (69 / 58). Prefill is ~1.8× faster. HumanEval is unchanged (154/164).
+2. **Most of the gain is the drafter, verified exactly.** Without a drafter Strata is only ~15% faster than llama.cpp (48 vs 41). Its MTP drafter (acceptance 0.87) and its exact verification do the rest, and on code the drafts land especially well.
+3. **Strata, strata-relic and PolyStrata are one engine family and perform alike on GB10.** relic (102.7 / 73.5, HE 153) is level with upstream Strata; PolyStrata ships an older copy (0.1.66) and is ~6-10% slower (96.9 / 64.6, HE 152). relic's Qwen4-specific work (SSD n-gram heads, Universal DFlash2) is aimed at Part 11c's Qwen4, not this model; note it for 11c.
+4. **Better quality at nearly the same speed: unsloth IQ2_XS on Strata.** 94 tok/s code / 64 chat, HumanEval **156/164** (our best 2-bit score so far; Part 11 measured lower KL for it too), at ~80 GB peak memory.
+5. **NVIDIA's QAD 4-bit build is still untested here**: it did not start within our free-memory rule on one Spark.
+
+**Fastest good setup for one Spark (measured):** Strata (0.1.98, built from source) + the MTP drafter on **our v1 Q2_0** build: ~90-104 tok/s code, ~69-75 chat, ~2,000 tok/s prefill, HumanEval 154/164, ~71 GB. If quality matters more than ~10% speed and 9 GB of memory: the same engine on **unsloth UD-IQ2_XS** (94 / 64 tok/s, 156/164, ~80 GB).
+
+## Not done / to do
+
+- NVIDIA FP4-Local speed and quality (needs a supervised start with the memory guard relaxed, or a lower-memory loader).
+- HumanEval was not run for llama.cpp+MTP (it is exact in intent; our agreement check shows it is not bit-exact) or for Strata without a drafter (same answers as with MTP on 8/8 prompts).
+- One run per HumanEval cell; three speed samples per cell; one prompt length for prefill (~3.5K); 16K context only; single stream only.
+- mixA on a faster engine needs a per-expert-type kernel in that engine (Part 11b's to-do).
+- Strata's double-held experts (~30 GB) were not investigated.
+
+## Files (`part11d/`)
+
+- `code/speed.py`: one OpenAI-API client for decode, prefill and the 8 agreement prompts. `code/agree.py`, `code/collect.py`: agreement and summary tables.
+- `code/run_llama.sh`, `code/run_strata.sh`, `code/run_vllm.sh`: one run per engine (server start, speed, optional HumanEval). `code/q*.sh`: the queues as run. `code/guard.sh`, `code/memsamp.sh`, `code/build_*.sh`, `code/prep_strata.sh`.
+- `results/`: per-run `speed.json`, `agree.jsonl`, `he_summary.json`, engine start lines, the vLLM log tails, `eval.log`, `guard.log`. No weights.
+
+Third-party: Strata, strata-relic and PolyStrata (MIT); llama.cpp (MIT); vLLM (Apache-2.0); incoai Qwen3.8-Flash-Next-DFlash2 (Apache-2.0); unsloth MTP head and IQ2_XS GGUF; NVIDIA Qwen3.8-Flash-Next-FP4-Local (NVIDIA Open Model Agreement); others as in Part 11.

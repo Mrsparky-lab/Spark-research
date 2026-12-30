@@ -1,0 +1,66 @@
+{
+ "strata-v1-mtp": {
+  "identical": 8,
+  "of": 8,
+  "mean_prefix_words": 65.9,
+  "mean_prefix_frac": 1.0,
+  "prefix_words": [
+   61,
+   79,
+   71,
+   28,
+   64,
+   96,
+   31,
+   97
+  ]
+ },
+ "strata-v1-df2": {
+  "identical": 8,
+  "of": 8,
+  "mean_prefix_words": 65.9,
+  "mean_prefix_frac": 1.0,
+  "prefix_words": [
+   61,
+   79,
+   71,
+   28,
+   64,
+   96,
+   31,
+   97
+  ]
+ },
+ "relic-v1-mtp": {
+  "identical": 3,
+  "of": 8,
+  "mean_prefix_words": 37.2,
+  "mean_prefix_frac": 0.633,
+  "prefix_words": [
+   58,
+   79,
+   16,
+   28,
+   0,
+   4,
+   31,
+   82
+  ]
+ },
+ "poly-v1-mtp": {
+  "identical": 2,
+  "of": 8,
+  "mean_prefix_words": 32.6,
+  "mean_prefix_frac": 0.528,
+  "prefix_words": [
+   58,
+   79,
+   16,
+   28,
+   0,
+   4,
+   10,
+   66
+  ]
+ }
+}
