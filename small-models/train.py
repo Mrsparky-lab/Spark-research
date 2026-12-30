@@ -29,6 +29,25 @@ Part 3e adds two 2-bit (4-level) QAT variants, otherwise identical to ternary
 The multipliers are the MSE-optimal ones for a Gaussian weight distribution
 (fixed, not learned). Stored as 4 codes per byte (exactly 2.0 bits) + scale.
 
+Part 3f adds sub-2-bit QAT variants. All use the same 8-bit per-token
+activations, FP32 latent weights and straight-through estimator as ternary, and
+ONE FP16 scale per output row (row RMS for codebooks, row mean|w| for scalar
+grids), stored and counted:
+  vq_learned : vector QAT. Each row is cut into groups of --vq_g consecutive
+               weights (row zero-padded to a multiple of g); each group is
+               replaced by the nearest of 2^--vq_k codewords (a k-bit code).
+               ONE codebook shared by all linear layers, initialised by k-means
+               on Gaussian samples and then trained by gradient (FP16, counted).
+  vq_lattice : same, but the codebook is FIXED: the 2^k lowest-norm points of
+               an evenly spaced lattice (E8 for g=8, the checkerboard lattice
+               D_g otherwise), times one gain chosen for Gaussian MSE.
+  binary     : BitNet-2023 style {-1,+1}: sign(w - row mean) x row mean|w - row mean|.
+  sp24_q2    : 2:4 structured sparsity (top-2 |w| of every 4 along the input
+               dim, mask re-chosen every step) + balanced 2-bit {+-0.5,+-1.5} on
+               the kept weights; mask stored as one of 6 patterns per group.
+  mix_q2_bin : even blocks balanced 2-bit {+-0.5,+-1.5} (row scale), odd
+               blocks binary.
+
 Usage: python -I train.py --name A --variant dense --layers 8 --dim 448 ...
 """
 import argparse
@@ -45,7 +64,7 @@ import torch.nn.functional as F
 
 p = argparse.ArgumentParser()
 p.add_argument("--name", required=True)
-p.add_argument("--variant", choices=["dense", "ternary", "supermask", "quat_sym", "quat_asym"], required=True)
+p.add_argument("--variant", choices=["dense", "ternary", "supermask", "quat_sym", "quat_asym", "vq_learned", "vq_lattice", "binary", "sp24_q2", "mix_q2_bin"], required=True)
 p.add_argument("--layers", type=int, default=8)
 p.add_argument("--dim", type=int, default=448)
 p.add_argument("--head_dim", type=int, default=64)
@@ -66,11 +85,23 @@ p.add_argument("--compile", type=int, default=1)
 p.add_argument("--max_minutes", type=float, default=40)
 p.add_argument("--emb_bits", type=int, default=0, help="Part 3d: fake-quantise token/position embeddings (and tied head) to this many bits; 0 = off")
 p.add_argument("--emb_group", type=int, default=64)
+p.add_argument("--device", default="cuda", help="Part 3f: cuda or mps")
+p.add_argument("--vq_k", type=int, default=8, help="Part 3f: bits per code (codebook has 2^k entries)")
+p.add_argument("--vq_g", type=int, default=8, help="Part 3f: weights per code (vector length)")
 args = p.parse_args()
 
 torch.manual_seed(args.seed)
 np.random.seed(args.seed)
-dev = "cuda"
+dev = args.device  # Part 3f: "cuda" (Spark) or "mps" (Apple GPU)
+
+
+def sync():
+    if dev == "cuda":
+        torch.cuda.synchronize()
+    elif dev == "mps":
+        torch.mps.synchronize()
+
+
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.backends.cudnn.allow_tf32 = True
 out = os.path.join(args.out, args.name)
@@ -105,10 +136,151 @@ def quat_codes(w):
     return (w / s).round().clamp(-1, 2), s
 
 
+# ---------------------------------------------------------------- Part 3f helpers
+QVARS = ("ternary", "quat_sym", "quat_asym", "vq_learned", "vq_lattice", "binary", "sp24_q2", "q2row")
+
+
+def lattice_codebook(g, n):
+    """n lowest-norm points of D_g (E8 = D8 u (D8 + 1/2) when g == 8); ties broken lexicographically."""
+    R = 1
+    while True:
+        pts = (np.indices((2 * R + 1,) * g, dtype=np.int8).reshape(g, -1).T - R)
+        pts = pts[(pts.astype(np.int64).sum(1) % 2) == 0].astype(np.float64)
+        if g == 8:
+            h = np.indices((2 * R,) * g, dtype=np.int8).reshape(g, -1).T - R + 0.5
+            h = h[(np.round(h.sum(1)).astype(np.int64) % 2) == 0]
+            pts = np.concatenate([pts, h])
+        nn2 = (pts ** 2).sum(1)
+        inside = pts[nn2 <= R * R + 1e-9]
+        if len(inside) >= n:
+            # whole shells by norm; the last, partial shell is filled with +-p pairs chosen with a fixed seed
+            n2 = np.round((inside ** 2).sum(1) * 4).astype(np.int64)
+            out = []
+            for v in np.unique(n2):
+                sh = inside[n2 == v]
+                need = n - sum(len(x) for x in out)
+                if need <= 0:
+                    break
+                if len(sh) <= need:
+                    out.append(sh)
+                    continue
+                nz = (sh != 0).argmax(1)
+                canon = sh[sh[np.arange(len(sh)), nz] > 0]
+                canon = canon[np.random.RandomState(0).permutation(len(canon))]
+                pick = canon[: need // 2]
+                part = [pick, -pick]
+                if need % 2:
+                    part.append(canon[need // 2: need // 2 + 1])
+                out.append(np.concatenate(part))
+            cb = np.concatenate(out)[:n]
+            assert len(cb) == n
+            return torch.tensor(cb, dtype=torch.float32)
+        R += 1
+
+
+def nearest(u, cb):
+    """u: (N, g) fp32, cb: (n, g) fp32 -> indices (N,)."""
+    d = (cb * cb).sum(1)[None, :] - 2.0 * (u @ cb.t())
+    return d.argmin(1)
+
+
+def fit_codebook(g, k, seed):
+    """Returns (codebook in unit-RMS coordinates, kind). Learned: k-means on Gaussian samples. Lattice: scaled lattice ball."""
+    n = 2 ** k
+    gen = torch.Generator().manual_seed(seed)
+    x = torch.randn(max(64 * n, 50000), g, generator=gen).to(dev)
+    with torch.no_grad():
+        if args.variant == "vq_lattice":
+            base = lattice_codebook(g, n).to(dev)
+            best = None
+            for a in torch.linspace(0.05, 2.0, 79):
+                cb = base * a
+                e = ((x - cb[nearest(x, cb)]) ** 2).mean().item()
+                if best is None or e < best[0]:
+                    best = (e, float(a))
+            return base * best[1], best[0], best[1]
+        cb = x[torch.randperm(len(x), generator=gen)[:n].to(dev)].clone()
+        for _ in range(30):
+            idx = nearest(x, cb)
+            cnt = torch.bincount(idx, minlength=n).float()
+            s = torch.zeros_like(cb).index_add_(0, idx, x)
+            nz = cnt > 0
+            cb[nz] = s[nz] / cnt[nz, None]
+            if (~nz).any():  # re-seed empty cells
+                cb[~nz] = x[torch.randint(0, len(x), (int((~nz).sum()),), generator=gen).to(dev)]
+        e = ((x - cb[nearest(x, cb)]) ** 2).mean().item()
+        return cb, e, None
+
+
+_CB = {}
+_SHARED = {}
+
+
+def row_groups(w, g):
+    o, i = w.shape
+    ip = -(-i // g) * g
+    if ip != i:
+        w = F.pad(w, (0, ip - i))
+    return w.reshape(o, ip // g, g)
+
+
+def vq_codes(m):
+    """Returns (codes (o, ngroups), row scale (o,1))."""
+    w = m.weight.float()
+    s = w.pow(2).mean(1, keepdim=True).sqrt().clamp(min=1e-8)
+    u = row_groups(w / s, args.vq_g)
+    with torch.no_grad():
+        idx = nearest(u.reshape(-1, args.vq_g), m.cb.float()).view(u.shape[0], u.shape[1])
+    return idx, s
+
+
+Q2_MULT = {}
+
+
+def sp24_mult():
+    """MSE-optimal multiplier c for {+-0.5,+-1.5} * c * mean|kept| on Gaussian 2:4-kept weights."""
+    if "c" not in Q2_MULT:
+        x = torch.randn(400000, 4, generator=torch.Generator().manual_seed(0))
+        top = x.abs().topk(2, dim=1).indices
+        kept = x.gather(1, top).flatten()
+        am = kept.abs().mean()
+        best = None
+        for c in np.linspace(0.5, 2.0, 151):
+            sc = c * am
+            q = (torch.floor(kept / sc).clamp(-2, 1) + 0.5) * sc
+            e = ((kept - q) ** 2).mean().item()
+            if best is None or e < best[0]:
+                best = (e, float(c))
+        Q2_MULT["c"] = best[1]
+    return Q2_MULT["c"]
+
+
+def sp24_parts(w):
+    o, i = w.shape
+    wg = w.view(o, i // 4, 4)
+    top = wg.abs().topk(2, dim=-1).indices
+    mask = torch.zeros_like(wg).scatter_(-1, top, 1.0)
+    kept_abs_mean = (wg.abs() * mask).sum((1, 2)) / mask.sum((1, 2))
+    s = (sp24_mult() * kept_abs_mean).clamp(min=1e-8)[:, None, None]
+    lv = (torch.floor(wg / s).clamp(-2, 1) + 0.5)
+    return lv, mask, s
+
+
 class Lin(nn.Module):
     def __init__(self, i, o, variant, k=0.5):
         super().__init__()
         self.variant, self.k = variant, k
+        if variant in ("vq_learned", "vq_lattice"):
+            key = (args.vq_g, args.vq_k)
+            if key not in _CB:
+                _CB[key] = fit_codebook(args.vq_g, args.vq_k, args.seed)
+            cb = _CB[key][0].detach().clone().cpu()
+            if variant == "vq_learned":  # ONE learned codebook shared by all linear layers (counted once)
+                if key not in _SHARED:
+                    _SHARED[key] = nn.Parameter(cb)
+                self.cb = _SHARED[key]
+            else:
+                self.register_buffer("cb", cb)
         if variant == "supermask":
             std = math.sqrt(2.0 / i) / math.sqrt(k)  # signed Kaiming constant, scaled for k
             sign = torch.randint(0, 2, (o, i)).float() * 2 - 1
@@ -132,10 +304,33 @@ class Lin(nn.Module):
             wq = quat_codes(w)
             wq = wq[0] * wq[1]
             return w + (wq - w).detach()
+        if self.variant in ("vq_learned", "vq_lattice"):
+            with torch.autocast(dev, enabled=False):
+                w = self.weight.float()
+                idx, s = vq_codes(self)
+                o, i = w.shape
+                wq = (self.cb.float()[idx].reshape(o, -1)[:, :i]) * s.detach()
+                return wq + (w - w.detach())  # value = codebook weights; grad to latent w (STE) and to cb
+        if self.variant == "binary":
+            w = self.weight
+            c = w - w.mean(1, keepdim=True)
+            b = c.abs().mean(1, keepdim=True).clamp(min=1e-8)
+            wq = torch.where(c >= 0, 1.0, -1.0) * b
+            return w + (wq - w).detach()
+        if self.variant == "q2row":
+            w = self.weight
+            s = (1.25 * w.abs().mean(1, keepdim=True)).clamp(min=1e-8)
+            wq = (torch.floor(w / s).clamp(-2, 1) + 0.5) * s
+            return w + (wq - w).detach()
+        if self.variant == "sp24_q2":
+            w = self.weight
+            lv, mask, s = sp24_parts(w)
+            wq = (lv * mask * s).view_as(w)
+            return w + (wq - w).detach()
         return self.weight
 
     def forward(self, x):
-        if self.variant in ("ternary", "quat_sym", "quat_asym"):
+        if self.variant in QVARS:
             s = 127.0 / x.abs().amax(dim=-1, keepdim=True).clamp(min=1e-5)
             xq = (x * s).round().clamp(-128, 127) / s
             x = x + (xq - x).detach()
@@ -190,7 +385,8 @@ class GPT(nn.Module):
         self.pos = nn.Embedding(args.ctx, d)
         nn.init.normal_(self.tok.weight, std=0.02)
         nn.init.normal_(self.pos.weight, std=0.01)
-        self.blocks = nn.ModuleList([Block(d, args.head_dim, args.variant, args.k) for _ in range(args.layers)])
+        bv = lambda j: ("q2row" if j % 2 == 0 else "binary") if args.variant == "mix_q2_bin" else args.variant  # noqa: E731
+        self.blocks = nn.ModuleList([Block(d, args.head_dim, bv(j), args.k) for j in range(args.layers)])
         self.nf = RMSNorm(d)
 
     def forward(self, idx, tgt=None):
@@ -210,14 +406,14 @@ n_lin = sum(m.w.numel() if args.variant == "supermask" else m.weight.numel() for
 lin_params = [p for n, p in model.named_parameters() if n.endswith((".scores",)) or (n.endswith(".weight") and ("qkv" in n or ".o." in n or "fc1" in n or "fc2" in n))]
 lin_ids = {id(p) for p in lin_params}
 other_params = [p for p in model.parameters() if id(p) not in lin_ids]
-n_other = sum(p.numel() for p in other_params)
+n_other = sum(p.numel() for n, p in model.named_parameters() if id(p) not in lin_ids and not n.endswith(".cb"))  # codebook counted with the linear layers
 print(f"[{args.name}] linear-layer weights {n_lin/1e6:.2f}M, other (emb/pos/norm) {n_other/1e6:.2f}M", flush=True)
 
 emb_lr = args.emb_lr or args.lr
 opt = torch.optim.AdamW([
     {"params": lin_params, "lr": args.lr, "weight_decay": args.wd if args.variant != "supermask" else 0.0, "base": args.lr},
     {"params": other_params, "lr": emb_lr, "weight_decay": 0.0, "base": emb_lr},
-], betas=(0.9, 0.95), fused=True)
+], betas=(0.9, 0.95), fused=(dev == "cuda"))
 
 step_tokens = args.batch * args.ctx
 total_steps = int(args.tokens // step_tokens)
@@ -252,7 +448,7 @@ def evaluate():
     tot = 0.0
     for offs in val_offs:
         x, y = batch(val_data, offs=offs)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast(dev, dtype=torch.bfloat16):
             tot += fwd(x, y).item()
     model.train()
     return tot / len(val_offs)
@@ -284,16 +480,16 @@ for step in range(total_steps):
     if (time.time() - t_start) / 60 > args.max_minutes:
         print(f"[{args.name}] time cap hit at {tok_done/1e6:.1f}M tokens", flush=True)
         break
-    torch.cuda.synchronize(); t0 = time.time()
+    sync(); t0 = time.time()
     for gr in opt.param_groups:
         gr["lr"] = gr["base"] * lr_mult(step)
     x, y = batch(train_data, g)
-    with torch.autocast("cuda", dtype=torch.bfloat16):
+    with torch.autocast(dev, dtype=torch.bfloat16):
         loss = fwd(x, y)
     loss.backward()
     gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     opt.step(); opt.zero_grad(set_to_none=True)
-    torch.cuda.synchronize(); dt = time.time() - t0
+    sync(); dt = time.time() - t0
     if step > 5:
         train_time += dt
     tok_done += step_tokens
@@ -352,6 +548,52 @@ with torch.no_grad():
         frac = np.bincount(c, minlength=4) / c.size
         ent = float(-(frac[frac > 0] * np.log2(frac[frac > 0])).sum())
         extra = {"quat_frac_levels": frac.round(4).tolist(), "entropy_bits_per_weight": ent}
+    elif args.variant in ("vq_learned", "vq_lattice"):
+        n = 2 ** args.vq_k
+        code_bits, rows, cnt = 0, 0, torch.zeros(n, device=dev)
+        bits_all = []
+        for m in lin_mods:
+            idx, s = vq_codes(m)
+            code_bits += idx.numel() * args.vq_k
+            rows += s.numel()
+            cnt += torch.bincount(idx.flatten(), minlength=n).float()
+            bi = ((idx.flatten()[:, None] >> torch.arange(args.vq_k, device=dev)) & 1).to(torch.uint8)
+            bits_all.append(bi.flatten().cpu().numpy())
+        b = np.packbits(np.concatenate(bits_all))  # exactly k bits per group
+        cb_bits = n * args.vq_g * 16 if args.variant == "vq_learned" else 16  # one shared FP16 codebook / one FP16 lattice gain
+        scale_bits = rows * 16
+        lin_bits = code_bits + scale_bits + cb_bits
+        packed = math.ceil(lin_bits / 8)
+        comp = len(lzma.compress(b.tobytes(), preset=6)) + (scale_bits + cb_bits) // 8
+        fr = (cnt / cnt.sum()).cpu().numpy()
+        ent = float(-(fr[fr > 0] * np.log2(fr[fr > 0])).sum())
+        extra = {"vq_k": args.vq_k, "vq_g": args.vq_g, "code_bits_per_weight": code_bits / n_lin,
+                 "scale_bits_per_weight": scale_bits / n_lin, "codebook_bits_per_weight": cb_bits / n_lin,
+                 "code_entropy_bits": ent, "code_entropy_bits_per_weight": ent * code_bits / args.vq_k / n_lin,
+                 "codes_used_frac": float((fr > 0).mean()), "init_mse_gaussian": _CB[(args.vq_g, args.vq_k)][1],
+                 "lattice_gain": _CB[(args.vq_g, args.vq_k)][2]}
+    elif args.variant in ("binary", "mix_q2_bin", "sp24_q2"):
+        lin_bits, rows, mask_bits = 0, 0, 0
+        for m in lin_mods:
+            o, i = m.weight.shape
+            rows += o
+            if m.variant == "binary":
+                lin_bits += o * i
+            elif m.variant == "q2row":
+                lin_bits += 2 * o * i
+            else:  # sp24_q2: 2 bits per kept weight + mask, 3 groups of 4 per byte (6^3 = 216 <= 256)
+                lin_bits += 2 * (o * i // 2)
+                mask_bits += 8 * math.ceil((o * i // 4) / 3)
+        scale_bits = rows * 16
+        val_bits = lin_bits
+        lin_bits = val_bits + mask_bits + scale_bits
+        packed = math.ceil(lin_bits / 8)
+        comp = packed
+        extra = {"value_bits_per_weight": val_bits / n_lin, "mask_bits_per_weight": mask_bits / n_lin,
+                 "scale_bits_per_weight": scale_bits / n_lin}
+        if args.variant == "sp24_q2":
+            extra["sp24_mult"] = sp24_mult()
+            extra["nvidia_layout_bits_per_weight"] = (val_bits + n_lin + scale_bits) / n_lin  # 2-bit index per kept weight
     else:
         masks = [STEMask.apply(m.scores, m.k).to(torch.uint8).flatten().cpu().numpy() for m in lin_mods]
         mk = np.concatenate(masks)
@@ -379,7 +621,7 @@ with torch.no_grad():
     for pr in prompts:
         idx = torch.tensor([tk.encode(pr).ids], device=dev)
         for _ in range(120):
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.autocast(dev, dtype=torch.bfloat16):
                 lg = model(idx[:, -args.ctx:])[0, -1].float() / 0.8
             v, _ = lg.topk(40)
             lg[lg < v[-1]] = -float("inf")

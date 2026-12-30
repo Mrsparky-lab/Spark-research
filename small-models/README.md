@@ -270,3 +270,143 @@ python -I train.py --name Qs --variant quat_sym  --layers 8 --dim 448 --lr 2e-3 
 python -I train.py --name Qa --variant quat_asym --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
 ```
 `run_3e.sh` runs all eight jobs one after another.
+
+---
+
+# Part 3f, pilot, draft: quality vs true bits per weight (0.6 to 3 bits), codebooks vs binary vs 2:4 sparsity
+
+**Status: pilot / draft.** One night (29-30 Dec 2026). 26 training runs of the Part 3 model. 2 seeds for the head-to-head and 1 seed everywhere else. Everything is measured unless marked *quoted*.
+
+Questions:
+1. Where does quality hold as the weights get fewer bits? We trained the same model at 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.5 and 3.0 bits per weight with **one** method that allows fractional rates (vector quantisation), counting **every** stored bit.
+2. Hypothesis to test: a 0.8-bit codebook beats plain 1-bit binary weights.
+3. Is a fixed, evenly spaced lattice codebook (E8-style, as in QuIP#) better or worse than a learned one?
+4. Extra points on the same curve: binary 1-bit, 2:4 structured sparsity + 2-bit, and half the blocks at 2 bits with half at 1 bit.
+
+## Setup
+
+- Exactly Part 3's model and budget: 8 layers x d=448 (7 heads), TinyStories, 8,192-token BPE, context 256, batch 128, **130 M tokens** (3,967 steps), AdamW, **LR 2e-3** (ternary B's LR, not re-tuned for any variant), 2% warm-up, cosine to 10%, BF16 autocast, 8-bit per-token activations, straight-through estimator, FP32 latent weights. Embeddings, the tied head and the norms stay BF16 (7.58 MB) and are **not** part of the bits-per-weight figure. Same 786 k-token validation slice as Parts 3/3e.
+- Only the 19.27 M linear-layer weights change. `train.py` gained the variants below (`--variant vq_learned|vq_lattice|binary|sp24_q2|mix_q2_bin`), and `run_3f.py` runs a queue one job at a time.
+- **Every quantised variant here has one FP16 scale per output row** (0.027 bits/weight, counted). Rows are cut into groups of g consecutive input weights, zero-padded to a multiple of g (the padding codes are counted too).
+
+### The one method: vector QAT with a k-bit code per group of g weights
+
+Each row is divided by its RMS. Each group of g normalised weights is then replaced, in the forward pass, by the nearest of 2^k codewords (a k-bit code), multiplied by the row scale. The rate is k/g bits per weight plus scale and codebook bits. The gradient goes straight through to the latent weights.
+
+| nominal rate | k (bits per code) | g (weights per code) | code bits / weight (incl. padding) | true total bits / weight |
+|---|---|---|---|---|
+| 0.6 | 6 | 10 | 0.603 | 0.630 |
+| 0.8 | 8 | 10 | 0.804 | 0.832 |
+| 1.0 | 8 | 8 | 1.000 | 1.028 |
+| 1.2 | 6 | 5 | 1.205 | 1.231 |
+| 1.4 | 7 | 5 | 1.406 | 1.432 |
+| 1.6 | 8 | 5 | 1.607 | 1.634 |
+| 1.8 | 9 | 5 | 1.808 | 1.835 |
+| 2.0 | 8 | 4 | 2.000 | 2.028 |
+| 2.5 | 10 | 4 | 2.500 | 2.530 |
+| 3.0 | 9 | 3 | 3.013 | 3.038 |
+
+(True total = codes + FP16 row scales + codebook. The lattice flavour stores no codebook, only one FP16 gain, so it is 0.001-0.003 bits/weight lower.)
+
+Two flavours of codebook, the same (k, g) at every rate:
+
+- **Learned (`cbL`):** one codebook shared by all 32 linear layers, initialised by k-means on Gaussian samples and then trained by gradient along with the model. Stored as FP16 and counted (0.0005-0.0034 bits/weight at this model size).
+- **Fixed lattice, "evenly spaced" (`cbE`):** the 2^k lattice points closest to the origin, times one gain chosen to minimise error on Gaussian data. For g = 8 the lattice is **E8**. For the other g it is the checkerboard lattice D_g (integer vectors with an even coordinate sum; D_4 is the 24-cell lattice, and E8 is D_8 plus a half-integer shift). When the last shell is only partly needed, it is filled with ±p pairs chosen by a fixed seed, so the codebook stays symmetric. The codebook never changes during training.
+  - Citation check: QuIP# (Tseng, Chee, Sun, Kuleshov, De Sa, ICML 2024, arXiv:2402.04396, *quoted*) uses an E8-lattice codebook ("E8P") for 2-bit weights, because E8 gives the densest packing in 8 dimensions. Their E8P has 2^16 entries per 8 weights and is combined with Hadamard incoherence processing for post-training quantisation. Our lattice flavour borrows only the "even lattice" idea: small ball-cut codebooks (2^6-2^10 entries), several dimensions, used in QAT. It is **not** a reproduction of QuIP#.
+
+### Other points on the same plot
+
+- **Binary (`bin`)**, BitNet-2023 style (Wang et al., arXiv:2310.11453, *quoted*): w → sign(w − row mean) x row mean|w − row mean|. BitNet uses one scale per tensor; here it is one per row, to match the codebooks. 1 bit + row scale = 1.027 bits/weight.
+- **2:4 sparse + 2-bit (`sp24q2`):** in every group of 4 input weights, the 2 with the largest |w| are kept (the mask is chosen again from the latent weights at every step). The kept weights use Part 3e's balanced grid {±0.5, ±1.5} x row scale (scale = 0.98 x mean|kept|, the Gaussian-MSE optimum). **Counted:** 2 bits per kept weight = 1.0 bit/weight, plus the mask = 0.667 bits/weight, plus scales = **1.693 bits/weight**. The mask is stored as one of the 6 possible 2-of-4 patterns, packed 3 groups per byte. Note: a mask cannot cost less than log2(6)/4 = 0.646 bits/weight, so the "0.5 bits/weight" figure in the plan was too low. NVIDIA's sparse tensor-core layout uses a 2-bit index per kept weight (1.0 bit/weight of metadata), which would make this **2.03 bits/weight** as stored for that kernel.
+- **Half and half (`mix`):** even blocks use the balanced 2-bit grid (row scale), odd blocks use binary, giving 1.527 bits/weight.
+- Reused from earlier parts (same model, data and budget): dense A 1.622 (16 bits, 3 runs), ternary B 1.707 (1.60 bits, 3 seeds), 2-bit balanced Qs 1.678 and 2-bit {-1,0,1,2} Qa 1.775 (2.0 bits, 3 seeds each, Part 3e; per-tensor scale, so +0.000002 bits/weight).
+
+### Machines
+
+The runs were split between two machines because one Spark was busy with another part's evaluations for much of the night. Both machines use the same code, data, seeds and settings.
+
+- **GB10 (CUDA):** cbL 0.6, 1.0 (seed 1235), 1.2, 1.4, 1.6, 1.8, 2.0, 3.0; cbE 0.6, 0.8, 1.0, 2.0, 1.6; sp24q2; mix.
+- **Apple M5 Max laptop (PyTorch 2.16 MPS backend, torch.compile):** cbL 0.8 (both seeds), 1.0 (seed 1234), 2.5; binary (both seeds); cbE 1.2, 1.4, 1.8, 2.5, 3.0.
+- **Cross-check:** dense A on the laptop, same seed, reproduced the GB10 curve to within 0.006 at every 4 M-token checkpoint up to 28 M tokens (2.369 vs 2.371 at 16 M, 2.094 vs 2.094 at 28 M). cbL-1.0 gave 1.790 on the laptop and 1.789 on the GB10 (different seeds). Each summary records its machine. Tokens/s are not comparable across machines. The laptop ran one job (cbL 2.5) at ~40 k tokens/s instead of ~140 k while drawing only ~26 W (cause not determined; the loss is unaffected). The laptop's jobs were also paused automatically if its battery fell below 40% or its GPU went above 95 C (this happened once, early on: that run was discarded and rerun from scratch). The vector-quantisation search costs extra time in this simulated (fake-quantised) setup.
+
+## Results (130 M tokens, final validation loss)
+
+### Head-to-head (2 seeds each): is a 0.8-bit codebook better than 1-bit binary?
+
+| | true bits/weight | seed 1234 | seed 1235 | mean | gap to dense A |
+|---|---|---|---|---|---|
+| **binary ±1 x row scale** | 1.027 | 1.7843 | 1.7830 | **1.784** | +0.162 |
+| learned codebook, 1.0 bit (k=8, g=8) | 1.028 | 1.7900 | 1.7885 | 1.789 | +0.167 |
+| learned codebook, 0.8 bit (k=8, g=10) | 0.832 | 1.8451 | 1.8501 | 1.848 | +0.226 |
+| *(1 seed)* lattice E8, 1.0 bit | 1.027 | 1.8090 | | 1.809 | +0.187 |
+| *(1 seed)* lattice D10, 0.8 bit | 0.830 | 1.8508 | | 1.851 | +0.229 |
+
+### Sweep: learned vs lattice codebook (seed 1234; the 0.8 and 1.0 learned values are 2-seed means)
+
+| nominal | true bits/weight (learned / lattice) | learned cbL | lattice cbE | lattice − learned | learned gap to dense A |
+|---|---|---|---|---|---|
+| 0.6 | 0.630 / 0.629 | 1.904 | 1.910 | +0.006 | +0.282 |
+| 0.8 | 0.832 / 0.830 | 1.848 | 1.851 | +0.003 | +0.226 |
+| 1.0 | 1.028 / 1.027 | 1.789 | 1.809 | +0.020 | +0.167 |
+| 1.2 | 1.231 / 1.231 | 1.744 | 1.760 | +0.015 | +0.122 |
+| 1.4 | 1.432 / 1.432 | 1.720 | 1.735 | +0.014 | +0.098 |
+| 1.6 | 1.634 / 1.632 | 1.700 | 1.707 | +0.007 | +0.078 |
+| 1.8 | 1.835 / 1.833 | 1.678 | 1.691 | +0.013 | +0.056 |
+| 2.0 | 2.028 / 2.027 | 1.669 | 1.680 | +0.011 | +0.047 |
+| 2.5 | 2.530 / 2.527 | 1.646 | 1.657 | +0.011 | +0.024 |
+| 3.0 | 3.038 / 3.037 | 1.627 | 1.634 | +0.007 | +0.005 |
+
+### All methods on one axis
+
+| method | true bits/weight | val loss | gap to dense A | linear layers packed | whole model (BF16 embeddings) |
+|---|---|---|---|---|---|
+| learned codebook 0.6 | 0.630 | 1.904 | +0.282 | 1.52 MB | 9.10 MB |
+| learned codebook 0.8 (2 seeds) | 0.832 | 1.848 | +0.226 | 2.00 MB | 9.59 MB |
+| binary (2 seeds) | 1.027 | 1.784 | +0.162 | 2.47 MB | 10.06 MB |
+| learned codebook 1.0 (2 seeds) | 1.028 | 1.789 | +0.167 | 2.48 MB | 10.06 MB |
+| learned codebook 1.2 | 1.231 | 1.744 | +0.122 | 2.97 MB | 10.55 MB |
+| learned codebook 1.4 | 1.432 | 1.720 | +0.098 | 3.45 MB | 11.03 MB |
+| half blocks 2-bit, half binary | 1.527 | 1.706 | +0.084 | 3.68 MB | 11.26 MB |
+| ternary B (Part 3/3e, 3 seeds) | 1.60 | 1.707 | +0.085 | 3.85 MB | 11.4 MB |
+| learned codebook 1.6 | 1.634 | 1.700 | +0.078 | 3.94 MB | 11.52 MB |
+| 2:4 sparse + 2-bit (mask counted) | 1.693 (2.03 in NVIDIA layout) | 1.702 | +0.080 | 4.08 MB | 11.66 MB |
+| learned codebook 1.8 | 1.835 | 1.678 | +0.056 | 4.42 MB | 12.00 MB |
+| 2-bit balanced {±0.5, ±1.5} (3e, 3 seeds) | 2.00 | 1.678 | +0.056 | 4.82 MB | 12.4 MB |
+| learned codebook 2.0 | 2.028 | 1.669 | +0.047 | 4.89 MB | 12.47 MB |
+| 2-bit {-1, 0, 1, 2} (3e, 3 seeds) | 2.00 | 1.775 | +0.153 | 4.82 MB | 12.4 MB |
+| learned codebook 2.5 | 2.530 | 1.646 | +0.024 | 6.09 MB | 13.68 MB |
+| learned codebook 3.0 | 3.038 | 1.627 | +0.005 | 7.32 MB | 14.90 MB |
+| dense A (BF16) | 16 | 1.622 | 0 | 38.5 MB | 46.1 MB |
+
+![validation loss vs true bits per weight](results/3f/val_loss_vs_bits.png)
+
+All 26 runs finished with no non-finite losses. Every codebook run used all of its codewords. The measured code entropy is 0.01-0.4 bits below k for the learned codebooks and up to 0.6 bits below k for the lattices, so entropy coding would save at most ~5% (learned) or ~7% (lattice). Logs and summaries are in `results/3f/` (samples removed; each summary records its machine). Even the 0.6-bit model writes coherent short TinyStories text, although its plots wander more.
+
+## Reading the results
+
+- **The 0.8-bit hypothesis is not supported.** At 0.83 bits/weight the learned codebook reaches 1.848, which is **0.064 nats worse** than plain binary at 1.03 bits (1.784). That is about 18x the largest seed standard deviation (0.0035), and both seeds agree. The 19% saving in linear-layer bits (2.47 → 2.00 MB) costs more quality than the 1.0 → 0.8 step on the codebook curve itself would suggest. **At 1 bit, binary and a learned 8-dimensional codebook are tied:** binary is 0.006 nats better (about 5x the seed spread of ~0.001, the same order for both seeds), so it is slightly but consistently ahead, while the difference is practically negligible. The simple ±1 x row-scale rule is the one to use at 1 bit.
+- **The knee is at about 1.2-1.4 bits/weight.** Below ~1.2 bits, each extra 0.2 bits/weight buys ~0.05-0.06 nats (0.63 → 0.83 → 1.03 → 1.23: −0.056, −0.059, −0.045). Above ~1.4, it buys ~0.01-0.02 (1.43 → 1.63 → 1.83 → 2.03: −0.020, −0.022, −0.009). Quality "holds" (within ~0.05 nats of dense) from **~1.8-2.0 bits/weight**, and at 3 bits the learned codebook is within 0.005 of dense BF16 (1.627 vs 1.622) at 5.3x fewer linear-layer bytes.
+- **Method matters much less than bits, as long as the grid is sensible.** Ternary (1.60 bits, 1.707), half-and-half (1.53, 1.706), 2:4 sparse + 2-bit (1.69, 1.702) and the learned codebook at 1.6 (1.700) all sit on the same curve within ~0.01 nats. The one clear outlier is Part 3e's 2-bit grid that keeps zero ({-1, 0, 1, 2}: 1.775 at 2 bits, as bad as a 1-bit model). The learned codebook at 2.03 bits (1.669) is 0.009 better than the balanced scalar 2-bit grid (1.678, 3 seeds). That is about 2x Qs's seed spread, with a single codebook seed.
+- **2:4 sparsity + 2-bit is not a free lunch here.** Counting the mask honestly (0.667 bits/weight), it lands on the curve, level with ternary and the 1.6-bit codebook. In NVIDIA's sparse layout it would be 2.03 bits/weight, which is worse than the plain 2-bit grids at that size. Any case for it would rest on sparse tensor-core **speed**, which this simulated-quantisation pilot does not measure.
+- **Evenly spaced (lattice) vs learned levels: learned wins slightly at every rate.** The gap is 0.003-0.020 nats, largest at 1.0 bit (E8 vs learned: +0.020) and smallest at the lowest rates (+0.003 to +0.006). The fixed lattices start with almost the same rounding error on Gaussian data (E8 at 1 bit/weight: 0.318 vs 0.310 for k-means), so the difference comes from the learned codebook **adapting during training** to the weights' actual distribution. Keeping the levels evenly spaced does not help in QAT. Lattices may still be worth their cost for other reasons this pilot does not measure: no codebook storage, fast exact decoding of huge implicit codebooks (QuIP#'s 2^16-entry E8P) and post-training quantisation without retraining. Single seed per lattice point. At 1 bit, +0.020 is far outside the learned codebook's seed spread (1.7900 / 1.7885). At 0.6-0.8 bits, the gaps (0.003-0.006) are within seed noise. From 1.2 to 3.0 bits, the gaps (0.007-0.015) come from one seed each, but every rate shows the same sign.
+
+## Verdict (3f)
+
+- **Knee ≈ 1.2-1.4 bits/weight; quality holds from ~1.8-2 bits; 3 bits ≈ dense** for this ~20 M-weight TinyStories model trained from scratch with QAT.
+- **The 0.8-bit codebook does not beat 1-bit binary:** 1.848 vs 1.784 (2 seeds each, +0.064 nats). At exactly 1 bit, a learned 8-D codebook ties binary (1.789 vs 1.784). Going below 1 bit/weight costs ~0.06 nats per 0.2 bits here.
+- **Evenly spaced lattice codebooks (E8/D_g) are slightly worse than learned ones in QAT (+0.003 to +0.020 nats); bits per weight matter far more than the codebook flavour.**
+- **Extras:** half-and-half (1.53 bits) and 2:4 + 2-bit (1.69 bits counted, 2.03 in NVIDIA's layout) both land on the curve, no better than ternary. Use them only if a kernel makes them faster.
+- **Caveats:** tiny model (19 M linear weights) and short budget (130 M tokens); one LR (2e-3) for every variant; one seed except the head-to-head; fixed lattice gain; group sizes g differ between rates (k = 6-10), so "one method" means one algorithm with different (k, g). Embeddings are BF16, so whole-model sizes are dominated by the 7.6 MB embedding table. Runs were split across a GB10 and an Apple-GPU laptop (cross-checked as above). Simulated quantisation only: no packed kernels, so nothing here says anything about speed.
+
+## Reproduce (3f)
+
+```
+python -I train.py --name cbL-0.8 --variant vq_learned --vq_k 8 --vq_g 10 --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I train.py --name cbE-1.0 --variant vq_lattice --vq_k 8 --vq_g 8  --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I train.py --name bin-1.0 --variant binary --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I train.py --name sp24q2  --variant sp24_q2 --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I train.py --name mix     --variant mix_q2_bin --layers 8 --dim 448 --lr 2e-3 --tokens 130e6 --seed 1234 --data <tok_dir>
+python -I run_3f.py --code . --out <runs dir> --data <tok_dir> --queue <queue file>    # one "<name> <args>" per line
+python -I plot_3f.py results/3f results/3f/val_loss_vs_bits.png
+```
+Add `--device mps` to run on an Apple GPU. (k, g) per rate are in the table above.
