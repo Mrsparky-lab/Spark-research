@@ -1,0 +1,10 @@
+0.23.370.644 I cmn          init: llama threadpool init, n_threads = 20
+0.23.495.041 I 
+0.23.495.128 I system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.23.495.138 I perplexity: tokenizing the input ..
+0.23.690.828 I perplexity: tokenization took 195.685 ms
+0.23.690.882 I perplexity: calculating perplexity over 40 chunks, n_ctx=2048, batch_size=2048, n_seq=1
+0.26.141.741 I perplexity: 2.45 seconds per pass - ETA 1.63 minutes
+[1]1.9837,[2]1.8982,[3]2.0441,[4]2.5592,[5]2.7447,[6]2.6192,[7]2.4385,[8]2.5848,[9]2.7999,[10]3.0371,[11]3.1924,[12]3.4670,[13]3.3890,[14]3.5381,[15]3.6582,[16]3.8532,[17]3.9888,[18]4.0879,[19]4.1207,[20]3.9545,[21]3.8367,[22]3.7458,[23]3.6629,[24]3.5980,[25]3.5659,[26]3.5238,[27]3.6758,[28]3.7856,[29]3.8210,[30]3.8519,[31]3.8714,[32]3.8536,[33]3.8766,[34]3.9184,[35]3.9544,[36]4.0053,[37]3.9919,[38]3.9932,[39]3.9806,[40]3.9588,
+1.36.117.283 I Final estimate: PPL = 3.9588 +/- 0.04194
+

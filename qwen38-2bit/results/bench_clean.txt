@@ -1,0 +1,8 @@
+# llama-bench, one GB10, back-to-back, nothing else on the GPU (30 Dec 2026 02:2x)
+# flags: -p 512 -n 128 -r 3 -ngl 99 -lm mmap -lzm on -fa on   (n-gram table read lazily from disk)
+# model                         pp512 tok/s   tg128 tok/s
+p11-gptq (ours, Q2_0)           1266.1        43.7
+ista-gsq-q2_0                   1243.8        43.4
+p11-rtn (ours, Q2_0)            1242.1        43.3
+unsloth-iq2xs                   1135.3        34.2
+ref-q4kxl (unsloth UD-Q4_K_XL)  1133.9        29.3

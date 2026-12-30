@@ -1,0 +1,12 @@
+0.45.155.797 W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)
+0.45.155.804 W resolve_fused_ops: direct depthwise conv not supported, set to disabled
+0.45.229.143 I cmn          init: llama threadpool init, n_threads = 20
+0.45.380.422 I 
+0.45.380.494 I system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.45.380.503 I perplexity: tokenizing the input ..
+0.45.566.202 I perplexity: tokenization took 185.692 ms
+0.45.566.251 I perplexity: calculating perplexity over 40 chunks, n_ctx=2048, batch_size=2048, n_seq=1
+0.48.306.092 I perplexity: 2.74 seconds per pass - ETA 1.82 minutes
+[1]1.4484,[2]1.3816,[3]1.4397,[4]1.8963,[5]2.1060,[6]2.0284,[7]1.9118,[8]2.0188,[9]2.1748,[10]2.3781,[11]2.5147,[12]2.7486,[13]2.6849,[14]2.8120,[15]2.9000,[16]3.0554,[17]3.1789,[18]3.2707,[19]3.3162,[20]3.1938,[21]3.1009,[22]3.0258,[23]2.9590,[24]2.9096,[25]2.8868,[26]2.8523,[27]2.9891,[28]3.0863,[29]3.1279,[30]3.1561,[31]3.1763,[32]3.1666,[33]3.1939,[34]3.2348,[35]3.2699,[36]3.3171,[37]3.3106,[38]3.3177,[39]3.3137,[40]3.3040,
+2.06.874.940 I Final estimate: PPL = 3.3040 +/- 0.03228
+

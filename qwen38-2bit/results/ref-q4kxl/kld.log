@@ -1,0 +1,11 @@
+2.15.711.391 I cmn          init: llama threadpool init, n_threads = 20
+2.15.869.451 I 
+2.15.870.252 I system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : NEON = 1 | ARM_FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+2.15.870.762 I perplexity: saving all logits to ~/p11/results/kld-base.bin
+2.15.870.842 I perplexity: tokenizing the input ..
+2.16.549.079 I perplexity: tokenization took 678.23 ms
+2.16.549.134 I perplexity: calculating perplexity over 24 chunks, n_ctx=1024, batch_size=2048, n_seq=2
+2.19.520.518 I perplexity: 2.89 seconds per pass - ETA 0.57 minutes
+[1]2.0392,[2]1.5662,[3]1.4967,[4]1.4829,[5]1.4599,[6]1.5612,[7]1.6667,[8]1.8982,[9]2.1864,[10]2.1174,[11]2.2224,[12]2.1469,[13]2.0986,[14]2.0455,[15]2.0286,[16]2.0918,[17]2.1445,[18]2.2190,[19]2.2862,[20]2.4019,[21]2.4999,[22]2.5429,[23]2.5822,[24]2.6975,
+2.45.663.920 I Final estimate: PPL = 2.6975 +/- 0.04643
+
