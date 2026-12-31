@@ -1,0 +1,131 @@
+prompt_set,model,helper,max_guesses,stop_below_confidence,kind,ms_per_token,accepted_share,tokens_per_check
+held-out,ours 1.5,DFlash2,1,,code,9.337,0.929,1.92
+held-out,ours 1.5,DFlash2,1,,text,11.628,0.581,1.58
+held-out,ours 1.5,DFlash2,1,,mixed,10.06,0.814,1.81
+held-out,ours 1.5,DFlash2,2,,code,7.267,0.885,2.76
+held-out,ours 1.5,DFlash2,2,,text,11.074,0.428,1.85
+held-out,ours 1.5,DFlash2,2,,mixed,8.569,0.705,2.4
+held-out,ours 1.5,DFlash2,3,,code,6.254,0.843,3.5
+held-out,ours 1.5,DFlash2,3,,text,11.521,0.324,1.97
+held-out,ours 1.5,DFlash2,3,,mixed,8.078,0.616,2.83
+held-out,ours 1.5,DFlash2,5,,code,5.333,0.745,4.67
+held-out,ours 1.5,DFlash2,5,,text,12.626,0.207,2.03
+held-out,ours 1.5,DFlash2,5,,mixed,7.987,0.451,3.23
+held-out,ours 1.5,DFlash2,7,,code,5.066,0.659,5.52
+held-out,ours 1.5,DFlash2,7,,text,14.065,0.15,2.04
+held-out,ours 1.5,DFlash2,7,,mixed,8.511,0.35,3.42
+held-out,ours 1.5,DFlash2,7,0.4,code,4.98,0.715,5.47
+held-out,ours 1.5,DFlash2,7,0.4,text,12.225,0.281,1.94
+held-out,ours 1.5,DFlash2,7,0.4,mixed,7.949,0.483,3.32
+held-out,ours 1.5,DFlash2,7,0.5,code,4.941,0.759,5.36
+held-out,ours 1.5,DFlash2,7,0.5,text,11.521,0.397,1.86
+held-out,ours 1.5,DFlash2,7,0.5,mixed,7.587,0.594,3.25
+held-out,ours 1.5,DFlash2,7,0.6,code,4.921,0.815,5.21
+held-out,ours 1.5,DFlash2,7,0.6,text,11.287,0.524,1.76
+held-out,ours 1.5,DFlash2,7,0.6,mixed,7.576,0.696,3.03
+held-out,ours 1.5,DFlash2,7,0.7,code,5.043,0.852,4.93
+held-out,ours 1.5,DFlash2,7,0.7,text,11.39,0.649,1.65
+held-out,ours 1.5,DFlash2,7,0.7,mixed,7.722,0.777,2.84
+held-out,ours 1.5,DFlash2,7,0.8,code,5.171,0.883,4.62
+held-out,ours 1.5,DFlash2,7,0.8,text,11.587,0.725,1.56
+held-out,ours 1.5,DFlash2,7,0.8,mixed,7.849,0.864,2.65
+held-out,ours 1.5,MTP,1,,code,8.811,0.948,1.94
+held-out,ours 1.5,MTP,1,,text,10.929,0.61,1.61
+held-out,ours 1.5,MTP,1,,mixed,9.551,0.836,1.83
+held-out,ours 1.5,MTP,2,,code,7.485,0.916,2.82
+held-out,ours 1.5,MTP,2,,text,11.403,0.449,1.9
+held-out,ours 1.5,MTP,2,,mixed,8.993,0.711,2.41
+held-out,ours 1.5,MTP,3,,code,6.911,0.871,3.58
+held-out,ours 1.5,MTP,3,,text,12.453,0.346,2.03
+held-out,ours 1.5,MTP,3,,mixed,8.937,0.627,2.86
+held-out,ours 1.5,none,0,,code,11.494,,1.0
+held-out,ours 1.5,none,0,,text,11.507,,1.0
+held-out,ours 1.5,none,0,,mixed,11.723,,1.0
+tuning,ours 1.5,DFlash2,3,,code,5.656,0.899,3.66
+tuning,ours 1.5,DFlash2,3,,text,10.341,0.346,2.03
+tuning,ours 1.5,DFlash2,5,,code,4.462,0.83,5.06
+tuning,ours 1.5,DFlash2,5,,text,11.325,0.23,2.14
+tuning,ours 1.5,DFlash2,7,,code,4.342,0.761,6.16
+tuning,ours 1.5,DFlash2,7,,text,13.004,0.168,2.17
+tuning,ours 1.5,DFlash2,7,0.3,code,4.06,0.775,6.14
+tuning,ours 1.5,DFlash2,7,0.3,text,11.587,0.21,2.12
+tuning,ours 1.5,DFlash2,7,0.5,code,4.032,0.851,5.96
+tuning,ours 1.5,DFlash2,7,0.5,text,10.582,0.438,1.96
+tuning,ours 1.5,DFlash2,7,0.6,code,4.068,0.89,5.8
+tuning,ours 1.5,DFlash2,7,0.6,text,10.482,0.571,1.86
+tuning,ours 1.5,DFlash2,7,0.7,code,4.16,0.92,5.57
+tuning,ours 1.5,DFlash2,7,0.7,text,10.753,0.667,1.75
+tuning,ours 1.5,DFlash2,7,0.8,code,4.254,0.934,5.35
+tuning,ours 1.5,DFlash2,7,0.8,text,11.099,0.765,1.63
+tuning,ours 1.5,MTP,1,,code,8.432,0.961,1.95
+tuning,ours 1.5,MTP,1,,text,10.173,0.658,1.66
+tuning,ours 1.5,MTP,2,,code,7.067,0.932,2.84
+tuning,ours 1.5,MTP,2,,text,10.471,0.486,1.97
+tuning,ours 1.5,MTP,3,,code,6.285,0.913,3.7
+tuning,ours 1.5,MTP,3,,text,11.223,0.371,2.11
+tuning,ours 1.5,MTP,5,,code,5.711,0.826,5.04
+tuning,ours 1.5,MTP,5,,text,13.405,0.243,2.21
+tuning,ours 1.5,MTP,7,,code,5.618,0.771,6.24
+tuning,ours 1.5,MTP,7,,text,16.556,0.176,2.23
+tuning,ours 1.5,MTP,7,0.3,code,5.577,0.778,6.23
+tuning,ours 1.5,MTP,7,0.3,text,15.198,0.215,2.2
+tuning,ours 1.5,MTP,7,0.5,code,5.411,0.844,6.05
+tuning,ours 1.5,MTP,7,0.5,text,12.33,0.381,2.08
+tuning,ours 1.5,MTP,7,0.7,code,5.359,0.924,5.67
+tuning,ours 1.5,MTP,7,0.7,text,11.442,0.569,1.84
+tuning,ours 1.5,none,0,,code,11.351,,1.0
+tuning,ours 1.5,none,0,,text,11.547,,1.0
+tuning,ours 2.0,DFlash2,3,,code,6.238,0.902,3.67
+tuning,ours 2.0,DFlash2,3,,text,11.587,0.343,2.03
+tuning,ours 2.0,DFlash2,5,,code,5.079,0.81,4.97
+tuning,ours 2.0,DFlash2,5,,text,12.516,0.225,2.12
+tuning,ours 2.0,DFlash2,7,,code,4.815,0.739,6.06
+tuning,ours 2.0,DFlash2,7,,text,14.045,0.163,2.13
+tuning,ours 2.0,MTP,1,,code,8.46,0.966,1.96
+tuning,ours 2.0,MTP,1,,text,10.204,0.652,1.65
+tuning,ours 2.0,MTP,2,,code,7.143,0.931,2.84
+tuning,ours 2.0,MTP,2,,text,10.438,0.493,1.98
+tuning,ours 2.0,MTP,3,,code,6.423,0.903,3.67
+tuning,ours 2.0,MTP,3,,text,11.71,0.377,2.13
+tuning,ours 2.0,MTP,5,,code,6.357,0.809,4.96
+tuning,ours 2.0,MTP,5,,text,14.493,0.25,2.24
+tuning,ours 2.0,MTP,7,,code,6.485,0.731,5.99
+tuning,ours 2.0,MTP,7,,text,17.668,0.181,2.26
+tuning,ours 2.0,none,0,,code,11.455,,1.0
+tuning,ours 2.0,none,0,,text,11.574,,1.0
+tuning,unsloth 2-bit,DFlash2,3,,code,5.528,0.907,3.68
+tuning,unsloth 2-bit,DFlash2,3,,text,10.152,0.365,2.09
+tuning,unsloth 2-bit,DFlash2,5,,code,4.307,0.845,5.14
+tuning,unsloth 2-bit,DFlash2,5,,text,10.638,0.235,2.17
+tuning,unsloth 2-bit,DFlash2,7,,code,3.937,0.763,6.22
+tuning,unsloth 2-bit,DFlash2,7,,text,11.71,0.171,2.19
+tuning,unsloth 2-bit,MTP,1,,code,7.994,0.965,1.96
+tuning,unsloth 2-bit,MTP,1,,text,9.756,0.661,1.66
+tuning,unsloth 2-bit,MTP,2,,code,6.667,0.938,2.86
+tuning,unsloth 2-bit,MTP,2,,text,9.911,0.495,1.99
+tuning,unsloth 2-bit,MTP,3,,code,6.116,0.919,3.72
+tuning,unsloth 2-bit,MTP,3,,text,10.684,0.384,2.15
+tuning,unsloth 2-bit,MTP,5,,code,5.411,0.848,5.16
+tuning,unsloth 2-bit,MTP,5,,text,12.626,0.249,2.23
+tuning,unsloth 2-bit,MTP,7,,code,5.311,0.772,6.25
+tuning,unsloth 2-bit,MTP,7,,text,14.97,0.18,2.25
+tuning,unsloth 2-bit,none,0,,code,10.06,,1.0
+tuning,unsloth 2-bit,none,0,,text,10.417,,1.0
+tuning,4-bit,DFlash2,3,,code,6.139,0.881,3.61
+tuning,4-bit,DFlash2,3,,text,10.661,0.371,2.11
+tuning,4-bit,DFlash2,5,,code,4.833,0.81,4.97
+tuning,4-bit,DFlash2,5,,text,11.249,0.236,2.17
+tuning,4-bit,DFlash2,7,,code,4.446,0.733,6.02
+tuning,4-bit,DFlash2,7,,text,12.5,0.171,2.19
+tuning,4-bit,MTP,1,,code,8.711,0.962,1.96
+tuning,4-bit,MTP,1,,text,10.917,0.66,1.66
+tuning,4-bit,MTP,2,,code,7.628,0.936,2.85
+tuning,4-bit,MTP,2,,text,10.905,0.512,2.02
+tuning,4-bit,MTP,3,,code,6.075,0.887,3.63
+tuning,4-bit,MTP,3,,text,10.121,0.395,2.18
+tuning,4-bit,MTP,5,,code,6.135,0.819,5.02
+tuning,4-bit,MTP,5,,text,13.624,0.254,2.26
+tuning,4-bit,MTP,7,,code,6.18,0.73,5.98
+tuning,4-bit,MTP,7,,text,16.502,0.185,2.29
+tuning,4-bit,none,0,,code,11.148,,1.0
+tuning,4-bit,none,0,,text,11.249,,1.0

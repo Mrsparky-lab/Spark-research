@@ -14,7 +14,25 @@
 | 6 | What can live in the caches? | A cache-resident ternary drafter on the CPU runs ~6.4k tok/s with zero measured impact on GPU memory bandwidth; a full decode megakernel beats CUDA graphs and separate launches; L2 pinning weak; vocab shortlist only for drafters | `cache-tricks/` |
 | 7 | An "apprentice": a small model answers, defers to a big one when unsure, and learns from the big one's answers overnight | Nightly fine-tuning (0.5B learning from 14B) raised draft-and-check tokens per big pass ~7% over 6 days with no forgetting (low LR), ~15% when logging everything but with drift; aggressive fine-tuning wrecked it; deferral rate falls because the apprentice gets overconfident, not because it got better; no move towards independence at this scale. **7b:** explain-then-answer training and LoRA (r=16/64) did not beat gentle full fine-tuning, and LoRA forgot more; a temperature fix does not repair the gate, but acceptance against the big model tracks real skill; at a matched quality target the trained apprentice still defers 81-83% vs 88% untrained | `apprentice/` |
 
-Parts 5b (DeepSeek expert-usage measurement) and 8 (CPU drafter + megakernel on a frontier MoE) are in progress.
+### Later parts (drafts, one line each; details and caveats in each folder)
+
+| Part | Question | Headline (draft) | Folder |
+|---|---|---|---|
+| 5b | How does DeepSeek-V4.1-Flash really use its experts? | Recency beats popularity: a 10% cache of recently used experts gets 72% hits, a fixed 10% hot set 38% | `expert-usage/` |
+| 8 | Would a CPU drafter or one big GPU kernel speed up DeepSeek? | No: checking an extra token costs 3.4-4.1 ms, and only about 2 ms of overhead per round can be removed | `deepseek-speedups/` |
+| 9 | Can tuning speed up DeepSeek on two Sparks? | Slightly: +3.0% on code, +3.8% on chat | `deepseek-tuning/` |
+| 10 | A small hybrid model built from what won earlier | First look at tiny scale, one seed per model | `architecture-v0/` |
+| 11, 11d | Qwen3.8-Flash-Next at about 2 bits on one Spark, and which engine to use | The same file runs at 41 tok/s in llama.cpp and 89-104 on code in the best engine with guess-ahead | `qwen38-2bit/` |
+| 11c, 11e | Qwen4-35B-A3B at about 2 bits with its word table on SSD, and a scale-only repair | About 13 GiB on one Spark at 70 tok/s; the repair cut KL on wiki/code from 0.414/0.253 to 0.292/0.188 | `qwen4-2bit/` |
+| 12 | What does an M5 Max laptop do? | Baselines for the Mac | `mac-m5max/` |
+| 13, 13c | A 1.1T model (Ergo) at 1.6 bits on two Sparks | 210.5 GiB, HumanEval 151/164 against 156 for the original on a hosted API, about 16 tok/s on code | `ergo-1.6bit/`, `ergo-two-node-engine/` |
+| 15 | Which 1-2.5-bit expert formats work best today? | EXL3's trellis: 2.54-bit experts score the same as 4 bits (154/164) at 74 tok/s | `low-bit-formats/` |
+| **20** | Can a better format go below 2 bits? | Our "band" format puts more bits where experts are used most. With **1.5-bit experts** Qwen4 is 9.1 GB (without its word table) and scores 149/164 against 151 for 4 bits, thinking off: no measurable loss on this easy test. **1.0 bit is clearly worse (137).** Damage is proven lower than EXL3 2.04 on code and thinking text at 2.0 bits only; at 1.5 bits it is slightly higher | [`format-search/`](format-search/README.md) |
+| 20: build speed | Can we build it faster? | 28 instead of 48 minutes, with matching damage | [`format-search/build-speed/`](format-search/build-speed/README.md) |
+| 20: Mac | Does it run on a MacBook? | Yes: 1.5 bits at 87 tok/s, or 203 on code and 89 on prose with guess-ahead. Strict coding tests: 142/164 against 146 for 4 bits, within noise | [`format-search/mac/`](format-search/mac/README.md) |
+| 20: hosted | What does the original score? | 16-bit 154 and 154, 8-bit 151, 4-bit 154 and 152. Two runs of the same model differ on 8 problems | [`format-search/hosted-reference/`](format-search/hosted-reference/README.md) |
+| 20: prior art | What was already known? | The ingredients were; we found no earlier example of our combination | [`format-search/PRIOR-ART.md`](format-search/PRIOR-ART.md) |
+| 21 | Where does the time go when a model reads and writes? | Desk study: guess-ahead is the best lever for writing, not smaller experts | [`reading-writing/`](reading-writing/README.md) |
 
 Licence: MIT (code and our results). Third-party models/datasets keep their own licences - see `ACKNOWLEDGEMENTS.md`.
 

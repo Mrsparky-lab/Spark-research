@@ -1,0 +1,56 @@
+MBXP tasks with all 8 languages: 598
+  Python      median tokens     45  vs Python 1.00 CI 1.00-1.00  total ratio 1.00
+  JavaScript  median tokens     56  vs Python 1.12 CI 1.07-1.20  total ratio 1.09
+  TypeScript  median tokens     92  vs Python 2.00 CI 1.78-2.25  total ratio 2.15
+  Kotlin      median tokens     51  vs Python 1.19 CI 1.14-1.23  total ratio 1.07
+  Java        median tokens    121  vs Python 2.66 CI 2.47-2.82  total ratio 2.30
+  C++         median tokens     87  vs Python 1.78 CI 1.72-1.88  total ratio 1.63
+  C#          median tokens    118  vs Python 2.59 CI 2.50-2.74  total ratio 2.19
+  Ruby        median tokens     29  vs Python 0.73 CI 0.70-0.76  total ratio 0.67
+Rosetta tasks 1738 {'Python': 1630, 'JavaScript': 1064, 'TypeScript': 62, 'Kotlin': 1168, 'Swift': 635, 'Java': 1620, 'Go': 1593, 'Rust': 1215, 'C++': 1459, 'C-sharp': 1063, 'Ruby': 1192, 'Dart': 246, 'Haskell': 1169, 'Clojure': 609, 'C': 1307}
+all core tasks 551
+  Python      median    184 vs Python 1.00 CI 1.00-1.00
+  JavaScript  median    241 vs Python 1.35 CI 1.28-1.45
+  Kotlin      median    246 vs Python 1.34 CI 1.27-1.42
+  Java        median    279 vs Python 1.46 CI 1.38-1.54
+  Go          median    286 vs Python 1.54 CI 1.44-1.62
+  Rust        median    279 vs Python 1.50 CI 1.43-1.59
+  C++         median    326 vs Python 1.77 CI 1.66-1.91
+  C-sharp     median    274 vs Python 1.50 CI 1.40-1.61
+  Ruby        median    124 vs Python 0.80 CI 0.76-0.84
+  C           median    329 vs Python 1.75 CI 1.64-1.97
+core+Swift tasks 373
+  Python      median    158 vs Python 1.00 CI 1.00-1.00
+  JavaScript  median    197 vs Python 1.31 CI 1.16-1.38
+  Kotlin      median    216 vs Python 1.34 CI 1.25-1.43
+  Java        median    237 vs Python 1.43 CI 1.32-1.50
+  Go          median    243 vs Python 1.50 CI 1.42-1.61
+  Rust        median    235 vs Python 1.47 CI 1.41-1.56
+  C++         median    281 vs Python 1.75 CI 1.61-1.98
+  C-sharp     median    235 vs Python 1.50 CI 1.39-1.62
+  Ruby        median    109 vs Python 0.80 CI 0.74-0.84
+  C           median    300 vs Python 1.75 CI 1.60-1.97
+  Swift       median    185 vs Python 1.17 CI 1.09-1.24
+pairwise vs Python (all tasks having both)
+  JavaScript  tasks 1036 median 1.32 CI 1.25-1.35  shortest-vs-shortest 1.33
+  TypeScript  tasks   62 median 1.22 CI 0.96-1.33  shortest-vs-shortest 1.43
+  Kotlin      tasks 1125 median 1.33 CI 1.28-1.37  shortest-vs-shortest 1.60
+  Swift       tasks  623 median 1.21 CI 1.16-1.27  shortest-vs-shortest 1.47
+  Java        tasks 1556 median 1.52 CI 1.48-1.57  shortest-vs-shortest 1.71
+  Go          tasks 1508 median 1.49 CI 1.44-1.55  shortest-vs-shortest 1.66
+  Rust        tasks 1171 median 1.56 CI 1.49-1.62  shortest-vs-shortest 1.80
+  C++         tasks 1409 median 1.72 CI 1.65-1.77  shortest-vs-shortest 1.96
+  C-sharp     tasks 1033 median 1.50 CI 1.43-1.56  shortest-vs-shortest 1.71
+  Ruby        tasks 1168 median 0.74 CI 0.71-0.77  shortest-vs-shortest 0.84
+  Dart        tasks  240 median 1.28 CI 1.20-1.37  shortest-vs-shortest 1.42
+  Haskell     tasks 1144 median 0.96 CI 0.93-0.99  shortest-vs-shortest 1.02
+  Clojure     tasks  595 median 0.81 CI 0.76-0.89  shortest-vs-shortest 1.05
+  C           tasks 1259 median 1.69 CI 1.62-1.77  shortest-vs-shortest 1.92
+indentation share (tokens saved by removing leading spaces)
+  JavaScript  files  1899 saved 8.7%
+  Kotlin      files  1249 saved 7.8%
+  Swift       files   795 saved 7.5%
+  Java        files  2194 saved 8.4%
+  Go          files  2048 saved 9.4%
+  Rust        files  1459 saved 8.2%
+  Python      files  2938 saved 6.8%

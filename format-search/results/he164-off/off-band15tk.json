@@ -1,0 +1,1161 @@
+{
+ "mode": "thinking off",
+ "n": 164,
+ "cap": 2048,
+ "passed_main": 149,
+ "think_tokens_total": 0,
+ "hit_cap": 0,
+ "answer_tokens_total": 29901,
+ "prompts_sha": "a2c9e07e0d8386f9",
+ "prompt_tail": "rue\n    \"\"\"\n<|im_end|>\n<|im_start|>assistant\n<think></think>",
+ "per_task": {
+  "HumanEval/0": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 181,
+   "finish": "stop"
+  },
+  "HumanEval/1": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 223,
+   "finish": "stop"
+  },
+  "HumanEval/2": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 98,
+   "finish": "stop"
+  },
+  "HumanEval/3": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 157,
+   "finish": "stop"
+  },
+  "HumanEval/4": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 164,
+   "finish": "stop"
+  },
+  "HumanEval/5": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 142,
+   "finish": "stop"
+  },
+  "HumanEval/6": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 203,
+   "finish": "stop"
+  },
+  "HumanEval/7": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 112,
+   "finish": "stop"
+  },
+  "HumanEval/8": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 143,
+   "finish": "stop"
+  },
+  "HumanEval/9": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 152,
+   "finish": "stop"
+  },
+  "HumanEval/10": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 196,
+   "finish": "stop"
+  },
+  "HumanEval/11": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 113,
+   "finish": "stop"
+  },
+  "HumanEval/12": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 156,
+   "finish": "stop"
+  },
+  "HumanEval/13": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 95,
+   "finish": "stop"
+  },
+  "HumanEval/14": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 80,
+   "finish": "stop"
+  },
+  "HumanEval/15": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 92,
+   "finish": "stop"
+  },
+  "HumanEval/16": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 81,
+   "finish": "stop"
+  },
+  "HumanEval/17": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 225,
+   "finish": "stop"
+  },
+  "HumanEval/18": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 150,
+   "finish": "stop"
+  },
+  "HumanEval/19": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 253,
+   "finish": "stop"
+  },
+  "HumanEval/20": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 279,
+   "finish": "stop"
+  },
+  "HumanEval/21": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 167,
+   "finish": "stop"
+  },
+  "HumanEval/22": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 119,
+   "finish": "stop"
+  },
+  "HumanEval/23": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 53,
+   "finish": "stop"
+  },
+  "HumanEval/24": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 91,
+   "finish": "stop"
+  },
+  "HumanEval/25": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 202,
+   "finish": "stop"
+  },
+  "HumanEval/26": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 118,
+   "finish": "stop"
+  },
+  "HumanEval/27": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 58,
+   "finish": "stop"
+  },
+  "HumanEval/28": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 70,
+   "finish": "stop"
+  },
+  "HumanEval/29": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 107,
+   "finish": "stop"
+  },
+  "HumanEval/30": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 139,
+   "finish": "stop"
+  },
+  "HumanEval/31": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 193,
+   "finish": "stop"
+  },
+  "HumanEval/32": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 347,
+   "finish": "stop"
+  },
+  "HumanEval/33": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 220,
+   "finish": "stop"
+  },
+  "HumanEval/34": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 87,
+   "finish": "stop"
+  },
+  "HumanEval/35": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 97,
+   "finish": "stop"
+  },
+  "HumanEval/36": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 139,
+   "finish": "stop"
+  },
+  "HumanEval/37": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 189,
+   "finish": "stop"
+  },
+  "HumanEval/38": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 276,
+   "finish": "stop"
+  },
+  "HumanEval/39": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 254,
+   "finish": "stop"
+  },
+  "HumanEval/40": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 208,
+   "finish": "stop"
+  },
+  "HumanEval/41": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 163,
+   "finish": "stop"
+  },
+  "HumanEval/42": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 132,
+   "finish": "stop"
+  },
+  "HumanEval/43": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 211,
+   "finish": "stop"
+  },
+  "HumanEval/44": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 154,
+   "finish": "stop"
+  },
+  "HumanEval/45": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 60,
+   "finish": "stop"
+  },
+  "HumanEval/46": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 290,
+   "finish": "stop"
+  },
+  "HumanEval/47": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 150,
+   "finish": "stop"
+  },
+  "HumanEval/48": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 87,
+   "finish": "stop"
+  },
+  "HumanEval/49": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 134,
+   "finish": "stop"
+  },
+  "HumanEval/50": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 133,
+   "finish": "stop"
+  },
+  "HumanEval/51": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 165,
+   "finish": "stop"
+  },
+  "HumanEval/52": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 100,
+   "finish": "stop"
+  },
+  "HumanEval/53": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 63,
+   "finish": "stop"
+  },
+  "HumanEval/54": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 161,
+   "finish": "stop"
+  },
+  "HumanEval/55": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 97,
+   "finish": "stop"
+  },
+  "HumanEval/56": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 154,
+   "finish": "stop"
+  },
+  "HumanEval/57": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 138,
+   "finish": "stop"
+  },
+  "HumanEval/58": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 142,
+   "finish": "stop"
+  },
+  "HumanEval/59": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 114,
+   "finish": "stop"
+  },
+  "HumanEval/60": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 125,
+   "finish": "stop"
+  },
+  "HumanEval/61": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 153,
+   "finish": "stop"
+  },
+  "HumanEval/62": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 137,
+   "finish": "stop"
+  },
+  "HumanEval/63": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 223,
+   "finish": "stop"
+  },
+  "HumanEval/64": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 203,
+   "finish": "stop"
+  },
+  "HumanEval/65": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 127,
+   "finish": "stop"
+  },
+  "HumanEval/66": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 140,
+   "finish": "stop"
+  },
+  "HumanEval/67": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 264,
+   "finish": "stop"
+  },
+  "HumanEval/68": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 92,
+   "finish": "stop"
+  },
+  "HumanEval/69": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 223,
+   "finish": "stop"
+  },
+  "HumanEval/70": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 180,
+   "finish": "stop"
+  },
+  "HumanEval/71": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 204,
+   "finish": "stop"
+  },
+  "HumanEval/72": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 254,
+   "finish": "stop"
+  },
+  "HumanEval/73": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 60,
+   "finish": "stop"
+  },
+  "HumanEval/74": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 255,
+   "finish": "stop"
+  },
+  "HumanEval/75": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 244,
+   "finish": "stop"
+  },
+  "HumanEval/76": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 191,
+   "finish": "stop"
+  },
+  "HumanEval/77": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 153,
+   "finish": "stop"
+  },
+  "HumanEval/78": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 381,
+   "finish": "stop"
+  },
+  "HumanEval/79": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 170,
+   "finish": "stop"
+  },
+  "HumanEval/80": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 194,
+   "finish": "stop"
+  },
+  "HumanEval/81": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 501,
+   "finish": "stop"
+  },
+  "HumanEval/82": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 140,
+   "finish": "stop"
+  },
+  "HumanEval/83": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 87,
+   "finish": "stop"
+  },
+  "HumanEval/84": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 179,
+   "finish": "stop"
+  },
+  "HumanEval/85": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 88,
+   "finish": "stop"
+  },
+  "HumanEval/86": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 159,
+   "finish": "stop"
+  },
+  "HumanEval/87": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 74,
+   "finish": "stop"
+  },
+  "HumanEval/88": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 272,
+   "finish": "stop"
+  },
+  "HumanEval/89": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 146,
+   "finish": "stop"
+  },
+  "HumanEval/90": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 158,
+   "finish": "stop"
+  },
+  "HumanEval/91": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 148,
+   "finish": "stop"
+  },
+  "HumanEval/92": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 184,
+   "finish": "stop"
+  },
+  "HumanEval/93": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 268,
+   "finish": "stop"
+  },
+  "HumanEval/94": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 147,
+   "finish": "stop"
+  },
+  "HumanEval/95": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 261,
+   "finish": "stop"
+  },
+  "HumanEval/96": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 237,
+   "finish": "stop"
+  },
+  "HumanEval/97": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 139,
+   "finish": "stop"
+  },
+  "HumanEval/98": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 119,
+   "finish": "stop"
+  },
+  "HumanEval/99": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 219,
+   "finish": "stop"
+  },
+  "HumanEval/100": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 159,
+   "finish": "stop"
+  },
+  "HumanEval/101": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 139,
+   "finish": "stop"
+  },
+  "HumanEval/102": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 151,
+   "finish": "stop"
+  },
+  "HumanEval/103": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 63,
+   "finish": "stop"
+  },
+  "HumanEval/104": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 166,
+   "finish": "stop"
+  },
+  "HumanEval/105": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 83,
+   "finish": "stop"
+  },
+  "HumanEval/106": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 198,
+   "finish": "stop"
+  },
+  "HumanEval/107": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 307,
+   "finish": "stop"
+  },
+  "HumanEval/108": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 207,
+   "finish": "stop"
+  },
+  "HumanEval/109": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 421,
+   "finish": "stop"
+  },
+  "HumanEval/110": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 275,
+   "finish": "stop"
+  },
+  "HumanEval/111": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 221,
+   "finish": "stop"
+  },
+  "HumanEval/112": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 198,
+   "finish": "stop"
+  },
+  "HumanEval/113": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 265,
+   "finish": "stop"
+  },
+  "HumanEval/114": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 161,
+   "finish": "stop"
+  },
+  "HumanEval/115": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 52,
+   "finish": "stop"
+  },
+  "HumanEval/116": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 199,
+   "finish": "stop"
+  },
+  "HumanEval/117": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 266,
+   "finish": "stop"
+  },
+  "HumanEval/118": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 239,
+   "finish": "stop"
+  },
+  "HumanEval/119": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 281,
+   "finish": "stop"
+  },
+  "HumanEval/120": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 259,
+   "finish": "stop"
+  },
+  "HumanEval/121": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 136,
+   "finish": "stop"
+  },
+  "HumanEval/122": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 188,
+   "finish": "stop"
+  },
+  "HumanEval/123": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 327,
+   "finish": "stop"
+  },
+  "HumanEval/124": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 499,
+   "finish": "stop"
+  },
+  "HumanEval/125": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 225,
+   "finish": "stop"
+  },
+  "HumanEval/126": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 343,
+   "finish": "stop"
+  },
+  "HumanEval/127": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 128,
+   "finish": "stop"
+  },
+  "HumanEval/128": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 202,
+   "finish": "stop"
+  },
+  "HumanEval/129": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 228,
+   "finish": "stop"
+  },
+  "HumanEval/130": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 363,
+   "finish": "stop"
+  },
+  "HumanEval/131": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 138,
+   "finish": "stop"
+  },
+  "HumanEval/132": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 199,
+   "finish": "stop"
+  },
+  "HumanEval/133": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 185,
+   "finish": "stop"
+  },
+  "HumanEval/134": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 217,
+   "finish": "stop"
+  },
+  "HumanEval/135": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 146,
+   "finish": "stop"
+  },
+  "HumanEval/136": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 212,
+   "finish": "stop"
+  },
+  "HumanEval/137": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 215,
+   "finish": "stop"
+  },
+  "HumanEval/138": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 93,
+   "finish": "stop"
+  },
+  "HumanEval/139": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 143,
+   "finish": "stop"
+  },
+  "HumanEval/140": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 239,
+   "finish": "stop"
+  },
+  "HumanEval/141": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 386,
+   "finish": "stop"
+  },
+  "HumanEval/142": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 241,
+   "finish": "stop"
+  },
+  "HumanEval/143": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 240,
+   "finish": "stop"
+  },
+  "HumanEval/144": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 186,
+   "finish": "stop"
+  },
+  "HumanEval/145": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 170,
+   "finish": "stop"
+  },
+  "HumanEval/146": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 198,
+   "finish": "stop"
+  },
+  "HumanEval/147": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 257,
+   "finish": "stop"
+  },
+  "HumanEval/148": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 333,
+   "finish": "stop"
+  },
+  "HumanEval/149": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 231,
+   "finish": "stop"
+  },
+  "HumanEval/150": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 144,
+   "finish": "stop"
+  },
+  "HumanEval/151": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 189,
+   "finish": "stop"
+  },
+  "HumanEval/152": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 257,
+   "finish": "stop"
+  },
+  "HumanEval/153": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 349,
+   "finish": "stop"
+  },
+  "HumanEval/154": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 161,
+   "finish": "stop"
+  },
+  "HumanEval/155": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 144,
+   "finish": "stop"
+  },
+  "HumanEval/156": {
+   "passed_main": false,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 257,
+   "finish": "stop"
+  },
+  "HumanEval/157": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 160,
+   "finish": "stop"
+  },
+  "HumanEval/158": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 143,
+   "finish": "stop"
+  },
+  "HumanEval/159": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 36,
+   "finish": "stop"
+  },
+  "HumanEval/160": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 61,
+   "finish": "stop"
+  },
+  "HumanEval/161": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 160,
+   "finish": "stop"
+  },
+  "HumanEval/162": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 120,
+   "finish": "stop"
+  },
+  "HumanEval/163": {
+   "passed_main": true,
+   "overthought": false,
+   "think_tokens": 0,
+   "answer_tokens": 166,
+   "finish": "stop"
+  }
+ }
+}

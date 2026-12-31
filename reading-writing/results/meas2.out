@@ -1,0 +1,6 @@
+Python        998651 tokens name/text 34%  punctuation 27%  space/newline 20%  digit 13%  keyword 6%
+Kotlin        550764 tokens name/text 32%  punctuation 29%  space/newline 21%  digit 11%  keyword 6%
+Swift         267743 tokens name/text 32%  punctuation 30%  space/newline 21%  digit 11%  keyword 7%
+JavaScript    758856 tokens punctuation 33%  name/text 31%  space/newline 21%  digit 9%  keyword 6%
+Java         1107701 tokens name/text 33%  punctuation 29%  space/newline 21%  digit 9%  keyword 7%
+Rust          794398 tokens punctuation 32%  name/text 31%  space/newline 20%  digit 11%  keyword 6%
