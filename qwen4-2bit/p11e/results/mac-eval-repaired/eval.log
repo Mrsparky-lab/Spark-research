@@ -1,0 +1,7 @@
+14:05:01 p11e-repaired bench start
+14:05:14 p11e-repaired bench [(512, 0, 1876.8), (0, 128, 76.8)]
+14:05:14 p11e-repaired server start
+14:05:16 p11e-repaired he start
+14:13:11 p11e-repaired he {"model": "p11cmac", "n": 164, "passed": 146, "pass@1": 0.8902439024390244, "completion_tokens": 33670, "median_decode_tps": 76.36658291603756}
+14:13:16 p11e-repaired rss peak MiB 13941; footprint llama-server [26841]: 64-bit Footprint: 579 MB (16384 bytes per page)  phys_footprint: 579 MB 
+14:13:16 p11e-repaired done

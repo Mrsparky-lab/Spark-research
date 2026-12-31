@@ -1,0 +1,57 @@
+[
+ {
+  "tag": "base",
+  "prompt": "code",
+  "tok_s": 9.30059455965551,
+  "n": 256,
+  "pp_tok_s": 28.263472086793083,
+  "draft_n": null,
+  "draft_acc": null,
+  "wall": 28.4,
+  "text": "    if n < 2:\n        return False\n    for i in range(2, int(math.sqrt(n)) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef gcd(a: int, b: int) -> int:\n    \"\"\"Return the greatest common divisor of a and b.\"\"\"\n    while b:\n        a, b = b, a % b\n    return a\n\ndef lcm(a: int, b: int) -> int:\n    \"\"\"Return the least common multiple of a and b.\"\"\"\n    return abs(a * b) // gcd(a, b)\n\ndef factorial(n: int) -> int:\n    \"\"\"Return the factorial of n.\"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers.\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\ndef fibonacci(n: int) -> int:\n    \"\"\"Return the nth Fibonacci number.\"\"\"\n    if n < 0:\n        raise ValueError(\"Fibonacci is not defined for negative numbers.\")"
+ },
+ {
+  "tag": "base",
+  "prompt": "prose",
+  "tok_s": 9.232636813557074,
+  "n": 256,
+  "pp_tok_s": 19.46569449426735,
+  "draft_n": null,
+  "draft_acc": null,
+  "wall": 28.0,
+  "text": " with the ancient Greeks, who toyed with the idea of using steam to do work. The real development of the steam engine began in England during the 17th century and was used to pump water out of mines. Early designs were inefficient, but by the early 19th century, improvements in efficiency and safety had led to the application of steam power to transportation. British locomotives were built for speed, whereas American locomotives were built for pulling power. Steam locomotives were widely used until they were overtaken by diesel-powered locomotives.\n\nThe first steam locomotive was built by Richard Trevithick in 1804, although it was so heavy that it broke the brittle cast iron track. Steam locomotives began to be used on railroads in the United States in the 1830s. The locomotive was designed to run on the railway rather than on the road. The wheels were flanged and ran on the track rather than the road. The locomotive was designed to run on the railway rather than on the road. The wheels were flanged and ran on the track rather than the road. The locomotive was designed to run on the railway rather than on the road. The wheels were flanged and ran on the track rather than the road. The locomotive was designed"
+ },
+ {
+  "tag": "base",
+  "prompt": "list",
+  "tok_s": 9.406082954421883,
+  "n": 256,
+  "pp_tok_s": 25.66876294897417,
+  "draft_n": null,
+  "draft_acc": null,
+  "wall": 27.7,
+  "text": " Watering: Water plants regularly, but avoid overwatering. Watering in the morning is best, as it allows plants to dry out during the day, reducing the risk of fungal diseases.\n2. Mulching: Mulch helps retain moisture, suppress weeds, and improve soil health. Use organic mulches like wood chips or straw.\n3. Soil Health: Regularly check soil pH and nutrient levels. Adding compost or organic matter can improve soil structure and nutrient content.\n4. Pest Control: Use organic pest control methods like neem oil or insecticidal soap. Encourage beneficial insects like ladybugs and lacewings, which help control pest populations.\n5. Pruning: Pruning helps plants grow bushier and healthier. Regularly prune dead or diseased branches to improve air circulation and light penetration.\n6. Planting for Diversity: Planting a variety of plants can help prevent pest infestations and disease. Different plants have unique growth habits and susceptibilities, so planting diverse species can help prevent one species from dominating and becoming susceptible to disease.\n7. Proper Planting Techniques: Plant plants in their best possible location, providing adequate sunlight and water. Avoid planting in areas with poor drainage or excessive shade.\n8. Fertilization: Fertilize plants with a balanced fertilizer, providing essential nutrients like nitrogen"
+ },
+ {
+  "tag": "base",
+  "prompt": "math",
+  "tok_s": 9.351619046483172,
+  "n": 139,
+  "pp_tok_s": 40.398846796555084,
+  "draft_n": null,
+  "draft_acc": null,
+  "wall": 15.6,
+  "text": "\nTo find the average speed of the train, we need to divide the distance traveled by the time taken.\nStep 1: Identify the distance traveled by the train, which is 240 km.\nStep 2: Identify the time taken by the train to travel the distance, which is 3 hours.\nStep 3: Divide the distance traveled by the time taken to get the average speed in km/h.\nAverage speed = Distance traveled / Time taken\nAverage speed = 240 km / 3 hours\nAverage speed = 80 km/h\nTherefore, the average speed of the train is 80 km/h."
+ },
+ {
+  "tag": "base",
+  "prompt": "code2",
+  "tok_s": 9.45471605964413,
+  "n": 91,
+  "pp_tok_s": 28.38537318417098,
+  "draft_n": null,
+  "draft_acc": null,
+  "wall": 10.1,
+  "text": "    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n"
+ }
+]

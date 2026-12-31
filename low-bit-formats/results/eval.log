@@ -1,0 +1,147 @@
+14:44:35 ista-gsqrco-iq2s ppl start
+14:45:24 ista-gsqrco-iq2s ppl Final estimate: PPL = 6.4238 +/- 0.08137
+14:45:24 ista-gsqrco-iq2s kld start
+14:45:45 ista-gsqrco-iq2s kld Mean    KLD:   0.231719 ±   0.004476 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+14:46:29 ista-gsqrco-iq2s code Mean    KLD:   0.150333 ±   0.003894
+14:46:29 ista-gsqrco-iq2s bench start
+14:46:39 ista-gsqrco-iq2s bench [(512, 0, 1898.6), (0, 128, 65.0)]
+14:47:17 ista-gsqrco-iq2s server start
+14:47:34 ista-gsqrco-iq2s mem/ssd test
+14:48:10 ista-gsqrco-iq2s ssd code cold 66.5 tok/s 347541 B/tok (disk 493548) | warm 70.6 tok/s 0 B/tok
+14:48:10 ista-gsqrco-iq2s he start
+14:58:50 ista-gsqrco-iq2s he {"model": "p15port", "n": 164, "passed": 150, "pass@1": 0.9146341463414634, "completion_tokens": 31695, "median_decode_tps": 69.53626366538748}
+14:59:00 ista-gsqrco-iq2s mem {"peak_rss_gib": 12.83, "peak_anon_gib": 0.92, "peak_file_gib": 12.58, "peak_gpu_gib": 11.75, "peak_rss_plus_gpu_gib": 24.06, "steady_rss_plus_gpu_gib": 14.64, "final_file_rss_gib": 1.9, "max_memavail_drop_gib": 20.35, "server_read_bytes_total_gb": 14.54}
+14:59:00 ista-gsqrco-iq2s done
+15:12:43 exl3-2.17 kld start
+15:14:01 exl3-2.17 kld {"mode": "kld", "base": "kld-base.bin", "chunks": 24, "mean_kld": 0.408465176820755, "kld_se": 0.004728964529931545, "same_top": 0.8003098499673842, "ppl": 6.912489697739783, "ppl_base": 6.322514653124563}
+15:15:01 exl3-2.17 code {"mode": "kld", "base": "kld-code-base.bin", "chunks": 40, "mean_kld": 0.4203716814517975, "kld_se": 0.0038567977026104927, "same_top": 0.9216731898238748, "ppl": 1.8977631075190715, "ppl_base": 1.7972302924655612}
+15:15:59 exl3-2.17 ppl {"mode": "ppl", "chunks": 40, "ctx": 2048, "ppl": 6.636168131644577, "n_tokens_text": 297053}
+15:16:46 exl3-2.17 bench {"mode": "bench", "pp512": 1634.639735148983, "tg128": 73.64791564497155, "runs": [[1599.1043815421367, 73.71096131358429], [1613.8788232685897, 73.25932298932244], [1690.936000636222, 73.9734626320079]], "gpu_mem_alloc_gib": 11.225867748260498}
+15:17:24 exl3-2.17 he start
+15:27:31 exl3-2.17 he {"model": "x", "n": 164, "passed": 150, "pass@1": 0.9146341463414634, "completion_tokens": 34978, "median_decode_tps": 74.69534031896846}
+15:27:31 exl3-2.17 done
+15:27:31 kt-mix quant start (ffn_(gate|up)_exps=iq2_kt,ffn_down_exps=iq3_kt)
+15:32:57 kt-mix quant FAILED (no imatrix for MTP layer 40, fixed and rerun) rc=1 12G
+15:32:57 unsloth-ud-iq1m ppl start
+15:33:46 unsloth-ud-iq1m ppl Final estimate: PPL = 6.4222 +/- 0.07895
+15:33:46 unsloth-ud-iq1m kld start
+15:34:04 unsloth-ud-iq1m kld Mean    KLD:   0.288560 ±   0.005127 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+15:34:31 unsloth-ud-iq1m code Mean    KLD:   0.163563 ±   0.003853
+15:34:31 unsloth-ud-iq1m bench start
+15:34:40 unsloth-ud-iq1m bench [(512, 0, 1986.1), (0, 128, 75.2)]
+15:34:45 unsloth-ud-iq1m server start
+15:34:56 unsloth-ud-iq1m mem/ssd test
+15:35:18 unsloth-ud-iq1m ssd code cold 74.8 tok/s 340363 B/tok (disk 457409) | warm 75.9 tok/s 0 B/tok
+15:35:18 unsloth-ud-iq1m he start
+15:40:49 (stale) kt-mix eval re-queued
+15:44:04 unsloth-ud-iq1m he {"model": "p15port", "n": 164, "passed": 150, "pass@1": 0.9146341463414634, "completion_tokens": 34018, "median_decode_tps": 74.49017030488689}
+15:44:09 unsloth-ud-iq1m mem {"peak_rss_gib": 11.04, "peak_anon_gib": 0.87, "peak_file_gib": 10.79, "peak_gpu_gib": 10.59, "peak_rss_plus_gpu_gib": 21.15, "steady_rss_plus_gpu_gib": 16.88, "final_file_rss_gib": 0.15, "max_memavail_drop_gib": 13.84, "server_read_bytes_total_gb": 12.25}
+15:44:09 unsloth-ud-iq1m done
+15:44:37 exl3-2.17 kld(v2) {"mode": "kld", "base": "kld-base.bin", "chunks": 24, "mean_kld": 0.275326132774353, "kld_se": 0.004907651804387569, "median_kld": 0.11248636245727539, "mean_kld_no_cutoff": 0.408465176820755, "same_top": 0.8003098499673842, "ppl": 6.912489697739783, "ppl_base": 6.322514653124563}
+15:45:07 exl3-2.17 code(v2) {"mode": "kld", "base": "kld-code-base.bin", "chunks": 40, "mean_kld": 0.16320638358592987, "kld_se": 0.00402746070176363, "median_kld": 0.001680998713709414, "mean_kld_no_cutoff": 0.4203716814517975, "same_top": 0.9216731898238748, "ppl": 1.8977631075190715, "ppl_base": 1.7972302924655612}
+15:45:07 kt-mix quant start (blk\.([0-9]|[1-3][0-9])\.ffn_(gate|up)_exps=iq2_kt,blk\.([0-9]|[1-3][0-9])\.ffn_down_exps=iq3_kt,blk\.40\.ffn_.*_exps=q4_K)
+15:50:20 kt-mix quant done rc=0 13G
+15:50:44 exl3-2.65 kld(v2) {"mode": "kld", "base": "kld-base.bin", "chunks": 24, "mean_kld": 0.16551265120506287, "kld_se": 0.0033996368292719126, "median_kld": 0.05921895056962967, "mean_kld_no_cutoff": 0.30167827010154724, "same_top": 0.8437703848662753, "ppl": 6.533448256567555, "ppl_base": 6.322514653124563}
+15:51:12 exl3-2.65 code(v2) {"mode": "kld", "base": "kld-code-base.bin", "chunks": 40, "mean_kld": 0.10477468371391296, "kld_se": 0.0028201390523463488, "median_kld": 0.0009725249838083982, "mean_kld_no_cutoff": 0.3659822642803192, "same_top": 0.939481409001957, "ppl": 1.8352900836934873, "ppl_base": 1.7972302924655612}
+15:51:45 exl3-2.65 ppl {"mode": "ppl", "chunks": 40, "ctx": 2048, "ppl": 6.329299449895402, "n_tokens_text": 297053}
+15:52:01 exl3-2.65 bench {"mode": "bench", "pp512": 1744.3111632049565, "tg128": 73.63790774037022, "runs": [[1742.347727385209, 73.01039458347482], [1692.899502098502, 73.81660673526066], [1797.6862601311589, 74.0867219023752]], "gpu_mem_alloc_gib": 13.160071849822998}
+15:52:18 exl3-2.65 he start
+16:03:16 exl3-2.65 he {"model": "x", "n": 164, "passed": 154, "pass@1": 0.9390243902439024, "completion_tokens": 46171, "median_decode_tps": 73.42879385932214}
+16:03:16 exl3-2.65 done
+16:03:16 kt-2125 quant start (blk\.([0-9]|[1-3][0-9])\.ffn_(gate|up|down)_exps=iq2_kt,blk\.40\.ffn_.*_exps=q4_K)
+16:07:00 kt-2125 quant done rc=0 11G
+16:07:00 (bad run, ik GB10 bug) ik-kt-mix ppl start
+16:07:09 (bad run, ik GB10 bug) ik-kt-mix ppl 
+16:07:09 (bad run, ik GB10 bug) ik-kt-mix kld start
+16:07:12 (bad run, ik GB10 bug) ik-kt-mix kld  | 
+16:07:16 (bad run, ik GB10 bug) ik-kt-mix code 
+16:07:16 (bad run, ik GB10 bug) ik-kt-mix bench start
+16:07:19 (bad run, ik GB10 bug) ik-kt-mix bench 
+16:07:23 (bad run, ik GB10 bug) ik-kt-mix server start
+16:07:26 kt-175 quant start (blk\.([0-9]|[1-3][0-9])\.ffn_(gate|up|down)_exps=iq1_kt,blk\.40\.ffn_.*_exps=q4_K)
+16:10:53 kt-175 quant done rc=0 9.4G
+16:10:53 (bad run, ik GB10 bug) ik-kt-2125 ppl start
+16:10:59 (bad run, ik GB10 bug) ik-kt-2125 ppl 
+16:10:59 (bad run, ik GB10 bug) ik-kt-2125 kld start
+16:11:03 (bad run, ik GB10 bug) ik-kt-2125 kld  | 
+16:11:06 (bad run, ik GB10 bug) ik-kt-2125 code 
+16:11:06 (bad run, ik GB10 bug) ik-kt-2125 bench start
+16:11:07 ml-iq1_m quant start (--tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_gate_exps=iq1_m --tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_up_exps=iq1_m --tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_down_exps=iq1_m --tensor-type blk\.40\.ffn_gate_exps=q4_k --tensor-type blk\.40\.ffn_up_exps=q4_k --tensor-type blk\.40\.ffn_down_exps=q4_k)
+16:11:09 (bad run, ik GB10 bug) ik-kt-2125 bench 
+16:11:12 (bad run, ik GB10 bug) ik-kt-2125 server start
+16:11:21 (bad run, ik GB10 bug) ik-kt-2125 mem/ssd test
+16:11:22 (bad run, ik GB10 bug) ik-kt-2125 ssd http.client.RemoteDisconnected: Remote end closed connection without response
+16:11:22 (bad run, ik GB10 bug) ik-kt-2125 he start
+16:22:37 ik-kt-mix ppl start
+16:22:56 ml-iq1_m quant done rc=0 9.3G
+16:22:56 ml-iq1_s quant start (--tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_gate_exps=iq1_s --tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_up_exps=iq1_s --tensor-type blk\.([0-9]|[1-3][0-9])\.ffn_down_exps=iq1_s --tensor-type blk\.40\.ffn_gate_exps=q4_k --tensor-type blk\.40\.ffn_up_exps=q4_k --tensor-type blk\.40\.ffn_down_exps=q4_k)
+16:25:44 ik-kt-mix ppl 
+16:25:44 ik-kt-mix kld start
+16:26:48 ik-kt-mix kld Mean    KLD:   0.268578 ±   0.005111 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+16:28:35 ik-kt-mix code Mean    KLD:   0.170927 ±   0.004250
+16:28:35 ik-kt-mix bench start
+16:28:46 ik-kt-mix bench [(512, 0, 532.4), (0, 128, 64.8)]
+16:28:50 ik-kt-mix server start
+16:28:57 ik-kt-mix mem/ssd test
+16:29:23 ik-kt-mix ssd code cold 67.8 tok/s 93391 B/tok (disk 227229) | warm 68.3 tok/s 0 B/tok
+16:29:23 ik-kt-mix he start
+16:47:22 ik-kt-mix he {"model": "p15port", "n": 164, "passed": 147, "pass@1": 0.8963414634146342, "completion_tokens": 63074, "median_decode_tps": 67.28715678503502}
+16:47:27 ik-kt-mix mem {"peak_rss_gib": 2.28, "peak_anon_gib": 1.27, "peak_file_gib": 1.5, "peak_gpu_gib": 12.08, "peak_rss_plus_gpu_gib": 14.35, "steady_rss_plus_gpu_gib": 14.35, "final_file_rss_gib": 1.5, "max_memavail_drop_gib": 14.26, "server_read_bytes_total_gb": 13.7}
+16:47:27 ik-kt-mix done
+16:47:27 ik-kt-2125 ppl start
+16:50:21 ml-iq1_s quant done rc=0 8.6G
+16:50:36 ik-kt-2125 ppl 
+16:50:36 ik-kt-2125 kld start
+16:51:41 ik-kt-2125 kld Mean    KLD:   0.347489 ±   0.006348 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+16:53:28 ik-kt-2125 code Mean    KLD:   0.215802 ±   0.005022
+16:53:28 ik-kt-2125 bench start
+16:53:39 ik-kt-2125 bench [(512, 0, 519.7), (0, 128, 64.6)]
+16:53:44 ik-kt-2125 server start
+16:53:51 ik-kt-2125 mem/ssd test
+16:54:16 ik-kt-2125 ssd code cold 68.6 tok/s 102782 B/tok (disk 232774) | warm 69.4 tok/s 0 B/tok
+16:54:16 ik-kt-2125 he start
+17:04:30 ik-kt-2125 he {"model": "p15port", "n": 164, "passed": 138, "pass@1": 0.8414634146341463, "completion_tokens": 33025, "median_decode_tps": 68.84425308588361}
+17:04:35 ik-kt-2125 mem {"peak_rss_gib": 1.64, "peak_anon_gib": 1.07, "peak_file_gib": 1.01, "peak_gpu_gib": 10.83, "peak_rss_plus_gpu_gib": 12.46, "steady_rss_plus_gpu_gib": 12.46, "final_file_rss_gib": 1.01, "max_memavail_drop_gib": 11.7, "server_read_bytes_total_gb": 11.85}
+17:04:35 ik-kt-2125 done
+17:04:35 ik-kt-175 ppl start
+17:07:43 ik-kt-175 ppl 
+17:07:43 ik-kt-175 kld start
+17:08:46 ik-kt-175 kld Mean    KLD:   0.497271 ±   0.008346 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+17:10:32 ik-kt-175 code Mean    KLD:   0.287243 ±   0.006228
+17:10:32 ik-kt-175 bench start
+17:10:42 ik-kt-175 bench [(512, 0, 540.0), (0, 128, 66.8)]
+17:10:46 ik-kt-175 server start
+17:10:53 ik-kt-175 mem/ssd test
+17:11:17 ik-kt-175 ssd code cold 70.3 tok/s 97830 B/tok (disk 293160) | warm 70.8 tok/s 0 B/tok
+17:11:17 ik-kt-175 he start
+17:21:37 ik-kt-175 he {"model": "p15port", "n": 164, "passed": 135, "pass@1": 0.823170731707317, "completion_tokens": 33998, "median_decode_tps": 70.34986222359753}
+17:21:42 ik-kt-175 mem {"peak_rss_gib": 1.73, "peak_anon_gib": 0.97, "peak_file_gib": 1.11, "peak_gpu_gib": 9.42, "peak_rss_plus_gpu_gib": 11.15, "steady_rss_plus_gpu_gib": 11.15, "final_file_rss_gib": 1.11, "max_memavail_drop_gib": 10.31, "server_read_bytes_total_gb": 10.45}
+17:21:42 ik-kt-175 done
+17:21:42 ml-iq1_m ppl start
+17:23:14 ml-iq1_m ppl Final estimate: PPL = 8.4096 +/- 0.11221
+17:23:14 ml-iq1_m kld start
+17:23:47 ml-iq1_m kld Mean    KLD:   0.685352 ±   0.010427 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+17:24:40 ml-iq1_m code Mean    KLD:   0.380481 ±   0.007595
+17:24:40 ml-iq1_m bench start
+17:24:49 ml-iq1_m bench [(512, 0, 1117.6), (0, 128, 69.7)]
+17:24:53 ml-iq1_m server start
+17:25:02 ml-iq1_m mem/ssd test
+17:25:26 ml-iq1_m ssd code cold 67.8 tok/s 334476 B/tok (disk 446964) | warm 67.9 tok/s 0 B/tok
+17:25:26 ml-iq1_m he start
+17:37:37 ml-iq1_m he {"model": "p15port", "n": 164, "passed": 127, "pass@1": 0.774390243902439, "completion_tokens": 44354, "median_decode_tps": 68.17142804672721}
+17:37:42 ml-iq1_m mem {"peak_rss_gib": 9.64, "peak_anon_gib": 0.83, "peak_file_gib": 9.39, "peak_gpu_gib": 9.06, "peak_rss_plus_gpu_gib": 18.22, "steady_rss_plus_gpu_gib": 11.49, "final_file_rss_gib": 1.54, "max_memavail_drop_gib": 10.36, "server_read_bytes_total_gb": 11.33}
+17:37:42 ml-iq1_m done
+17:37:42 ml-iq1_s ppl start
+17:38:25 ml-iq1_s ppl Final estimate: PPL = 9.3962 +/- 0.12820
+17:38:25 ml-iq1_s kld start
+17:38:42 ml-iq1_s kld Mean    KLD:   0.815566 ±   0.011600 | chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+17:39:07 ml-iq1_s code Mean    KLD:   0.456869 ±   0.008585
+17:39:07 ml-iq1_s bench start
+17:39:15 ml-iq1_s bench [(512, 0, 2343.5), (0, 128, 72.7)]
+17:39:19 ml-iq1_s server start
+17:39:28 ml-iq1_s mem/ssd test
+17:39:51 ml-iq1_s ssd code cold 70.2 tok/s 541989 B/tok (disk 680818) | warm 71.2 tok/s 0 B/tok
+17:39:51 ml-iq1_s he start
+18:07:52 ml-iq1_s he {"model": "p15port", "n": 164, "passed": 109, "pass@1": 0.6646341463414634, "completion_tokens": 113713, "median_decode_tps": 70.54613779773199}
+18:07:57 ml-iq1_s mem {"peak_rss_gib": 8.71, "peak_anon_gib": 0.83, "peak_file_gib": 8.46, "peak_gpu_gib": 8.32, "peak_rss_plus_gpu_gib": 14.47, "steady_rss_plus_gpu_gib": 11.39, "final_file_rss_gib": 0.15, "max_memavail_drop_gib": 10.7, "server_read_bytes_total_gb": 11.27}
+18:07:57 ml-iq1_s done

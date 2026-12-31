@@ -1,0 +1,43 @@
+======================================================================
+llama-server [26841]: 64-bit    Footprint: 579 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+ 405 MB        0 B          0 B         30    Untagged
+  84 MB        0 B          0 B         26    Malloc Large
+  72 MB        0 B       912 KB         29    Malloc Small
+  12 MB        0 B          0 B          1    page table
+1408 KB        0 B        14 MB        489    IOAccelerator (graphics)
+1408 KB        0 B          0 B         10    Malloc Metadata
+1022 KB    6320 KB          0 B        350    __DATA
+ 944 KB        0 B          0 B         66    Stack
+ 481 KB        0 B          0 B        287    __DATA_DIRTY
+ 272 KB        0 B          0 B          1    Malloc Tiny
+ 165 KB        0 B          0 B        980    unused dyld shared cache area
+ 112 KB        0 B          0 B          3    IOAccelerator
+  80 KB        0 B          0 B          3    Malloc Nano
+  70 KB        0 B          0 B        170    __AUTH
+  64 KB        0 B          0 B          4    IOKit
+  64 KB        0 B          0 B          4    __TPRO_CONST
+  47 KB        0 B          0 B          1    __OBJC_RW
+  32 KB        0 B          0 B          1    Deferred Reclaim
+  32 KB        0 B          0 B          1    Activity Tracing
+  23 KB     336 KB          0 B        338    __DATA_CONST
+  16 KB        0 B          0 B          1    OS Alloc Once
+    0 B        0 B        88 MB         11    Owned physical footprint (unmapped) (graphics)
+    0 B      13 GB          0 B         16    mapped file
+    0 B    7312 KB          0 B        403    __TEXT
+    0 B     720 KB          0 B         13    __LINKEDIT
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        329    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    IOSurface
+    0 B        0 B          0 B          1    __OBJC_RO
+    ---        ---          ---        ---    ---
+ 579 MB      13 GB       103 MB       3573    TOTAL
+
+Auxiliary data:
+    phys_footprint: 579 MB
+    phys_footprint_peak: 721 MB
+

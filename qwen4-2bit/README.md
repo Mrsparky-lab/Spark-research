@@ -160,3 +160,160 @@ Same files, copied over the LAN (sha256 checked). Our build uses the IQ4_NL tabl
 - `results/`: per-build summaries (perplexity and KL statistics, bench, HumanEval per task, SSD and memory), per-layer GPTQ statistics, the container's quantisation types, and the logs. No weights are committed.
 
 Third-party: Qwen4-35B-A3B (Apache-2.0); GGUFs by unsloth; llama.cpp (MIT); WikiText (CC BY-SA); HumanEval (MIT).
+
+---
+
+# Part 11e, pilot, draft: repairing our 2-bit Qwen4 by retraining only the scales (QAD-lite)
+
+**Status: pilot / draft.** One day (30 Dec 2026), one GB10 Spark for training and evaluation, plus the M5 Max laptop for a re-check. One training run, one seed, no hyper-parameter search. Everything is measured unless marked *quoted*.
+
+## Question
+
+Our GPTQ `Q2_0` build from Part 11c loses clearly to unsloth's `UD-IQ2_XXS`. Can a cheap repair step close that gap while keeping the file format, the size and the 2-bit codes unchanged? The repair keeps every 2-bit code frozen and retrains only the per-block scales against a 4-bit teacher.
+
+## Method actually used
+
+- **Idea:** the second stage of EfficientQAT, "E2E-QP" (Chen et al., arXiv:2407.11062): train only the quantisation step sizes end to end with every integer weight frozen. PEQA (Kim et al., arXiv:2305.14152) also fine-tunes only the scales of a sub-4-bit integer model. Both citations were checked on arXiv.
+  - We did **not** run EfficientQAT's first stage, Block-AP, which trains all weights block by block. That would change the codes.
+  - We did **not** train LoRA adapters. Nothing was merged.
+- **Trained:** one number `s` per `Q2_0` block of 64 weights, in the routed experts of layers 0-39. The scale is `d = d0 · exp(s)`, with `d0` the GPTQ scale and `s` starting at 0. That is **503.3M scalars**, the fp16 `d` field of each 18-byte block.
+- **Frozen:**
+  - every 2-bit code;
+  - every non-expert weight;
+  - the router;
+  - the n-gram table;
+  - the MTP layer (layer 40), which llama.cpp does not use here.
+- **Model in PyTorch:** the `qwen4_moe` text model from `transformers` 5.27.1, with these parts swapped in:
+  - **Routed experts:** a module holding the packed `Q2_0` codes on the GPU, dequantised on the fly (`p11e_model.py`). The gradient reaches `s` through the scale.
+  - **Non-expert weights:** the original BF16 checkpoint (only the shards without experts were downloaded, 84 GB).
+  - **n-gram table:** the BF16 table, memory-mapped from SSD and gathered on the CPU.
+  - **Kernels:** `flash-linear-attention` 0.6.2 (Triton) for the linear-attention layers.
+- **Check against llama.cpp:** WikiText-2 test, 8 × 2048 tokens.
+
+  | build | perplexity in our PyTorch model | perplexity in llama.cpp |
+  |---|---|---|
+  | student (our 2-bit, BF16 non-expert weights) | 6.134 | 6.157 (Q6_K non-expert weights) |
+  | teacher (4-bit) | 5.314 | 5.323 |
+
+  The PyTorch model matches llama.cpp closely enough to train against.
+- **Teacher:** the 4-bit reference `UD-Q4_K_XL`, run locally. Its experts were dequantised to BF16 and its other weights were BF16. No API was used.
+  - It stored the top-32 token ids and log-probabilities (full-vocabulary softmax) for every training position: 3.15M tokens in 36 min (1,600 tok/s).
+  - The 16 GB of saved Part 11c reference logits cover only the evaluation texts, so they were not used for training.
+- **Loss:** KL(teacher ‖ student) over the teacher's top-32 tokens plus one "rest of vocabulary" bucket, at every position.
+- **Training data:** 19.3M tokens were prepared (`prep_data.py`), all from *train* splits.
+
+  | source | licence | used as |
+  |---|---|---|
+  | Python 3.12 standard library | PSF | code |
+  | CodeAlpaca-20k | CC BY 4.0 | chat |
+  | MBPP train | CC BY 4.0 | chat |
+  | UltraChat-200k `train_sft` | MIT | chat, model's template, thinking off |
+  | WikiText-103 train | CC BY-SA 3.0 | text |
+
+  - Contamination filter: any document sharing a stripped line of 40 characters or more with HumanEval (prompts, solutions, tests), the WikiText-2 test file or the held-out code file was dropped. That removed 14 documents.
+  - The run used the first **3,072 rows × 1,024 tokens (3.15M tokens)** of the shuffled set, a random mix of all sources.
+  - 66 held-out rows (22 code, 22 chat, 22 wiki) were used for validation.
+- **Optimiser:**
+  - Adam, lr 1e-3 on `s`, betas (0.9, 0.95), 30-step warmup, then cosine decay to 0.
+  - 384 steps × 8 rows × 1,024 tokens, with gradient checkpointing.
+  - **34 s per step, 3 h 45 min in total**, ~29 GiB of GPU memory.
+- **Export:** `export_scales.py` writes the trained scales, rounded to fp16, into a copy of the GGUF.
+  - Only the 2-byte scale of each block changes.
+  - The script then checks that all **8.25 GB of code bytes** and every other tensor are byte-identical to the original.
+  - A dry run that wrote back the original scales reproduced the original files exactly (`cmp`).
+  - The n-gram table shard is unchanged and shared.
+- **Evaluation:** exactly as in Part 11c: same files, flags and scripts, IQ4_NL table on SSD, the same saved reference logits for KL. "Before" is Part 11c's `ours GPTQ Q2_0 + IQ4_NL` row.
+
+## Training statistics
+
+| step | held-out KL to teacher (top-32 + rest) | held-out same top token |
+|---|---|---|
+| 0 (GPTQ scales) | 0.577 | 76.2% |
+| 96 | 0.273 | 80.9% |
+| 192 | 0.252 | 81.3% |
+| 288 | 0.244 | 81.7% |
+| 384 | 0.243 | 81.7% |
+
+- Mean training-batch KL: 0.365 over steps 1-40, then 0.269 (41-100), 0.241 (101-200), 0.229 (201-300) and 0.226 (301-384).
+- Most of the gain came in the first ~100 steps (~0.8M tokens). The last quarter added almost nothing.
+- **The scales barely move:**
+  - 488M of the 503M fp16 scales changed;
+  - the mean absolute relative change is **0.82%**;
+  - the largest change is ±14% (|s| ≤ 0.128).
+- Raw data: `p11e/results/train_hist.json` and `train.log`.
+
+## Results: Spark (one GB10, llama.cpp, table on SSD)
+
+| build | WikiText-2 ppl | KL wiki / code | same top token wiki / code | HumanEval | decode tok/s | prompt tok/s | RAM steady (GPU + host) |
+|---|---|---|---|---|---|---|---|
+| ref UD-Q4_K_XL (~4.9 bpw experts) | 6.196 | 0 / 0 | 100% / 100% | 154/164 | 56.7 | 2,364 | 24.5 GiB |
+| unsloth UD-IQ2_XXS (2.47 bpw) | 6.541 | **0.263 / 0.155** | **80.6% / 91.9%** | **152/164** | 70.8 | 2,327 | 13.6 GiB |
+| ours GPTQ Q2_0 (2.25 bpw), before | 7.109 | 0.414 / 0.253 | 75.4% / 89.9% | 140/164 (135-145 across 11c table variants) | 70.5 | 2,411 | 13.1 GiB |
+| **ours GPTQ Q2_0 + repaired scales (2.25 bpw)** | **6.203** | **0.292 / 0.188** | **79.0% / 91.0%** | **147/164** | 70.6 | 2,360 | 13.1 GiB |
+
+- Standard errors: KL ±0.005 (wiki) and ±0.004 (code); perplexity ±0.07-0.09; same-top ±0.2-0.4 points.
+- The repaired file has the same size and the same speed: the format is unchanged, and only scale values differ.
+- Memory is the same: 10.9 GiB GPU + ~2.2 GiB host at steady state, and the same ~21.8 GiB load-time peak as Part 11c.
+- SSD traffic is also the same: 540 KB per token on a cold code request, 0 warm.
+
+## Results: Mac (M5 Max, llama.cpp Metal)
+
+| build | HumanEval | RSS peak | decode tok/s, back to back (2 runs each) |
+|---|---|---|---|
+| ours before | 138/164 *(Part 11c)* | 14.0 GiB | 76.5 / 75.6 |
+| **ours repaired** | **146/164** | 13.9 GiB | 76.7 / 75.6 |
+| unsloth UD-IQ2_XXS | 151/164 *(Part 11c)* | 14.9 GiB | n/a |
+| ref UD-Q4_K_XL | 153/164 *(Part 11c re-run)* | 26.5 GiB | n/a |
+
+- The repaired file was copied to the Mac, with sha256 checked.
+- The repaired build passes **146/164 on the Mac and 147 on the Spark**, against 138 and 140 before.
+- Decode speed is the same before and after when measured back to back.
+- These speeds (~76 tok/s) are lower than a Part 11c re-run earlier the same day (99 tok/s), for both builds alike. The laptop's state was different: another idle llama-server was holding a second model in memory during this run.
+
+## What this means (honest verdict)
+
+1. **The repair helps a lot, at no cost in size or speed.**
+   - Retraining only the scales on ~0.8-3M tokens (~1-4 GPU-hours on one GB10) cut the KL to the 4-bit model by **29% on wiki** (0.414 → 0.292) and **26% on code** (0.253 → 0.188).
+   - The same-top-token rate rose by 3.6 points.
+   - HumanEval rose by 7-8 problems on both machines, above the 135-145 spread we saw across near-identical builds in Part 11c.
+   - The 2-bit codes are byte-identical, and the file still loads in stock llama.cpp.
+2. **It closes most of the gap to unsloth's UD-IQ2_XXS, but not all of it**: about 80% of the wiki-KL gap, 66% of the code-KL gap and 7 of 12 HumanEval problems.
+   - unsloth still leads on KL (0.263 / 0.155 vs 0.292 / 0.188) and on HumanEval (152 vs 147; Mac 151 vs 146), and spends 10% more expert bits (2.47 vs 2.25 bpw).
+   - At ~2 bits the format and the bit allocation still matter. A scale-only repair moves the weights by <1% on average and cannot move a weight to a different grid level.
+3. **The perplexity result needs a caveat.** Wiki perplexity fell to 6.20, equal to the 4-bit reference (6.196) and better than unsloth (6.54).
+   - The training mix included WikiText-103 *train*. Its articles are different from the test articles, but its formatting is the same (the ` @-@ ` tokens and headings).
+   - Part of the perplexity gain is therefore probably style fit. The KL numbers, which compare with the teacher token by token, are the better measure here, and they still put us behind unsloth.
+4. **Cheap:**
+   - the teacher was local and ran in 36 min;
+   - training took 3.7 h, though ~1 h would have captured most of the gain;
+   - no API spend.
+   The same recipe should apply directly to any GGUF type whose blocks have a free-standing fp16 scale (`Q2_0`, `Q4_0`, `Q8_0`, the super-block `d` of the K-quants).
+5. **unsloth's UD-IQ2_XXS was not repaired.** Its IQ2_XXS, IQ2_XS and IQ2_S blocks store E8-lattice codebook indices with **4-bit integer sub-block scales** under one fp16 scale per 256 weights.
+   - Freezing the codes would leave either one trainable fp16 scale per 256 weights, or 4-bit sub-scales that need a straight-through estimator and re-quantisation.
+   - We also have no PyTorch dequantiser for the IQ2/IQ3 grids. We did not attempt it. Repairing a better format is the obvious next step: our GPTQ into an IQ2-type format plus this repair, or Part 11b's usage-based mixed precision plus this repair.
+
+## Not done / limits
+
+- One run and one seed. We swept no learning rate and no token count.
+- The teacher is the 4-bit build, not BF16, so the student learns to copy the 4-bit model.
+- No Block-AP stage, and no LoRA.
+- No repair of the non-expert Q6_K weights or of the MTP layer.
+- HumanEval was run once per machine, greedy, with thinking off.
+- Training used only 3.15M of the 19.3M prepared tokens. The held-out loss had flattened by then.
+
+## Files (Part 11e, `p11e/`)
+
+- `p11e_model.py`: Qwen4 in PyTorch with frozen `Q2_0` experts and trainable scales, BF16 teacher experts, and the memory-mapped n-gram table.
+- `prep_data.py`: training data and contamination filter. `validate.py`: checks against llama.cpp.
+- `teacher_logits.py`: the teacher's top-32 predictions. `train.py`: scale-only KL training.
+- `export_scales.py`: writes the scales into the GGUF and verifies that the codes are identical.
+- `chain_teacher.sh`, `chain_train.sh`: job chains. Evaluation reuses Part 11c's `eval.sh` and `mac_eval.sh`.
+- `results/`:
+  - training history and log;
+  - data summary;
+  - export check;
+  - Spark evaluation (perplexity, KL, bench, HumanEval, memory, SSD);
+  - Mac evaluation (HumanEval, bench, back-to-back bench).
+- No weights, logits or datasets are committed.
+
+Third-party: Qwen4-35B-A3B (Apache-2.0); transformers (Apache-2.0); flash-linear-attention (MIT); CodeAlpaca-20k and MBPP (CC BY 4.0); UltraChat-200k (MIT); WikiText-103 (CC BY-SA 3.0); Python standard library (PSF).

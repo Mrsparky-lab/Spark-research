@@ -1,0 +1,49 @@
+{
+ "local_1.635bpw_fails": [
+  "HumanEval/32",
+  "HumanEval/38",
+  "HumanEval/50",
+  "HumanEval/91",
+  "HumanEval/93",
+  "HumanEval/102",
+  "HumanEval/127",
+  "HumanEval/129",
+  "HumanEval/130",
+  "HumanEval/132",
+  "HumanEval/140",
+  "HumanEval/145",
+  "HumanEval/163"
+ ],
+ "original_fails": [
+  "HumanEval/32",
+  "HumanEval/38",
+  "HumanEval/50",
+  "HumanEval/103",
+  "HumanEval/116",
+  "HumanEval/132",
+  "HumanEval/145",
+  "HumanEval/160"
+ ],
+ "both_fail": [
+  "HumanEval/32",
+  "HumanEval/38",
+  "HumanEval/50",
+  "HumanEval/132",
+  "HumanEval/145"
+ ],
+ "only_local_fails": [
+  "HumanEval/91",
+  "HumanEval/93",
+  "HumanEval/102",
+  "HumanEval/127",
+  "HumanEval/129",
+  "HumanEval/130",
+  "HumanEval/140",
+  "HumanEval/163"
+ ],
+ "only_original_fails": [
+  "HumanEval/103",
+  "HumanEval/116",
+  "HumanEval/160"
+ ]
+}

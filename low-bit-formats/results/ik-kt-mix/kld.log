@@ -1,0 +1,326 @@
+main: build = 1 (9bf1721)
+main: built with cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 for aarch64-linux-gnu
+main: seed  = 1798647944
+ggml_cuda_init: GGML_CUDA_FORCE_CUBLAS (Instead of MMQ):    yes
+ggml_cuda_init: found 1 CUDA devices:
+  Device 0: NVIDIA GB10, compute capability 12.1, VMM: yes, VRAM: 124544 MiB
+    NVFP4 W4A4 MMQ: unavailable
+CUDA0: using device CUDA0 - 52113 MiB free
+llama_model_loader: additional 1 GGUFs metadata loaded.
+llama_model_loader: loaded meta data with 70 key-value pairs and 912 tensors from ~/p15/models/kt-mix/Qwen4-kt-mix-00001-of-00002.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen4exp
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 20
+llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv   5:                               general.name str              = Qwen4-35B-A3B
+llama_model_loader: - kv   6:                         general.size_label str              = 256x23B
+llama_model_loader: - kv   7:                            general.license str              = apache-2.0
+llama_model_loader: - kv   8:                       general.quantized_by str              = Unsloth
+llama_model_loader: - kv   9:                           general.repo_url str              = https://huggingface.co/unsloth
+llama_model_loader: - kv  10:                               general.tags arr[str,1]       = ["unsloth"]
+llama_model_loader: - kv  11:                       qwen4exp.block_count u32              = 41
+llama_model_loader: - kv  12:                    qwen4exp.context_length u32              = 1048576
+llama_model_loader: - kv  13:                  qwen4exp.embedding_length u32              = 2048
+llama_model_loader: - kv  14:              qwen4exp.attention.head_count u32              = 16
+llama_model_loader: - kv  15:           qwen4exp.attention.head_count_kv u32              = 2
+llama_model_loader: - kv  16:           qwen4exp.rope.dimension_sections arr[i32,4]       = [11, 11, 10, 0]
+llama_model_loader: - kv  17:                    qwen4exp.rope.freq_base f32              = 10000000.000000
+llama_model_loader: - kv  18:  qwen4exp.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  19:                      qwen4exp.expert_count u32              = 256
+llama_model_loader: - kv  20:                 qwen4exp.expert_used_count u32              = 8
+llama_model_loader: - kv  21:              qwen4exp.attention.key_length u32              = 256
+llama_model_loader: - kv  22:            qwen4exp.attention.value_length u32              = 256
+llama_model_loader: - kv  23:        qwen4exp.expert_feed_forward_length u32              = 512
+llama_model_loader: - kv  24: qwen4exp.expert_shared_feed_forward_length u32              = 512
+llama_model_loader: - kv  25:              qwen4exp.nextn_predict_layers u32              = 1
+llama_model_loader: - kv  26:                   qwen4exp.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  27:                    qwen4exp.ssm.state_size u32              = 128
+llama_model_loader: - kv  28:                   qwen4exp.ssm.group_count u32              = 16
+llama_model_loader: - kv  29:                qwen4exp.ssm.time_step_rank u32              = 32
+llama_model_loader: - kv  30:                    qwen4exp.ssm.inner_size u32              = 4096
+llama_model_loader: - kv  31:        qwen4exp.attention.recurrent_layers arr[bool,41]     = [true, true, true, false, true, true,...
+llama_model_loader: - kv  32:           qwen4exp.full_attention_interval u32              = 4
+llama_model_loader: - kv  33:              qwen4exp.rope.dimension_count u32              = 64
+llama_model_loader: - kv  34:            qwen4exp.hyper_connection.count u32              = 4
+llama_model_loader: - kv  35:         qwen4exp.hyper_connection.low_rank u32              = 256
+llama_model_loader: - kv  36:      qwen4exp.attention.indexer.head_count u32              = 4
+llama_model_loader: - kv  37:      qwen4exp.attention.indexer.key_length u32              = 128
+llama_model_loader: - kv  38:           qwen4exp.attention.indexer.top_k u32              = 2048
+llama_model_loader: - kv  39:         qwen4exp.attention.compress_ratios arr[i32,41]      = [0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, ...
+llama_model_loader: - kv  40:                        qwen4exp.ple.layers arr[i32,1]       = [1]
+llama_model_loader: - kv  41:                    qwen4exp.ple.ngram_size u32              = 3
+llama_model_loader: - kv  42:               qwen4exp.ple.heads_per_ngram u32              = 8
+llama_model_loader: - kv  43:                   qwen4exp.ple.conv_kernel u32              = 4
+llama_model_loader: - kv  44:                  qwen4exp.ple.eos_token_id u32              = 248044
+llama_model_loader: - kv  45:                qwen4exp.ple.image_token_id u32              = 248056
+llama_model_loader: - kv  46:  qwen4exp.embedding_length_per_layer_input u32              = 128
+llama_model_loader: - kv  47:             qwen4exp.ple.layer_multipliers arr[u64,3]       = [23703573157769, 20109073645365, 8052...
+llama_model_loader: - kv  48:                  qwen4exp.ple.head_offsets arr[u64,16]      = [0, 10000019, 20000098, 30000201, 400...
+llama_model_loader: - kv  49:              qwen4exp.ple.head_vocab_sizes arr[u64,16]      = [10000019, 10000079, 10000103, 100001...
+llama_model_loader: - kv  50:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  51:                         tokenizer.ggml.pre str              = qwen4
+llama_model_loader: - kv  52:                      tokenizer.ggml.tokens arr[str,248320]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  53:                  tokenizer.ggml.token_type arr[i32,248320]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  54:                      tokenizer.ggml.merges arr[str,247587]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  55:                tokenizer.ggml.eos_token_id u32              = 248046
+llama_model_loader: - kv  56:            tokenizer.ggml.padding_token_id u32              = 248044
+llama_model_loader: - kv  57:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  58:               tokenizer.ggml.add_eos_token bool             = false
+llama_model_loader: - kv  59:                    tokenizer.chat_template str              = {#- Qwen4 Jinja chat template for com...
+llama_model_loader: - kv  60:                tokenizer.ggml.clean_spaces bool             = false
+llama_model_loader: - kv  61:               general.quantization_version u32              = 2
+llama_model_loader: - kv  62:                          general.file_type u32              = 18
+llama_model_loader: - kv  63:                      quantize.imatrix.file str              = ~/p15/imatrix-q8.dat
+llama_model_loader: - kv  64:                   quantize.imatrix.dataset str              = ~/p11/data/calib.txt
+llama_model_loader: - kv  65:             quantize.imatrix.entries_count i32              = 632
+llama_model_loader: - kv  66:              quantize.imatrix.chunks_count i32              = 256
+llama_model_loader: - kv  67:                                   split.no u16              = 0
+llama_model_loader: - kv  68:                                split.count u16              = 2
+llama_model_loader: - kv  69:                        split.tensors.count i32              = 912
+llama_model_loader: - type  f32:  335 tensors
+llama_model_loader: - type  f16:    1 tensors
+llama_model_loader: - type q8_0:   22 tensors
+llama_model_loader: - type q4_K:    3 tensors
+llama_model_loader: - type q6_K:  430 tensors
+llama_model_loader: - type iq4_nl:    1 tensors
+llama_model_loader: - type iq2_kt:   80 tensors
+llama_model_loader: - type iq3_kt:   40 tensors
+load: 0 unused tokens
+load: printing all EOG tokens:
+load:   - 248044 ('<|endoftext|>')
+load:   - 248046 ('<|im_end|>')
+load:   - 248063 ('<|fim_pad|>')
+load:   - 248064 ('<|repo_name|>')
+load:   - 248065 ('<|file_sep|>')
+load: special tokens cache size = 33
+load: token to piece cache size = 1.7581 MB
+llm_load_print_meta: format           = GGUF V3 (latest)
+llm_load_print_meta: arch             = qwen4exp
+llm_load_print_meta: n_ctx_train      = 1048576
+llm_load_print_meta: n_embd           = 2048
+llm_load_print_meta: n_layer          = 41
+llm_load_print_meta: n_head           = 16
+llm_load_print_meta: n_head_kv        = 2
+llm_load_print_meta: n_rot            = 64
+llm_load_print_meta: n_swa            = 0
+llm_load_print_meta: n_swa_pattern    = 1
+llm_load_print_meta: n_embd_head_k    = 256
+llm_load_print_meta: n_embd_head_v    = 256
+llm_load_print_meta: n_gqa            = 8
+llm_load_print_meta: n_embd_k_gqa     = 512
+llm_load_print_meta: n_embd_v_gqa     = 512
+llm_load_print_meta: f_norm_eps       = 0.0e+00
+llm_load_print_meta: f_norm_rms_eps   = 1.0e-06
+llm_load_print_meta: f_clamp_kqv      = 0.0e+00
+llm_load_print_meta: f_max_alibi_bias = 0.0e+00
+llm_load_print_meta: f_logit_scale    = 0.0e+00
+llm_load_print_meta: n_ff             = 0
+llm_load_print_meta: n_expert         = 256
+llm_load_print_meta: n_expert_used    = 8
+llm_load_print_meta: causal attn      = 1
+llm_load_print_meta: pooling type     = 0
+llm_load_print_meta: rope type        = 40
+llm_load_print_meta: rope scaling     = linear
+llm_load_print_meta: freq_base_train  = 10000000.0
+llm_load_print_meta: freq_scale_train = 1
+llm_load_print_meta: n_ctx_orig_yarn  = 1048576
+llm_load_print_meta: rope_finetuned   = unknown
+llm_load_print_meta: mrope sections   = [11, 11, 10, 0]
+llm_load_print_meta: ssm_d_conv       = 4
+llm_load_print_meta: ssm_d_inner      = 4096
+llm_load_print_meta: ssm_d_state      = 128
+llm_load_print_meta: ssm_dt_rank      = 32
+llm_load_print_meta: ssm_n_group      = 16
+llm_load_print_meta: model type       = 35B.A3B
+llm_load_print_meta: model ftype      = Q6_K
+llm_load_print_meta: model params     = 56.377 B
+llm_load_print_meta: model size       = 22.760 GiB (3.468 BPW) 
+llm_load_print_meta: repeating layers = 21.983 GiB (3.411 BPW, 55.360 B parameters)
+llm_load_print_meta: general.name     = Qwen4-35B-A3B
+print_info: vocab type            = BPE
+print_info: n_vocab               = 248320
+print_info: n_merges              = 247587
+print_info: BOS token             = 11 ','
+print_info: EOS token             = 248046 '<|im_end|>'
+print_info: EOT token             = 248046 '<|im_end|>'
+print_info: PAD token             = 248044 '<|endoftext|>'
+print_info: LF token              = 198 'Ċ'
+print_info: FIM PRE token         = 248060 '<|fim_prefix|>'
+print_info: FIM SUF token         = 248062 '<|fim_suffix|>'
+print_info: FIM MID token         = 248061 '<|fim_middle|>'
+print_info: FIM PAD token         = 248063 '<|fim_pad|>'
+print_info: FIM REP token         = 248064 '<|repo_name|>'
+print_info: FIM SEP token         = 248065 '<|file_sep|>'
+print_info: EOG token             = 248044 '<|endoftext|>'
+print_info: EOG token             = 248046 '<|im_end|>'
+print_info: EOG token             = 248063 '<|fim_pad|>'
+print_info: EOG token             = 248064 '<|repo_name|>'
+print_info: EOG token             = 248065 '<|file_sep|>'
+print_info: max token length      = 256
+======================================= HAVE_FANCY_SIMD is NOT defined
+------------------- Layer sizes:
+Layer  0:    276.62,      2.09,    278.72       52.00  MiB
+Layer  1:    293.19,      2.38,    295.56       52.00  MiB
+Layer  2:    276.62,      2.09,    278.72       52.00  MiB
+Layer  3:    272.99,      2.31,    275.30       52.00  MiB
+Layer  4:    276.62,      2.09,    278.72       52.00  MiB
+Layer  5:    276.62,      2.09,    278.72       52.00  MiB
+Layer  6:    276.62,      2.09,    278.72       52.00  MiB
+Layer  7:    272.99,      2.31,    275.30       52.00  MiB
+Layer  8:    276.62,      2.09,    278.72       52.00  MiB
+Layer  9:    276.62,      2.09,    278.72       52.00  MiB
+Layer 10:    276.62,      2.09,    278.72       52.00  MiB
+Layer 11:    272.99,      2.31,    275.30       52.00  MiB
+Layer 12:    276.62,      2.09,    278.72       52.00  MiB
+Layer 13:    276.62,      2.09,    278.72       52.00  MiB
+Layer 14:    276.62,      2.09,    278.72       52.00  MiB
+Layer 15:    272.99,      2.31,    275.30       52.00  MiB
+Layer 16:    276.62,      2.09,    278.72       52.00  MiB
+Layer 17:    276.62,      2.09,    278.72       52.00  MiB
+Layer 18:    276.62,      2.09,    278.72       52.00  MiB
+Layer 19:    272.99,      2.31,    275.30       52.00  MiB
+Layer 20:    276.62,      2.09,    278.72       52.00  MiB
+Layer 21:    276.62,      2.09,    278.72       52.00  MiB
+Layer 22:    276.62,      2.09,    278.72       52.00  MiB
+Layer 23:    272.99,      2.31,    275.30       52.00  MiB
+Layer 24:    276.62,      2.09,    278.72       52.00  MiB
+Layer 25:    276.62,      2.09,    278.72       52.00  MiB
+Layer 26:    276.62,      2.09,    278.72       52.00  MiB
+Layer 27:    272.99,      2.31,    275.30       52.00  MiB
+Layer 28:    276.62,      2.09,    278.72       52.00  MiB
+Layer 29:    276.62,      2.09,    278.72       52.00  MiB
+Layer 30:    276.62,      2.09,    278.72       52.00  MiB
+Layer 31:    272.99,      2.31,    275.30       52.00  MiB
+Layer 32:    276.62,      2.09,    278.72       52.00  MiB
+Layer 33:    276.62,      2.09,    278.72       52.00  MiB
+Layer 34:    276.62,      2.09,    278.72       52.00  MiB
+Layer 35:    272.99,      2.31,    275.30       52.00  MiB
+Layer 36:    276.62,      2.09,    278.72       52.00  MiB
+Layer 37:    276.62,      2.09,    278.72       52.00  MiB
+Layer 38:    276.62,      2.09,    278.72       52.00  MiB
+Layer 39:    272.99,      2.31,    275.30       52.00  MiB
+Layer 40:      0.00,      2.31,      2.31        4.00  MiB
+Layer 41:    401.16,    433.00,    834.16 MiB (output layer)
+--------------------------------------------------------------------------
+Total   :  11045.12,    521.53,  11566.65 MiB
+Memory required for model tensors + cache: 11968 MiB
+Memory available on all devices - compute: 50944 MiB
+llm_load_tensors: ggml ctx size =    1.08 MiB
+done_getting_tensors: skipped 30 unused tensors (475.9 MiB) -- e.g. a NextN/MTP head when MTP is not requested; per-tensor detail at debug log level
+llm_load_tensors: offloading 41 repeating layers to GPU
+llm_load_tensors: offloading non-repeating layers to GPU
+llm_load_tensors: offloaded 42/42 layers to GPU
+llm_load_tensors:        CPU buffer size = 11384.43 MiB (total of 2 resident buffers)
+llm_load_tensors:      CUDA0 buffer size = 11446.30 MiB
+.....................................................
+llama_init_from_model: n_ctx         = 1024
+llama_init_from_model: n_batch       = 1024
+llama_init_from_model: n_ubatch      = 512
+llama_init_from_model: flash_attn    = 1
+llama_init_from_model: attn_max_b    = 256
+llama_init_from_model: fused_moe     = 1
+llama_init_from_model: grouped er    = 0
+llama_init_from_model: fused_up_gate = 1
+llama_init_from_model: fused_mmad    = 1
+llama_init_from_model: rope_cache    = 0
+llama_init_from_model: graph_reuse   = 1
+llama_init_from_model: feod          = 0
+llama_init_from_model: k_cache_hadam = 0
+llama_init_from_model: v_cache_hadam = 0
+llama_init_from_model: split_mode_graph_scheduling = 0
+llama_init_from_model: reduce_type   = f16
+llama_init_from_model: sched_async   = 0
+llama_init_from_model: ser           = -1, 0
+llama_init_from_model: freq_base     = 10000000.0
+llama_init_from_model: freq_scale    = 1
+llama_init_from_model: cuda_params   = mmq-id-size=0
+ =========================== ggml_backend_cuda_init: setting mmq_id_thresh to 0
+ =========================== ggml_backend_cuda_init: setting dsv4_router to 0
+ =========================== ggml_backend_cuda_init: setting dsv4_hc to 0
+llama_kv_cache_init:      CUDA0 KV buffer size =    86.22 MiB
+llama_init_from_model: KV self size  =   20.00 MiB, K (f16):   10.00 MiB, V (f16):   10.00 MiB
+llama_init_from_model: KV self indexer size =    3.12 MiB (f16)
+llama_init_from_model:  CUDA_Host  output buffer size =     0.95 MiB
+llama_init_from_model:      CUDA0 compute buffer size =   489.30 MiB
+llama_init_from_model:  CUDA_Host compute buffer size =     6.06 MiB
+llama_init_from_model: graph nodes  = 4124
+llama_init_from_model: graph splits = 4
+llama_init_from_model: enabling only_active_experts scheduling
+
+system_info: n_threads = 20 / 20 | AVX = 0 | AVX_VNNI = 0 | AVX2 = 0 | AVX512 = 0 | AVX512_VBMI = 0 | AVX512_VNNI = 0 | AVX512_BF16 = 0 | FMA = 0 | NEON = 1 | SVE = 1 | ARM_FMA = 1 | F16C = 0 | FP16_VA = 1 | WASM_SIMD = 0 | SSE3 = 0 | SSSE3 = 0 | VSX = 0 | MATMUL_INT8 = 1 | 
+kl_divergence: 2.54 seconds per pass - ETA 1.00 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       3.9389 ±    0.4219       0.07800 ±    0.03431       0.17294 ±    0.02412    10.300 ±  1.227 %    87.671 ±  1.456 %
+   2       5.9176 ±    0.4677       0.12307 ±    0.02535       0.21874 ±    0.01698    12.319 ±  0.879 %    82.387 ±  1.192 %
+   3       6.9825 ±    0.4714       0.11385 ±    0.02060       0.24328 ±    0.01398    12.250 ±  0.679 %    81.735 ±  0.987 %
+   4       7.7015 ±    0.4611       0.09258 ±    0.01873       0.25090 ±    0.01215    12.572 ±  0.569 %    80.920 ±  0.869 %
+   5       8.4746 ±    0.4546       0.10626 ±    0.01706       0.24977 ±    0.01030    12.653 ±  0.530 %    79.413 ±  0.800 %
+   6       8.6708 ±    0.4330       0.11115 ±    0.01645       0.27092 ±    0.01050    13.162 ±  0.485 %    79.126 ±  0.734 %
+   7       8.1542 ±    0.3769       0.11374 ±    0.01540       0.27701 ±    0.00998    13.500 ±  0.456 %    79.005 ±  0.681 %
+   8       8.1933 ±    0.3530       0.11029 ±    0.01416       0.26925 ±    0.00894    13.317 ±  0.423 %    79.305 ±  0.634 %
+   9       8.3737 ±    0.3438       0.10739 ±    0.01352       0.26666 ±    0.00855    13.290 ±  0.409 %    79.691 ±  0.593 %
+  10       8.1579 ±    0.3175       0.11361 ±    0.01316       0.28047 ±    0.00848    13.669 ±  0.384 %    79.472 ±  0.565 %
+  11       7.9515 ±    0.2935       0.10795 ±    0.01263       0.27825 ±    0.00804    13.721 ±  0.365 %    79.648 ±  0.537 %
+  12       7.2895 ±    0.2538       0.10618 ±    0.01212       0.27801 ±    0.00791    14.144 ±  0.360 %    80.219 ±  0.509 %
+  13       6.8456 ±    0.2256       0.10313 ±    0.01161       0.27893 ±    0.00765    14.402 ±  0.345 %    80.415 ±  0.487 %
+  14       6.6144 ±    0.2081       0.10330 ±    0.01114       0.27581 ±    0.00727    14.489 ±  0.334 %    80.696 ±  0.467 %
+  15       6.5298 ±    0.1977       0.10644 ±    0.01097       0.27984 ±    0.00706    14.720 ±  0.324 %    80.678 ±  0.451 %
+  16       6.5316 ±    0.1922       0.11006 ±    0.01062       0.27835 ±    0.00675    14.715 ±  0.313 %    80.797 ±  0.436 %
+  17       6.5929 ±    0.1890       0.10841 ±    0.01039       0.28125 ±    0.00655    14.764 ±  0.305 %    80.672 ±  0.424 %
+  18       6.7521 ±    0.1880       0.10805 ±    0.01012       0.28330 ±    0.00630    14.751 ±  0.296 %    80.311 ±  0.415 %
+  19       6.7942 ±    0.1842       0.10535 ±    0.00979       0.28187 ±    0.00607    14.662 ±  0.285 %    80.152 ±  0.405 %
+  20       6.9106 ±    0.1839       0.10323 ±    0.00950       0.27862 ±    0.00581    14.518 ±  0.276 %    80.157 ±  0.395 %
+  21       6.9718 ±    0.1806       0.10414 ±    0.00921       0.27678 ±    0.00564    14.527 ±  0.270 %    80.160 ±  0.385 %
+  22       6.9522 ±    0.1755       0.10424 ±    0.00892       0.27392 ±    0.00542    14.459 ±  0.262 %    80.270 ±  0.375 %
+  23       6.8472 ±    0.1682       0.10052 ±    0.00866       0.27141 ±    0.00530    14.411 ±  0.258 %    80.320 ±  0.367 %
+  24       6.9798 ±    0.1680       0.09890 ±    0.00843       0.26858 ±    0.00511    14.263 ±  0.251 %    80.259 ±  0.359 %
+
+llama_print_timings:        load time =     970.49 ms
+llama_print_timings:      sample time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+llama_print_timings: prompt eval time =   57684.60 ms / 24576 tokens (    2.35 ms per token,   426.04 tokens per second)
+llama_print_timings:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+llama_print_timings:       total time =   62217.97 ms / 24577 tokens
+~ggml_backend_cuda_context: have 6 graphs
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   6.979783 ±   0.168009
+Mean PPL(base)                :   6.322515 ±   0.149088
+Cor(ln(PPL(Q)), ln(PPL(base))):  93.77%
+Mean ln(PPL(Q)/PPL(base))     :   0.098901 ±   0.008426
+Mean PPL(Q)/PPL(base)         :   1.103957 ±   0.009302
+Mean PPL(Q)-PPL(base)         :   0.657268 ±   0.058998
+
+====== KL divergence statistics ======
+Mean    KLD:   0.268578 ±   0.005111
+Maximum KLD:  10.373611
+99.9%   KLD:   5.803117
+99.0%   KLD:   3.024868
+95.0%   KLD:   1.062458
+90.0%   KLD:   0.637202
+Median  KLD:   0.100654
+10.0%   KLD:   0.000950
+ 5.0%   KLD:   0.000206
+ 1.0%   KLD:   0.000018
+ 0.1%   KLD:   0.000001
+Minimum KLD:  -0.000048
+
+====== Token probability statistics ======
+Mean    Δp: -1.668 ± 0.128 %
+Maximum Δp: 99.718%
+99.9%   Δp: 79.908%
+99.0%   Δp: 38.612%
+95.0%   Δp: 15.960%
+90.0%   Δp:  8.088%
+75.0%   Δp:  0.966%
+Median  Δp: -0.054%
+25.0%   Δp: -3.481%
+10.0%   Δp: -12.973%
+ 5.0%   Δp: -22.831%
+ 1.0%   Δp: -59.259%
+ 0.1%   Δp: -96.358%
+Minimum Δp: -99.932%
+RMS Δp    : 14.263 ± 0.251 %
+Same top p: 80.259 ± 0.359 %

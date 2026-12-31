@@ -1,0 +1,57 @@
+[
+ {
+  "tag": "ds-p05",
+  "prompt": "code",
+  "tok_s": 17.250578452485108,
+  "n": 256,
+  "pp_tok_s": 23.22722363336823,
+  "draft_n": 279,
+  "draft_acc": 208,
+  "wall": 16.0,
+  "text": "    if n < 2:\n        return False\n    for i in range(2, int(math.sqrt(n)) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef gcd(a: int, b: int) -> int:\n    \"\"\"Return the greatest common divisor of a and b.\"\"\"\n    while b:\n        a, b = b, a % b\n    return a\n\ndef lcm(a: int, b: int) -> int:\n    \"\"\"Return the least common multiple of a and b.\"\"\"\n    return abs(a * b) // gcd(a, b)\n\ndef factorial(n: int) -> int:\n    \"\"\"Return the factorial of n.\"\"\"\n    if n < 0:\n        raise ValueError(\"Factorial is not defined for negative numbers.\")\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\ndef fibonacci(n: int) -> int:\n    \"\"\"Return the nth Fibonacci number.\"\"\"\n    if n < 0:\n        raise ValueError(\"Fibonacci is not defined for negative numbers.\")"
+ },
+ {
+  "tag": "ds-p05",
+  "prompt": "prose",
+  "tok_s": 8.450999135114806,
+  "n": 256,
+  "pp_tok_s": 18.66746314509419,
+  "draft_n": 72,
+  "draft_acc": 53,
+  "wall": 30.6,
+  "text": " with the ancient Greeks, who toyed with the idea of using steam to do work. The real development of the steam engine began in England during the 17th century and was used to pump water out of mines. In 1807 Robert Fulton built a successful steamboat. By 1829 a locomotive steam engine pulled a train. Steam engines were used to move ships and railroad locomotives, and they powered factories.\n\nThe steam engine is an external combustion engine. External combustion means that fuel combustion takes place outside the engine. The steam engine relies on heat to change water into steam. The steam expands and pushes against a piston that is connected to a crankshaft. The crankshaft turns and does work.\n\nThe steam engine paved the way for the development of the internal combustion engine. Internal combustion means that fuel combustion takes place inside the engine. The cylinders are part of the engine, and the pistons move up and down inside the cylinders. Gasoline or diesel fuel combusts inside the engine, and the engine turns a shaft that does work. The internal combustion engine led to the development of the automobile.\n\nThe automobile was invented and developed in Germany. In 1885 Karl Benz built the first gasoline-powered automobile. Early automobiles were powered by"
+ },
+ {
+  "tag": "ds-p05",
+  "prompt": "list",
+  "tok_s": 8.879633022526445,
+  "n": 256,
+  "pp_tok_s": 25.976387463795408,
+  "draft_n": 125,
+  "draft_acc": 78,
+  "wall": 29.3,
+  "text": " Watering: Water plants regularly, but avoid overwatering. Watering in the morning is best, as it allows plants to dry out during the day, reducing the risk of fungal diseases.\n2. Mulching: Mulch helps retain moisture, suppress weeds, and improve soil health. Use organic mulches like wood chips or straw.\n3. Soil Health: Regularly check soil pH and nutrient levels. Adding compost or organic matter can improve soil structure and fertility.\n4. Pest Control: Inspect plants regularly for pests. Use organic pest control methods like neem oil or insecticidal soap. Encourage beneficial insects like ladybugs and lacewings.\n5. Disease Prevention: Plant diseases can be prevented by ensuring good air circulation, avoiding overhead watering, and removing diseased plants promptly.\n6. Pruning: Pruning helps plants stay healthy by removing dead or diseased wood. It also encourages new growth and can improve the shape of the plant.\n7. Fertilization: Use a balanced fertilizer to provide essential nutrients. Over-fertilizing can harm plants, so follow the instructions on the package.\n8. Weed Control: Weeds compete with plants for water, nutrients, and light. Regular weeding is essential to keep the garden healthy. Consider using mulch to suppress weeds.\n9"
+ },
+ {
+  "tag": "ds-p05",
+  "prompt": "math",
+  "tok_s": 13.389837787570324,
+  "n": 136,
+  "pp_tok_s": 39.351299785356545,
+  "draft_n": 155,
+  "draft_acc": 95,
+  "wall": 11.0,
+  "text": "\nTo find the average speed of the train, we need to divide the distance traveled by the time taken.\nStep 1: Identify the distance traveled by the train, which is 240 km.\nStep 2: Identify the time taken to travel the distance, which is 3 hours.\nStep 3: Divide the distance traveled by the time taken to get the average speed in km/h.\nAverage speed = Distance traveled / Time taken\nAverage speed = 240 km / 3 hours\nAverage speed = 80 km/h\nTherefore, the average speed of the train is 80 km/h."
+ },
+ {
+  "tag": "ds-p05",
+  "prompt": "code2",
+  "tok_s": 16.43829152388184,
+  "n": 256,
+  "pp_tok_s": 27.330442737095606,
+  "draft_n": 295,
+  "draft_acc": 205,
+  "wall": 16.2,
+  "text": "    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n\ndef binary_search(arr, target):\n    \"\"\"Find target in sorted array using binary search.\"\"\"\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\ndef merge_sort(arr):\n    \"\"\"Sort a list using merge sort.\"\"\"\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge"
+ }
+]

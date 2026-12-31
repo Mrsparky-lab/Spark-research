@@ -1,0 +1,21 @@
+{
+ "seq": 1024,
+ "train_rows": 18800,
+ "val_rows": 66,
+ "tokens_by_source": {
+  "code": 4776307,
+  "chat": 8465690,
+  "text": 6078218
+ },
+ "dropped_by_contamination_filter": {
+  "code": 13,
+  "chat": 0,
+  "text": 1
+ },
+ "banned_lines": 4792,
+ "mix": {
+  "code": 0.4,
+  "chat": 0.35,
+  "text": 0.25
+ }
+}

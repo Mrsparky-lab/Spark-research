@@ -330,6 +330,8 @@ Notes:
 
 **Fastest good setup for one Spark (measured):** Strata (0.1.98, built from source) + the MTP drafter on **our v1 Q2_0** build: ~90-104 tok/s code, ~69-75 chat, ~2,000 tok/s prefill, HumanEval 154/164, ~71 GB. If quality matters more than ~10% speed and 9 GB of memory: the same engine on **unsloth UD-IQ2_XS** (94 / 64 tok/s, 156/164, ~80 GB).
 
+**Addendum (30 Dec 2026, pilot, private task set):** on 17 private real-app coding tasks (Swift/Kotlin/web/Rust, compile-and-test graded, one fix-it retry), Strata + MTP on one Spark, thinking low: our v1 Q2_0 **3/17 first try, 9/17 after retry** (~94 tok/s); unsloth IQ2_XS **7 → 16/17** (~74 tok/s); NVIDIA NVFP4 (~4.5 bpw, HumanEval 158/164) **9 → 15/17** (~52 tok/s, clocks thermally reduced). Thinking off: v1 1 → 1, NVFP4 5 → 6. A 2.9-bpw DeepSeek-V4.1-Flash build on two Sparks (thinking low) scored 16 → 17 on the same tasks. HumanEval (154-158) hides most of this gap. Tasks and outputs are not published.
+
 ## Not done / to do
 
 - NVIDIA FP4-Local speed and quality (needs a supervised start with the memory guard relaxed, or a lower-memory loader).
