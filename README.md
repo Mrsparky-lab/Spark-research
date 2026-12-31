@@ -55,7 +55,7 @@ This is the first part of a larger project on running large mixture-of-experts m
 | Packed FP4 `mma.sync` (`mxf4nvf4` 4X / `mxf4` 2X, m16n8k64) | **497 TFLOPS** dense | 1,000 sparse (NVIDIA), i.e. 500 dense | ~511 dense, ~1,014-1,022 sparse ([t/373618](https://forums.developer.nvidia.com/t/373618)); 427 ([t/351993](https://forums.developer.nvidia.com/t/351993), mmapeak) | register-resident, node-b only |
 | FP8 e4m3 `mma.sync`: plain, `kind::f8f6f4`, unit-scale `mxf8f6f4`, f16-acc | **249 TFLOPS, all four forms identical** | not published | ~256 for `mxf8f6f4` ([t/373618](https://forums.developer.nvidia.com/t/373618)); 213.7 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | no "half-rate plain FP8" on sm_121a |
 | INT8 `mma.sync` m16n8k32 | **249 TFLOPS** | not published | 215 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | |
-| BF16 / FP16 `mma.sync` m16n8k16 (f32 or f16 acc) | **124 TFLOPS** | not published | **213** ([t/351993](https://forums.developer.nvidia.com/t/351993)) | ⚠ disagrees; see [tensor-cores](docs/tensor-cores.md) |
+| BF16 / FP16 `mma.sync` m16n8k16 (f32 or f16 acc) | **124 TFLOPS** | not published | **213** ([t/351993](https://forums.developer.nvidia.com/t/351993)) | independently reproduced by a third GB10 owner; still disagrees with mmapeak; see [tensor-cores](docs/tensor-cores.md) |
 | TF32 `mma.sync` m16n8k8 | **62 TFLOPS** | not published | 53.3 ([t/351993](https://forums.developer.nvidia.com/t/351993)) | |
 | GPU DRAM bandwidth, read-only stream | **234-243 GB/s** (86-89%) | 273 GB/s | ~235 ([t/386823](https://forums.developer.nvidia.com/t/386823)) | 64 MiB-16 GiB footprints |
 | GPU DRAM bandwidth, triad | **213-219 GB/s** | 273 GB/s | 200-213 (nvfp4bench `--bandwidth`, [t/373618](https://forums.developer.nvidia.com/t/373618)) | access pattern explains most of the "205 vs 235" gap |
@@ -105,7 +105,7 @@ Each page in `docs/` describes its own method in detail.
 - **n = 2 units, one session, one driver/kernel version.** We have no data on unit-to-unit spread beyond these two.
 - The **tensor-core ladder ran on node-b only**. Node-a only ran the FP8 soak, which matched.
 - The tensor-core and soak kernels use **constant operands, no memory traffic**. These are ceilings and low-power cases, not GEMM performance.
-- Our **BF16/FP16 figure conflicts** with one published mmapeak run. This is unresolved.
+- Our **BF16/FP16 figure conflicts** with one published mmapeak run. Another GB10 owner has since run our `bench/` and got a matching result (see [tensor-cores](docs/tensor-cores.md)); why mmapeak's row is higher is still unknown.
 - The **two RoCE rails were not tested together**, and the NCCL environment was not recorded.
 - The NVMe idle-gap tests use **small samples** (8-20 IOs per gap). During one APST-off run, a background `find /` was running on node-b for part of the first minute.
 - The **idle-power cost of turning APST off was not measured**.

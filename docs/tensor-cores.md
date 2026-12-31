@@ -50,3 +50,18 @@ Raw data: `data/node-b/mma-throughput.jsonl`, `data/node-b/mma-latency.jsonl`, `
 - **Constant operands mean low switching activity.** Power and clocks under real data are likely to be worse than in this test. Treat these figures as issue-rate ceilings, not as achievable GEMM throughput. Real GEMMs on GB10 land well below them. Community examples: CUTLASS NVFP4 356-375 TFLOPS and FP8 188 TFLOPS ([t/359960](https://forums.developer.nvidia.com/t/359960), [t/373618](https://forums.developer.nvidia.com/t/373618)).
 - **One unit.** The full ladder was run on node-b only.
 - **The BF16 result conflicts with one community measurement.** A run of [mmapeak](https://github.com/ReinForce-II/mmapeak) posted in [t/351993](https://forums.developer.nvidia.com/t/351993) reports **~213 TFLOPS for BF16/FP16**, the same as its FP8 figure (213.7). Its FP4 figure is 427 and its TF32 figure 53.3. Our 124 TFLOPS for BF16/FP16 would be about 0.58x that. On the other rows, mmapeak's numbers are about 0.86x ours, a pattern that could come from a lower clock. We have not run mmapeak, and we haven't found why the BF16/FP16 rows differ. mmapeak uses different shapes, `m16n16k16`/`m32n8k16` for 16-bit types; this may be wmma rather than `mma.sync` m16n8k16, which we have not checked. It's also possible that our m16n8k16 kernel is limited by something other than the tensor pipe. In mmapeak's results TF32:FP16 is 1:4, while ours is 1:2. **Treat our BF16/FP16 figure as unconfirmed until someone reproduces it independently.**
+
+## Update, 31 Dec 2026: an independent run agrees on BF16
+
+Reddit user **logos_flux** ([Voltage Labs](https://voltagelabs.net/lab-reports/gb10-memory-and-setup/)) ran our `bench/` at commit `070b511` on their own GB10 (driver 595.99.02, GPU clock capped at 2,200 MHz) and gave permission to share the figures ([comment](https://www.reddit.com/r/DGX_Spark/comments/1ywukqq/two_dgx_sparks_10_experiments_mostly_negative/19uyb4f0571vn/)):
+
+| | their GB10 at a steady 2,190 MHz |
+|---|---|
+| BF16 | 107.5 TFLOPS, which is 1,023 FLOP per clock per SM |
+| FP8 | 215.0 TFLOPS |
+| NVFP4 | 429.7 TFLOPS |
+| memory, 1 GiB and up: read / copy / triad | 235-241 / 216-222 / 218-222 GB/s |
+
+- This fits the model above (about 1,024 BF16 FLOP per clock per SM) and scales to our 124 TFLOPS at about 2.53 GHz.
+- mmapeak's FP8, FP4 and TF32 figures nearly match theirs at this clock, so that run may have had a similar clock. Its BF16 row is still twice as high, and we do not know why.
+- These are ceilings. In a plain PyTorch BF16 matmul (2048² and 4096²) they measured 92.3 and 91.1 TFLOPS. We measured 91 on ours, sustained for 30 seconds at about 2.3 GHz and 69-73 °C with no thermal slowdown.
