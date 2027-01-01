@@ -14,6 +14,8 @@
 | 6 | What can live in the caches? | A cache-resident ternary drafter on the CPU runs ~6.4k tok/s with zero measured impact on GPU memory bandwidth; a full decode megakernel beats CUDA graphs and separate launches; L2 pinning weak; vocab shortlist only for drafters | `cache-tricks/` |
 | 7 | An "apprentice": a small model answers, defers to a big one when unsure, and learns from the big one's answers overnight | Nightly fine-tuning (0.5B learning from 14B) raised draft-and-check tokens per big pass ~7% over 6 days with no forgetting (low LR), ~15% when logging everything but with drift; aggressive fine-tuning wrecked it; deferral rate falls because the apprentice gets overconfident, not because it got better; no move towards independence at this scale. **7b:** explain-then-answer training and LoRA (r=16/64) did not beat gentle full fine-tuning, and LoRA forgot more; a temperature fix does not repair the gate, but acceptance against the big model tracks real skill; at a matched quality target the trained apprentice still defers 81-83% vs 88% untrained | `apprentice/` |
 
+**Want to help?** Known limits and the things we would like checked are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ### Later parts (drafts, one line each; details and caveats in each folder)
 
 | Part | Question | Headline (draft) | Folder |
